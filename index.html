@@ -418,11 +418,11 @@ function bell(freq, t=0, dur=.9, vol=.35, type='sine'){
   });
 }
 // vrais instruments enregistrés (FluidR3 GM SoundFont, CC BY 3.0), dans le dossier sons/
-const FILES = ['marimba-D4','marimba-E4','marimba-G4','flute-D4','flute-E4','flute-G4','violin-D4','violin-E4','violin-G4','clarinet-D4','clarinet-E4','clarinet-G4','orchestral_harp-D4','celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6',
+const FILES = ['flute-A4','marimba-D4','marimba-E4','marimba-G4','flute-D4','flute-E4','flute-G4','violin-D4','violin-E4','violin-G4','clarinet-D4','clarinet-E4','clarinet-G4','orchestral_harp-D4','celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6',
   'orchestral_harp-C3','orchestral_harp-E3','orchestral_harp-C4','orchestral_harp-E4','orchestral_harp-G4','orchestral_harp-C5',
   'glockenspiel-C6','glockenspiel-E6','glockenspiel-G6','glockenspiel-C7'];
 const BUF = {};
-const HZ = {D4:293.7,G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
+const HZ = {A4:440,D4:293.7,G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
 function loadSamples(){
   try{ const a = audio(true);
     FILES.forEach(f=>fetch('sons/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).then(d=>{BUF[f]=d;}).catch(()=>{}));
@@ -536,6 +536,8 @@ function buildVoix(){
   add('ecoute-encore','Écoute encore.');
   Object.entries(VEX).forEach(([k,e])=>add('chant-'+k, e.say));
   Object.entries(VDIAG).forEach(([k,t])=>add('voix-'+k, t));
+  Object.entries(EEX).forEach(([k,e])=>add('echo-'+k, e.say));
+  Object.entries(EDIAG).forEach(([k,t])=>add('echo-conseil-'+k, t));
   PRAISE.forEach((t,i)=>add('bravo-'+(i+1), t));
   add('aide-fee',"Avec l'aide de la fée, c'est gagné !");
   add('fin-chapitre',"Bravo ! Tu as libéré toutes les fleurs ! Touche le gros bouton jaune pour continuer l'aventure.");
@@ -783,7 +785,7 @@ function begin(){
   if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); saveNow(); }
   BEAT = chap().beat;
   paintWorld();
-  misses = 0; seen = new Set({'v':['n'], '4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
+  misses = 0; seen = new Set({'e':['n'], 'v':['n'], '4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
   $('start').style.display='none'; $('pausebtn').hidden = false;
   phase='intro';
   $('tapwrap').classList.toggle('voice', isVoice());
@@ -889,6 +891,7 @@ const ST_PX = 26;   // pixels par demi-ton
 
 // ---- l'icône du geste vocal (à la place des notes)
 function drawGesture(){
+  if (isEcho()) return drawStaff();
   const g = vex(), P = {
     dot:'<circle cx="60" cy="55" r="12"/>',
     line:'<path d="M20 55 H100" stroke-width="10"/>',
@@ -927,6 +930,7 @@ function vdemo(then){
 }
 
 function vlisten(){
+  if (isEcho()) return elisten();
   clearTimeout(timer); stopListening();
   phase='listen'; taps=[]; setTap(false); drawGesture(); say('Écoute Blanche…');
   speak(vex().say, ()=>{ if(phase==='listen') vdemo(()=>{ if(phase==='listen') vturn(); }); });
@@ -936,6 +940,7 @@ function vlisten(){
 let raf = 0;
 function stopListening(){ cancelAnimationFrame(raf); raf = 0; }
 function vturn(){
+  if (isEcho()) return eturn();
   phase='play'; say('À toi de chanter !'); setTap(true);
   play('glockenspiel-G6',0,.4); play('glockenspiel-C7',.14,.4);
   // on n'écoute qu'une fois la voix du jeu terminée, pour ne pas l'entendre dans le micro
@@ -1009,6 +1014,126 @@ function vsuccess(helped, loud){
   if (loud) later(()=>speak(VDIAG.fort), 1300);
 }
 
+// ================= CHAPITRE « L'ÉCHO » : rechanter les notes de Blanche =================
+// Une note : on compare la hauteur (à l'octave près : un enfant chante souvent plus haut).
+// Plusieurs notes : on compare les écarts entre les notes (on peut partir de n'importe quelle hauteur).
+const NOTE_HZ = {D4:293.66, E4:329.63, G4:392.00, A4:440.00};
+const NOTE_FR = {D4:'ré', E4:'mi', G4:'sol', A4:'la'};
+const NOTE_Y  = {D4:76, E4:70, G4:58, A4:52};          // position sur la portée
+const EEX = {
+  sol:       {n:['G4'],             say:"Écoute la note de Blanche, puis chante la même : paa."},
+  mi:        {n:['E4'],             say:"Une autre note. Chante-la comme Blanche : paa."},
+  sol2:      {n:['G4'],             say:"Encore une note. Écoute bien, et chante la même."},
+  solmi:     {n:['G4','E4'],        say:"Deux notes, comme un coucou ! Chante : cou-cou."},
+  solmi2:    {n:['G4','E4'],        say:"Encore le coucou : cou-cou."},
+  misol:     {n:['E4','G4'],        say:"Et maintenant, le coucou à l'envers : ça monte !"},
+  solmisol:  {n:['G4','E4','G4'],   say:"Trois notes. Chante comme Blanche, avec des pa : pa, pa, pa."},
+  solsolmi:  {n:['G4','G4','E4'],   say:"Trois notes : pa, pa, pa."},
+  solmila:   {n:['G4','E4','A4'],   say:"La petite chanson de Blanche : trois notes."},
+  solmilasol:{n:['G4','E4','A4','G4'], say:"Le grand écho : quatre notes !"}
+};
+const NB = {2:'deux',3:'trois',4:'quatre'};
+const EDIAG = {
+  aigu:"Ta note est un peu trop aiguë. Chante un peu plus grave, comme Blanche.",
+  grave:"Ta note est un peu trop grave. Chante un peu plus aigu, comme Blanche.",
+  sens:"Écoute bien : est-ce que ça monte, ou est-ce que ça descend ?",
+  ecart:"Presque ! Écoute bien l'écart entre les notes.",
+  nombre2:"Il faut chanter deux notes, avec une petite pause entre les deux, comme Blanche.",
+  nombre3:"Il faut chanter trois notes, avec une petite pause entre chaque note.",
+  nombre4:"Il faut chanter quatre notes, avec une petite pause entre chaque note."
+};
+CHAPS.e = {name:"L'écho", type:'voice', mode:'echo', beat:.8, help:2,
+  intro:"Blanche chante, et toi tu fais l'écho ! Écoute ses notes, puis chante les mêmes, tout doucement.",
+  slots:[['sol'],['mi'],['sol2'],['solmi'],['solmi2'],['misol'],['solmisol'],['solsolmi'],['solmila'],['solmilasol']]};
+ORDER.splice(ORDER.indexOf('v')+1, 0, 'e');      // la voix, puis l'écho
+const isEcho = () => chap().mode === 'echo';
+const eex = () => EEX[state.seq?.[state.step]] || EEX.sol;
+
+// la portée avec les notes à chanter (noms dessous)
+function drawStaff(){
+  const ns = eex().n, W = 40 + ns.length*48;
+  const lines = [70,58,46,34,22].map(y=>`<path d="M6 ${y} H${W-6}" stroke="#111" stroke-width="1.6"/>`).join('');
+  const heads = ns.map((k,i)=>{ const x = 36 + i*48, y = NOTE_Y[k];
+    return `<g class="nt" id="s${i}"><rect x="${x+8}" y="${y-36}" width="3.2" height="36" rx="1.5" fill="#111"/><ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" transform="rotate(-20 ${x} ${y})" fill="#111"/></g>`; }).join('');
+  const names = ns.map((k,i)=>`<text x="${36+i*48}" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#5a4a99">${NOTE_FR[k]}</text>`).join('');
+  $('stars').innerHTML = `<div class="grp"><svg width="${W*1.3}" height="${112*1.3}" viewBox="0 0 ${W} 112">${lines}${heads}${names}</svg></div>`;
+  fitStars();
+}
+// Blanche chante (flûte), une note après l'autre ; chaque note s'allume
+function edemo(then){
+  const ns = eex().n; $('world').classList.add('glow');
+  ns.forEach((k,i)=> later(()=>{ play('flute-'+k, 0, .95, .62); light(i, 600); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',4,30); }, 300 + i*800));
+  later(()=>{ $('world').classList.remove('glow'); then(); }, 300 + ns.length*800 + 300);
+}
+function elisten(){
+  clearTimeout(timer); stopListening();
+  phase='listen'; taps=[]; setTap(false); drawStaff(); flyTo(0,300); say('Écoute Blanche…');
+  speak(eex().say, ()=>{ if(phase==='listen') edemo(()=>{ if(phase==='listen') vturn(); }); });
+}
+// découpe un son tenu qui change de hauteur en plusieurs notes (si l'enfant enchaîne sans pause)
+function plateaus(seg){
+  const st = track(seg), out = []; let cur = [seg.f[0]], base = st[0], off = 0;
+  for (let i=1;i<st.length;i++){
+    if (Math.abs(st[i]-base) > 1.5) { off++; if (off >= 4) { if (cur.length >= 8) out.push({f:cur}); cur = []; base = st[i]; off = 0; } }
+    else { off = 0; cur.push(seg.f[i]); }
+  }
+  if (cur.length >= 8) out.push({f:cur});
+  return out;
+}
+function eturn(){
+  phase='play'; say('À toi de chanter !'); setTap(true);
+  play('glockenspiel-G6',0,.4); play('glockenspiel-C7',.14,.4);
+  later(()=>{ if(phase==='play') speak(VDIAG.chante, ()=>later(()=>{ if(phase==='play') eListen(); }, 250)); }, 450);
+}
+function eListen(){
+  const ns = eex().n, need = ns.length, fr = [], t0 = performance.now(); let firstV = 0, lastV = 0, peak = 0;
+  const loop = () => {
+    if (phase!=='play' || !mic) return;
+    const t = (performance.now()-t0)/1000;
+    mic.an.getFloatTimeDomainData(mic.buf);
+    const {f, rms} = pitchOf(mic.buf, audio().sampleRate), voiced = f>0 && t>.25;
+    fr.push({t, f: voiced?f:0, rms}); peak = Math.max(peak, rms);
+    const segs = segments(fr);
+    if (voiced) {
+      if (!firstV) firstV = t; lastV = t;
+      // Blanche montre si la note est trop haute ou trop basse (à l'octave près)
+      const k = ns[Math.min(segs.length ? segs.length-1 : 0, need-1)], d = 12*Math.log2(f/NOTE_HZ[k]);
+      flyTo(-(((d%12)+18)%12-6)*ST_PX*.8, 120);
+    }
+    segs.forEach((_,i)=>{ const h=$('s'+i); if(h) h.classList.add('done'); });
+    const silence = firstV ? t - lastV : 0;
+    if (t > 3 + need*1.6 || (segs.length >= need && silence > .7) || (need===1 && firstV && silence > .7)) {
+      stopListening(); phase='judge'; setTap(false); return ejudge(fr, peak);
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+}
+function ejudge(fr, peak){
+  flyTo(0, 600);
+  const ns = eex().n, need = ns.length, C = chap(), loud = peak > .4;
+  let segs = segments(fr);
+  if (!segs.length) return fail(VDIAG.rien);
+  // un son tenu qui change de hauteur (notes enchaînées sans pause) compte pour plusieurs notes
+  segs = segs.flatMap(sg => { const pl = plateaus(sg); return pl.length >= 2 ? pl : [sg]; });
+  if (C.help && misses >= C.help && segs.length >= Math.min(need, 1)) return vsuccess(true, loud);
+  if (segs.length < need) return fail(EDIAG['nombre'+need] || VDIAG.rien);
+  const k = Math.max(0, Math.min(1, state.step/(ROUNDS-1)));
+  const m = segs.slice(0, need).map(s=>med(s.f));
+  if (need === 1) {
+    const d = 12*Math.log2(m[0]/NOTE_HZ[ns[0]]), dm = ((d%12)+18)%12 - 6, tol = 2.5 - 1.2*k;
+    if (Math.abs(dm) <= tol) return vsuccess(false, loud);
+    return fail(loud ? VDIAG.fort : dm > 0 ? EDIAG.aigu : EDIAG.grave);
+  }
+  const tol = 2.2 - 0.8*k;
+  for (let i=1;i<need;i++){
+    const want = 12*Math.log2(NOTE_HZ[ns[i]]/NOTE_HZ[ns[i-1]]), got = 12*Math.log2(m[i]/m[i-1]);
+    if (want !== 0 && Math.sign(got) !== Math.sign(want) && Math.abs(got) > .8) return fail(EDIAG.sens);
+    if (Math.abs(got - want) > tol) return fail(loud ? VDIAG.fort : EDIAG.ecart);
+  }
+  vsuccess(false, loud);
+}
+
 // ---- bouton silence (barre rouge quand le son est coupé), retenu sur cet appareil
 function paintMute(){ $('mute').classList.toggle('off', muted); $('mute').setAttribute('aria-pressed', muted?'true':'false'); $('mute').setAttribute('aria-label', muted?'Remettre le son':'Couper le son'); }
 $('mute').addEventListener('click', ()=>{ muted = !muted; try{ localStorage.setItem('blanche-muet', muted?'1':'0'); }catch(e){}
@@ -1070,7 +1195,7 @@ document.querySelectorAll('.age').forEach(b=>b.addEventListener('click', ()=>{
   if (testVoix()) return;
   const c=AGE_START[b.dataset.a]; replaying=false; state.chap=c; state.step=0; state.seq=newSeq(c);
   writeProg({chap:c, step:0, seq:state.seq, done:[]}); begin(); }));
-function testVoix(){ if (location.hash!=='#voix') return false; replaying=true; state.chap='v'; state.step=0; state.seq=newSeq('v'); begin(); return true; }
+function testVoix(){ const h = {'#voix':'v', '#echo':'e'}[location.hash]; if (!h) return false; replaying=true; state.chap=h; state.step=0; state.seq=newSeq(h); begin(); return true; }
 $('go').addEventListener('click', ()=>{ if (testVoix()) return; replaying=false; resumeMain(); begin(); });
 // deux appuis pour tout effacer (évite qu'un enfant perde sa progression par erreur)
 let resetArmed = 0;

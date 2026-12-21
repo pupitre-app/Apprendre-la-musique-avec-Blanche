@@ -7,6 +7,7 @@ intro-4a.mp3;Aide Blanche à marcher ! Écoute la musique, puis tape sur l'étoi
 intro-4b.mp3;Aujourd'hui, Blanche la licorne découvre une note très longue, qui porte le même nom qu'elle : la blanche !
 intro-4c.mp3;Voici deux petites notes rapides qui se tiennent par la main : les deux croches !
 intro-v.mp3;Blanche a une voix magique, et toi aussi ! Quand tu chantes, elle s'envole. On chante tout doucement, sans crier.
+intro-e.mp3;Blanche chante, et toi tu fais l'écho ! Écoute ses notes, puis chante les mêmes, tout doucement.
 nouveau-n.mp3;Voici la noire. Une noire, c'est un pas de Blanche.
 nouveau-b.mp3;Voici la blanche. Elle est longue : elle dure deux pas. Attends bien avant la note suivante.
 nouveau-cc.mp3;Voici les deux croches. Elles vont vite, deux fois plus vite que la noire : ti-ti !
@@ -55,6 +56,23 @@ voix-highlow.mp3;Le deuxième son doit être plus grave, comme un gros ours.
 voix-fort.mp3;Pas besoin de crier ! Chante tout doucement, Blanche t'entend très bien.
 voix-micro.mp3;Le micro n'est pas disponible. On continue avec les rythmes !
 voix-chante.mp3;À toi de chanter !
+echo-sol.mp3;Écoute la note de Blanche, puis chante la même : paa.
+echo-mi.mp3;Une autre note. Chante-la comme Blanche : paa.
+echo-sol2.mp3;Encore une note. Écoute bien, et chante la même.
+echo-solmi.mp3;Deux notes, comme un coucou ! Chante : cou-cou.
+echo-solmi2.mp3;Encore le coucou : cou-cou.
+echo-misol.mp3;Et maintenant, le coucou à l'envers : ça monte !
+echo-solmisol.mp3;Trois notes. Chante comme Blanche, avec des pa : pa, pa, pa.
+echo-solsolmi.mp3;Trois notes : pa, pa, pa.
+echo-solmila.mp3;La petite chanson de Blanche : trois notes.
+echo-solmilasol.mp3;Le grand écho : quatre notes !
+echo-conseil-aigu.mp3;Ta note est un peu trop aiguë. Chante un peu plus grave, comme Blanche.
+echo-conseil-grave.mp3;Ta note est un peu trop grave. Chante un peu plus aigu, comme Blanche.
+echo-conseil-sens.mp3;Écoute bien : est-ce que ça monte, ou est-ce que ça descend ?
+echo-conseil-ecart.mp3;Presque ! Écoute bien l'écart entre les notes.
+echo-conseil-nombre2.mp3;Il faut chanter deux notes, avec une petite pause entre les deux, comme Blanche.
+echo-conseil-nombre3.mp3;Il faut chanter trois notes, avec une petite pause entre chaque note.
+echo-conseil-nombre4.mp3;Il faut chanter quatre notes, avec une petite pause entre chaque note.
 bravo-1.mp3;Bravo !
 bravo-2.mp3;Super !
 bravo-3.mp3;Génial !

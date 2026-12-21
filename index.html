@@ -476,16 +476,64 @@ function pickVoice(){ try{
   frVoice = v.sort((a,b)=>score(b)-score(a))[0] || null;
 }catch(e){} }
 try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){}
-function speak(text, then){
+// ---- la voix : fichiers enregistrés dans voix/ (voix IA naturelle) s'ils existent,
+// sinon la voix de synthèse de l'appareil. Chaque phrase a un identifiant = nom du fichier.
+const FIG = {n:'Noire', b:'Blanche', cc:'Deux croches', s:'Soupir'};
+const NUM = {2:'deux',3:'trois',4:'quatre',5:'cinq',6:'six'};
+const fewText = n => `Il manque des notes ! Il fallait taper ${NUM[n]||n} fois. Compte bien les notes !`;
+const VOIX = {};   // identifiant -> texte (rempli plus bas, une fois toutes les phrases connues)
+const VBUF = {};
+let TEXT2ID = {};
+function buildVoix(){
+  const add = (id,t)=>{ VOIX[id]=t; };
+  add('bonjour',"Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge.");
+  add('rebonjour',"Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune.");
+  Object.entries(CHAPS).forEach(([k,c])=>add('intro-'+k, c.intro));
+  Object.entries(NEW).forEach(([k,t])=>add('nouveau-'+k, t));
+  add('ecoute','Écoute :');
+  Object.entries(FIG).forEach(([k,t])=>add('figure-'+k, t));
+  add('a-toi','À toi !');
+  [2,3,4,5,6].forEach(n=>add('manque-'+n, fewText(n)));
+  Object.entries(DIAG).forEach(([k,t])=>add('conseil-'+k, t));
+  add('ecoute-encore','Écoute encore.');
+  PRAISE.forEach((t,i)=>add('bravo-'+(i+1), t));
+  add('aide-fee',"Avec l'aide de la fée, c'est gagné !");
+  add('fin-chapitre',"Bravo ! Tu as libéré toutes les fleurs ! Touche le gros bouton jaune pour continuer l'aventure.");
+  add('fin-aventure',"Bravo ! Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien.");
+  add('fin-rejoue',"Bravo ! Touche le gros bouton jaune pour reprendre l'aventure.");
+  TEXT2ID = Object.fromEntries(Object.entries(VOIX).map(([k,t])=>[t,k]));
+}
+function loadVoix(){
+  try{ const a = audio(true);
+    Object.keys(VOIX).forEach(id=>fetch('voix/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).then(d=>{VBUF[id]=d;}).catch(()=>{}));
+  }catch(e){}
+}
+let voiceSrc = null, voiceToken = 0;
+function stopVoice(){ voiceToken++; try{ voiceSrc && voiceSrc.stop(); }catch(e){} voiceSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
+function speak(text, then, onstart){
+  const parts = (Array.isArray(text) ? text : [text]).filter(Boolean);
   let done=false; const go=()=>{ if(!done){ done=true; then&&then(); } };
+  stopVoice(); const tok = voiceToken;
+  const ids = parts.map(t=>TEXT2ID[t]);
+  // 1) les fichiers enregistrés, l'un après l'autre
+  if (ac && ac.state==='running' && ids.every(id=>id && VBUF[id])) {
+    let k = 0; onstart && onstart();
+    const next = ()=>{ if (tok!==voiceToken) return; if (k>=ids.length) return go();
+      const src = ac.createBufferSource(); src.buffer = VBUF[ids[k]]; src.connect(ac.destination);
+      const isFig = /^figure-/.test(ids[k]); k++;
+      src.onended = ()=>setTimeout(next, isFig ? 220 : 120); voiceSrc = src; src.start(); };
+    next(); return;
+  }
+  // 2) sinon la voix de synthèse
+  const figs = new Set(Object.values(FIG));
+  const line = parts.map((p,i)=> figs.has(p) ? p + (figs.has(parts[i+1]) ? ',' : '.') : p).join(' ');
   try{
     if(!window.speechSynthesis) return go();
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
+    const u=new SpeechSynthesisUtterance(line);
     u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.92; u.pitch=1.05;
-    u.onend=go; u.onerror=go;
+    u.onend=go; u.onerror=go; if (onstart) u.onstart=onstart;
     speechSynthesis.speak(u);
-    setTimeout(go, 900 + text.split(/\s+/).length*550); // si la voix ne répond pas
+    setTimeout(go, 900 + line.split(/\s+/).length*550); // si la voix ne répond pas
   }catch(e){ go(); }
 }
 function light(i, ms=220, raw=false){ const s=$(raw?i:'s'+i); if(!s) return; s.classList.add('on'); setTimeout(()=>s.classList.remove('on'),ms); }
@@ -512,24 +560,36 @@ const NEW = {
 let seen = new Set();
 // infos sur chaque frappe : la figure qu'elle commence, et s'il y a un soupir juste après
 function onsetInfo(tk){ const o=[]; tk.forEach(t=>{ if(t==='n')o.push({t:'n'}); else if(t==='b')o.push({t:'b'}); else if(t==='cc')o.push({t:'c'},{t:'c'}); else if(t==='s'&&o.length)o[o.length-1].rest=true; }); return o; }
+const DIAG = {
+  'a-toi-tape':"C'est à toi ! Tape sur la grosse étoile.",
+  'trop-vite':"Trop vite ! Écoute bien, et tape aussi lentement que la fée.",
+  'trop-lent':"Un peu trop lent ! Suis bien la musique de la fée.",
+  'soupir':"Attention au soupir ! Au soupir, on ne tape pas : on attend un pas, chut.",
+  'blanche':"La blanche est longue ! Attends plus longtemps avant de taper la note d'après.",
+  'croches':"Les deux croches vont vite : ti-ti ! Tape-les plus vite, comme deux petites gouttes.",
+  'noire':"La noire est plus longue que les croches. Prends ton temps sur la noire.",
+  'regulier':"Tape bien régulièrement, comme les pas de Blanche : un, deux, trois, quatre.",
+  'attendu':"Tu as attendu un peu trop longtemps entre deux notes. Tape plus régulièrement.",
+  'rapide':"C'était trop rapide entre deux notes. Tape plus régulièrement.",
+  'encore':'Encore une fois !'
+};
 // explique à voix haute ce qui n'allait pas
 function diagnose(kind, data){
   const tk = pat(), n = cur().length;
-  if (kind==='none') return "C'est à toi ! Tape sur la grosse étoile.";
-  if (kind==='few') return `Tu as tapé ${data} fois. Il fallait taper ${n} fois. Compte bien les notes !`;
-  if (kind==='fast') return "Trop vite ! Écoute bien, et tape aussi lentement que la fée.";
-  if (kind==='slow') return "Un peu trop lent ! Suis bien la musique de la fée.";
+  if (kind==='none') return DIAG['a-toi-tape'];
+  if (kind==='few') return fewText(n);
+  if (kind==='fast') return DIAG['trop-vite'];
+  if (kind==='slow') return DIAG['trop-lent'];
   if (kind==='shape') {
     const {i, ratio} = data, f = onsetInfo(tk)[i] || {t:'n'};
-    if (f.rest && ratio < 1) return "Attention au soupir ! Au soupir, on ne tape pas : on attend un pas, chut.";
-    if (f.t==='b' && ratio < 1) return "La blanche est longue ! Attends plus longtemps avant de taper la note d'après.";
-    if (f.t==='c' && ratio > 1) return "Les deux croches vont vite : ti-ti ! Tape-les plus vite, comme deux petites gouttes.";
-    if (f.t==='n' && ratio < 1 && tk.includes('cc')) return "La noire est plus longue que les croches. Prends ton temps sur la noire.";
-    if (tk.every(t=>t==='n')) return "Tape bien régulièrement, comme les pas de Blanche : un, deux, trois, quatre.";
-    return ratio > 1 ? "Tu as attendu un peu trop longtemps entre deux notes. Tape plus régulièrement."
-                     : "C'était trop rapide entre deux notes. Tape plus régulièrement.";
+    if (f.rest && ratio < 1) return DIAG.soupir;
+    if (f.t==='b' && ratio < 1) return DIAG.blanche;
+    if (f.t==='c' && ratio > 1) return DIAG.croches;
+    if (f.t==='n' && ratio < 1 && tk.includes('cc')) return DIAG.noire;
+    if (tk.every(t=>t==='n')) return DIAG.regulier;
+    return ratio > 1 ? DIAG.attendu : DIAG.rapide;
   }
-  return 'Encore une fois !';
+  return DIAG.encore;
 }
 
 // ---- déroulé
@@ -539,9 +599,8 @@ function listen(){
   const tk = pat();
   // une figure jamais vue : on la présente d'abord
   const fresh = [...new Set(tk)].filter(t=>NEW[t] && !seen.has(t)); fresh.forEach(t=>seen.add(t));
-  const words = groups(tk).map(g=>g.name).join(', ');
-  const line = (fresh.length ? fresh.map(t=>NEW[t]).join(' ')+' Écoute : ' : '') + words.charAt(0).toUpperCase()+words.slice(1)+'.';
-  speak(line, ()=>{ if(phase==='listen') demo(tk); });
+  const parts = [...fresh.map(t=>NEW[t]), ...(fresh.length ? ['Écoute :'] : []), ...groups(tk).map(g=>FIG[g.t])];
+  speak(parts, ()=>{ if(phase==='listen') demo(tk); });
 }
 function demo(tk){
   $('world').classList.add('glow');
@@ -617,9 +676,8 @@ function success(helped){
 }
 function fail(hint){
   misses++; oops();
-  const t = (hint || 'Encore une fois !') + ' Écoute encore.';
   say(misses >= 2 ? 'On réessaie !' : 'Encore une fois !');
-  setTimeout(()=>speak(t, ()=>setTimeout(listen, 300)), 500);
+  setTimeout(()=>speak([hint || DIAG.encore, 'Écoute encore.'], ()=>setTimeout(listen, 300)), 500);
 }
 function done(){
   phase='end'; finale(); say('La forêt est libérée !');
@@ -633,7 +691,7 @@ function done(){
       $('start').querySelector('p').textContent = "Bravo ! On reprend l'aventure ?";
       $('go').textContent = 'Continuer';
       showStart(true);
-      speakNow("Bravo ! Touche le gros bouton jaune pour reprendre l'aventure.");
+      speakNow(VOIX['fin-rejoue']);
       return;
     }
     const P = loadProg() || {};
@@ -644,8 +702,7 @@ function done(){
     $('start').querySelector('p').textContent = last ? "Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien." : "Bravo ! Un nouveau sortilège attend Blanche un peu plus loin.";
     $('go').textContent = last ? 'Rejouer' : 'Continuer';
     showStart(true);
-    speakNow(last ? "Bravo ! Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien."
-                  : "Bravo ! Tu as libéré toutes les fleurs ! Touche le gros bouton jaune pour continuer l'aventure.");
+    speakNow(last ? VOIX['fin-aventure'] : VOIX['fin-chapitre']);
   }, 2600);
 }
 
@@ -697,9 +754,8 @@ $('go').addEventListener('click', ()=>{ replaying=false; resumeMain(); begin(); 
 $('reset').addEventListener('click', ()=>{ clearProg(); replaying=false; state.step=0; showStart(false); greet(); });
 // la voix d'accueil (certains navigateurs n'autorisent la voix qu'après un premier toucher)
 let greeted = false;
-function speakNow(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.92; u.pitch=1.05; u.onstart=()=>{greeted=true;}; speechSynthesis.speak(u); }catch(e){} }
-function greet(){ speakNow(loadProg() ? "Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune."
-                                       : "Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge."); }
+function speakNow(text){ speak(text, null, ()=>{greeted=true;}); }
+function greet(){ audio(); speakNow(loadProg() ? VOIX.rebonjour : VOIX.bonjour); }
 $('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest('button')) greet(); });
 if (loadProg()) showStart(true); else showStart(false);
 setTimeout(greet, 700);
@@ -717,6 +773,7 @@ function start(d){
   drawStars();
 }
 loadSamples();
+buildVoix(); loadVoix();
 // appli installable et jouable hors ligne (ignoré là où ce n'est pas permis)
 try{ if ('serviceWorker' in navigator && location.protocol==='https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 window.claude?.hot?.snapshot?.(()=>state);

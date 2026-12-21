@@ -1,0 +1,25 @@
+# Apprendre la musique avec Blanche
+
+Jeu musical pour les enfants de 4 à 6 ans et plus : Blanche la licorne doit libérer une forêt gelée.
+L'enfant écoute un rythme, puis le refrappe sur l'étoile magique. Une voix présente chaque nouvelle note
+(noire, blanche, deux croches, soupir) et explique à l'enfant ce qui n'allait pas.
+
+Créé par un professeur de formation musicale.
+
+## Jouer
+
+Ouvrir `index.html` dans un navigateur. Pour l'avoir en ligne, activer GitHub Pages
+(Settings → Pages → branche `main`, dossier `/`).
+
+## Progression
+
+- 4 ans : 3 chapitres de 10 exercices (noires, puis la blanche, puis les deux croches), très permissifs
+- 5 ans : 10 exercices, tout mélangé, sans soupir
+- 6 ans et + : 10 exercices avec le soupir, plus exigeants
+
+L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls.
+
+## Crédits
+
+Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence Creative Commons Attribution 3.0,
+via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) (Benjamin Gleitzman).

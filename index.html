@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blanche et la forêt enchantée</title>
+<meta name="claude:search" content="Jeu musical pour jeunes enfants : une licorne doit libérer une forêt enchantée en répétant des rythmes. L'enfant écoute un rythme joué par des étoiles qui s'allument, puis le refrappe sur un gros bouton magique ; chaque réussite libère une fleur prisonnière d'un cristal. Univers féerique de nuit, violet, rose et or, façon dessin animé. Jeu de rythme, jeu d'écoute, éveil musical.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#24164f;--deep:#160d36;--pink:#ff7fc8;--gold:#ffd34d;--ice:#bfeaff;--ink:#fff6fd}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+body{display:flex;flex-direction:column;height:100dvh;overflow-y:auto}
+#app{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 0}
+header h1{margin:0;font-size:clamp(18px,3.4vw,26px);font-weight:700;line-height:1.05}
+header small{display:block;font-size:13px;font-weight:500;opacity:.75}
+#again{width:52px;height:52px;border-radius:50%;background:#3a2a78;display:grid;place-items:center;flex:none}
+#again[disabled]{opacity:.35;cursor:default}
+#scene{flex:1 1 auto;position:relative;min-height:170px}
+#scene{background:linear-gradient(#1b1046 50%,#3f2c86 50%)}
+#scene{overflow:hidden}
+#scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.aurora{animation:aur 9s ease-in-out infinite alternate}@keyframes aur{to{transform:translateX(40px)}}
+.tw{animation:tw 2.4s ease-in-out infinite alternate}@keyframes tw{to{opacity:.15}}
+#rainbow path{opacity:0;transition:opacity 1.4s}#rainbow path.lit{opacity:.8}
+.win{animation:flick 2.8s ease-in-out infinite alternate}@keyframes flick{to{opacity:.6}}
+.breath{transform-box:fill-box;transform-origin:50% 100%;animation:br 3.2s ease-in-out infinite}@keyframes br{50%{transform:scale(1.012,1.018)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#fairy{transform:translate(370px,112px);transition:transform .9s cubic-bezier(.4,1.3,.5,1)}
+.float{animation:fl 2.6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-9px)}}
+.wings{transform-box:fill-box;transform-origin:50% 80%;animation:wg .3s ease-in-out infinite alternate}@keyframes wg{to{transform:scaleX(.7)}}
+.fly{animation:fly var(--t) ease-in-out var(--dl) infinite alternate}@keyframes fly{50%{opacity:.25}to{transform:translate(var(--x),var(--y))}}
+.fg{opacity:0;transition:opacity 1s .3s}.free .fg{opacity:.75}
+.cracks{opacity:0;transition:opacity .3s}.crack .cracks{opacity:1}
+.crack .ice{animation:wob .5s ease 2}@keyframes wob{30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
+.horn{transition:filter .15s}
+.glow .horn{filter:drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 22px var(--gold))}
+#uni{transform-box:fill-box;transform-origin:50% 100%}
+.hop{animation:hop .6s ease}
+@keyframes hop{30%{transform:translateY(-28px) rotate(-4deg)}60%{transform:translateY(0)}80%{transform:translateY(-8px)}}
+.cr{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .5s}
+.free .ice{opacity:0;transform:scale(1.5) translateY(-20px)}
+.fl{transform-box:fill-box;transform-origin:50% 100%;transform:scale(.55);filter:grayscale(1) brightness(.75);transition:transform .7s cubic-bezier(.3,1.8,.5,1) .15s,filter .5s .15s}
+.free .fl{transform:scale(1);filter:none}
+.ice{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s ease,opacity .5s ease}
+#msg{position:absolute;left:0;right:0;top:4%;text-align:center;font-size:clamp(22px,5vw,40px);font-weight:700;text-shadow:0 3px 0 var(--deep);pointer-events:none;transition:opacity .25s}
+</style>
+<div id="app">
+<header>
+  <div><h1>Blanche et la forêt enchantée</h1><small id="prog">Chapitre 4 ans · exercice 1 / 10</small></div>
+  <button id="again" aria-label="Réécouter le rythme" disabled>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  </button>
+</header>
+
+<div id="scene">
+<svg id="world" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="420"><stop offset="0" stop-color="#1b1046"/><stop offset=".55" stop-color="#3d1f78"/><stop offset=".8" stop-color="#7a3a9a"/></linearGradient>
+    <radialGradient id="moonG"><stop offset="0" stop-color="#fff9d6"/><stop offset="1" stop-color="#ffe58a"/></radialGradient>
+    <linearGradient id="horn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#fff1a8"/></linearGradient>
+    <linearGradient id="aur" x1="0" x2="1"><stop offset="0" stop-color="#ff7fc8" stop-opacity="0"/><stop offset=".3" stop-color="#ff7fc8" stop-opacity=".35"/><stop offset=".7" stop-color="#6fe3d0" stop-opacity=".35"/><stop offset="1" stop-color="#6fe3d0" stop-opacity="0"/></linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  </defs>
+  <rect x="-900" y="-900" width="2600" height="1330" fill="url(#skyG)"/>
+  <!-- aurore -->
+  <path class="aurora" d="M-400 140 C-200 90 -100 150 -40 120 C120 60 260 150 420 90 S700 60 860 110 S1100 140 1200 110 L1200 150 C1100 170 950 120 860 150 C700 110 560 160 420 130 S120 110 -40 160 S-200 170 -400 180Z" fill="url(#aur)"/>
+  <g id="sky" fill="#fff6fd"></g>
+  <!-- lune endormie -->
+  <g transform="translate(700 66)">
+    <circle r="56" fill="#fff6c2" opacity=".18" filter="url(#blur)"/>
+    <circle r="40" fill="url(#moonG)"/>
+    <path d="M-18 -4 q7 6 14 0 M6 -4 q7 6 14 0" stroke="#c9a23a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M-6 12 q6 5 12 0" stroke="#c9a23a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="-22" cy="8" r="5" fill="#ffc6a8" opacity=".7"/><circle cx="22" cy="8" r="5" fill="#ffc6a8" opacity=".7"/>
+  </g>
+  <!-- arc-en-ciel : une bande par fleur libérée -->
+  <g id="rainbow" fill="none" stroke-width="11" stroke-linecap="round" transform="translate(560 300)">
+    <path d="M-250 0 A250 250 0 0 1 250 0" stroke="#ff7fa8"/>
+    <path d="M-238 0 A238 238 0 0 1 238 0" stroke="#ffb36b"/>
+    <path d="M-226 0 A226 226 0 0 1 226 0" stroke="#ffe36b"/>
+    <path d="M-214 0 A214 214 0 0 1 214 0" stroke="#7fe0a8"/>
+    <path d="M-202 0 A202 202 0 0 1 202 0" stroke="#7fc8ff"/>
+  </g>
+  <!-- château au loin -->
+  <g transform="translate(520 132)">
+    <g fill="#2e1c6e">
+      <rect x="0" y="60" width="110" height="110"/>
+      <rect x="-14" y="30" width="30" height="140"/><rect x="94" y="30" width="30" height="140"/>
+      <rect x="40" y="10" width="30" height="80"/>
+    </g>
+    <g fill="#ff9bd2"><path d="M-18 32 l19 -42 l19 42z"/><path d="M90 32 l19 -42 l19 42z"/><path d="M36 12 l19 -48 l19 48z"/></g>
+    <path d="M55 -36 v-16 l14 5 l-14 5" stroke="#ffd34d" stroke-width="2" fill="#ffd34d"/>
+    <g fill="#ffd34d" class="win"><rect x="-4" y="60" width="9" height="13" rx="4.5"/><rect x="104" y="60" width="9" height="13" rx="4.5"/><rect x="50" y="36" width="10" height="15" rx="5"/><rect x="47" y="120" width="16" height="50" rx="8" fill="#1b1046"/></g>
+  </g>
+  <!-- collines -->
+  <path d="M-900 300 L-300 270 Q-150 250 0 290 Q120 225 260 275 T540 268 T800 248 Q1000 230 1200 270 L1700 280 V1400 H-900Z" fill="#33236e"/>
+  <!-- arbres féeriques -->
+  <g>
+    <rect x="22" y="232" width="9" height="66" rx="4" fill="#4a2f7a"/><circle cx="26" cy="222" r="30" fill="#5b45b0"/><circle cx="12" cy="236" r="18" fill="#6b55c4"/><circle cx="42" cy="230" r="16" fill="#6b55c4"/>
+    <rect x="752" y="226" width="9" height="66" rx="4" fill="#4a2f7a"/><circle cx="756" cy="214" r="32" fill="#5b45b0"/><circle cx="738" cy="228" r="18" fill="#6b55c4"/>
+    <g fill="#ffd9f0" opacity=".9"><circle cx="20" cy="210" r="3"/><circle cx="38" cy="222" r="2.5"/><circle cx="8" cy="230" r="2.5"/><circle cx="748" cy="200" r="3"/><circle cx="768" cy="222" r="2.5"/></g>
+  </g>
+  <path d="M-900 330 Q-400 300 0 342 Q160 298 330 332 T640 322 T800 318 Q1100 300 1700 330 V1400 H-900Z" fill="#3f2c86"/>
+  <!-- champignons lumineux -->
+  <g id="shrooms">
+    <g transform="translate(318 352)"><ellipse cx="0" cy="-16" rx="26" ry="12" fill="#ff5d7a" opacity=".35" filter="url(#blur)"/><rect x="-5" y="-16" width="10" height="18" rx="4" fill="#fff1e0"/><path d="M-18 -14 q18 -26 36 0z" fill="#ff5d7a"/><g fill="#fff"><circle cx="-7" cy="-20" r="3"/><circle cx="6" cy="-23" r="2.4"/><circle cx="12" cy="-16" r="2"/></g></g>
+    <g transform="translate(345 362) scale(.7)"><rect x="-5" y="-16" width="10" height="18" rx="4" fill="#fff1e0"/><path d="M-18 -14 q18 -26 36 0z" fill="#b48cff"/><g fill="#fff"><circle cx="-6" cy="-20" r="3"/><circle cx="7" cy="-21" r="2.4"/></g></g>
+    <g transform="translate(772 352) scale(.9)"><ellipse cx="0" cy="-16" rx="26" ry="12" fill="#6fe3d0" opacity=".35" filter="url(#blur)"/><rect x="-5" y="-16" width="10" height="18" rx="4" fill="#fff1e0"/><path d="M-18 -14 q18 -26 36 0z" fill="#6fe3d0"/><g fill="#fff"><circle cx="-7" cy="-20" r="3"/><circle cx="6" cy="-22" r="2.4"/></g></g>
+  </g>
+  <!-- licorne -->
+  <g id="uni">
+    <g transform="translate(70 158)">
+      <g class="breath">
+      <!-- queue arc-en-ciel -->
+      <path d="M38 92 C0 80 -6 130 12 150 C2 124 22 110 40 108Z" fill="#b48cff"/>
+      <path d="M40 100 C14 104 8 140 26 156 C20 132 34 118 46 114Z" fill="#ff7fc8"/>
+      <path d="M42 104 C26 112 24 140 36 154 C34 134 42 122 50 118Z" fill="#7fd4ff"/>
+      <!-- pattes -->
+      <g fill="#f4ecff"><rect x="58" y="128" width="18" height="62" rx="9"/><rect x="88" y="132" width="18" height="58" rx="9"/><rect x="142" y="128" width="18" height="62" rx="9"/><rect x="168" y="132" width="18" height="58" rx="9"/></g>
+      <g fill="#ffd34d"><rect x="58" y="180" width="18" height="12" rx="5"/><rect x="88" y="180" width="18" height="12" rx="5"/><rect x="142" y="180" width="18" height="12" rx="5"/><rect x="168" y="180" width="18" height="12" rx="5"/></g>
+      <!-- corps -->
+      <ellipse cx="122" cy="118" rx="80" ry="46" fill="#fff"/>
+      <g fill="#ffd6ee" opacity=".9"><path d="M96 104 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z"/><circle cx="130" cy="98" r="3"/><circle cx="116" cy="132" r="2.5"/></g>
+      <!-- cou + tête -->
+      <path d="M160 100 C170 60 186 34 206 26 L232 56 C214 70 204 96 196 126Z" fill="#fff"/>
+      <ellipse cx="238" cy="58" rx="40" ry="28" fill="#fff" transform="rotate(18 238 58)"/>
+      <ellipse cx="266" cy="72" rx="16" ry="13" fill="#ffd6ee"/>
+      <circle cx="268" cy="70" r="2.6" fill="#c25b98"/>
+      <path d="M252 80 q8 5 14 -1" stroke="#c25b98" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <!-- œil qui cligne -->
+      <g class="eye"><ellipse cx="236" cy="52" rx="9" ry="11" fill="#2a1b5c"/><circle cx="239" cy="47" r="3.4" fill="#fff"/><circle cx="233" cy="56" r="1.6" fill="#fff"/></g>
+      <path d="M225 41 l-6 -5 M229 39 l-3 -7 M234 38 l0 -7" stroke="#2a1b5c" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="248" cy="68" r="7" fill="#ffb3dc" opacity=".8"/>
+      <!-- oreille -->
+      <path d="M210 30 l4 -26 l16 22z" fill="#fff"/><path d="M213 27 l3 -15 l9 13z" fill="#ffc6e6"/>
+      <!-- corne -->
+      <g class="horn"><path d="M224 26 L246 -30 L240 30Z" fill="url(#horn)"/>
+        <path d="M228 16 l14 -6 M231 4 l12 -5 M235 -8 l9 -4" stroke="#e09a00" stroke-width="2.2" stroke-linecap="round"/></g>
+      <!-- crinière arc-en-ciel -->
+      <path d="M206 22 C180 18 166 44 168 70 C176 52 186 46 196 46 C180 62 176 86 182 104 C190 80 200 70 210 64Z" fill="#ff7fc8"/>
+      <path d="M210 24 C192 30 184 50 186 72 C192 58 200 52 208 50Z" fill="#ffb36b"/>
+      <path d="M214 26 C196 34 190 52 194 70 C200 56 208 48 218 44Z" fill="#b48cff"/>
+      <path d="M200 20 C192 4 214 -2 222 18Z" fill="#7fd4ff"/>
+      <circle cx="212" cy="14" r="5" fill="#ffd34d"/><circle cx="212" cy="14" r="2" fill="#fff"/>
+      </g>
+    </g>
+  </g>
+  <!-- la fée Do, compagne de Blanche -->
+  <g id="fairy" transform="translate(370 112)">
+    <g class="float">
+      <circle r="26" fill="#ffd34d" opacity=".25" filter="url(#blur)"/>
+      <g class="wings"><ellipse cx="-12" cy="-6" rx="13" ry="20" fill="#bff3ff" opacity=".8" transform="rotate(-30 -12 -6)"/><ellipse cx="12" cy="-6" rx="13" ry="20" fill="#bff3ff" opacity=".8" transform="rotate(30 12 -6)"/></g>
+      <path d="M-9 4 Q0 -6 9 4 L12 22 Q0 28 -12 22Z" fill="#ff5f8f"/>
+      <circle cy="-8" r="9" fill="#ffe2d1"/>
+      <path d="M-10 -10 q10 -14 20 0 q-4 -4 -10 -3 q-6 -1 -10 3z" fill="#ff5f8f"/>
+      <circle cx="-3" cy="-8" r="1.6" fill="#2a1b5c"/><circle cx="3.5" cy="-8" r="1.6" fill="#2a1b5c"/>
+      <path d="M-2 -4 q2 2 4 0" stroke="#c25b98" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M10 8 L24 -6" stroke="#fff6c2" stroke-width="2" stroke-linecap="round"/>
+      <path d="M24 -13 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1z" fill="#ffd34d"/>
+    </g>
+  </g>
+  <!-- cristaux + fleurs -->
+  <g id="crystals"></g>
+  <!-- herbes et petites fleurs au premier plan -->
+  <g fill="#5a43a8"><path d="M-160 420 q20 -40 40 0z"/><path d="M880 420 q20 -40 40 0z"/><path d="M0 420 q20 -40 40 0z"/><path d="M120 420 q14 -30 28 0z"/><path d="M250 420 q18 -36 36 0z"/><path d="M480 420 q16 -32 32 0z"/><path d="M700 420 q20 -40 40 0z"/></g>
+  <g id="flies"></g>
+  <g id="fx"></g>
+</svg>
+<div id="msg"></div>
+</div>
+</div>
+
+<style>
+#pad{flex:none;padding:6px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden}
+#stars{display:flex;gap:18px;align-items:flex-end;justify-content:center;min-height:100px;flex-wrap:nowrap;width:max-content}
+#stars{background:#f6f0ff;border-radius:22px;padding:10px 22px 8px;box-shadow:0 6px 0 #160d36}
+#stars:empty{visibility:hidden}
+.grp{display:grid;justify-items:center;gap:2px;font-size:16px;font-weight:600;color:#5a4a99;white-space:nowrap}
+.grp:has(.on) span{color:#c27a00}
+.ink{fill:#111}
+.hol{fill:#fff;stroke:#111;stroke-width:5}
+.nt{transform-box:fill-box;transform-origin:50% 100%;transition:transform .12s,filter .12s}
+.nt.on{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 6px #ffb800)}
+.nt.done{filter:drop-shadow(0 0 4px #ffb800)}
+.inkS{fill:none;stroke:#111;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.zz{fill:#8f7ad6;font:700 14px Fredoka,sans-serif}
+.st svg{transition:transform .12s,filter .12s}
+.st.on svg{transform:scale(1.28);filter:drop-shadow(0 0 12px var(--gold))}
+.st.on{color:var(--gold)}
+.st.done svg path{fill:var(--pink)}
+#tap{width:min(46vw,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffa6da,#ff5fb5 60%,#d93d93);box-shadow:0 10px 0 #a52a6f,0 14px 30px #0008;display:grid;place-items:center;transition:transform .08s,box-shadow .08s,opacity .3s}
+#tap:active,#tap.hit{transform:translateY(8px);box-shadow:0 2px 0 #a52a6f,0 6px 14px #0008}
+#tap[aria-disabled=true]{opacity:.45}
+#tap.wait{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#start{position:fixed;inset:0;background:#160d36e6;display:grid;place-items:center;z-index:5;text-align:center;padding:24px}
+#start h2{margin:0 0 6px;font-size:clamp(30px,7vw,50px);line-height:1.05}
+#start p{margin:0 auto 22px;max-width:30em;opacity:.85}
+[hidden]{display:none!important}
+.ages{display:flex;gap:18px;justify-content:center;margin-bottom:26px}
+.age{width:124px;height:124px;border-radius:50%;background:var(--gold);color:#2a1b5c;box-shadow:0 8px 0 #c79a00;display:grid;place-content:center;line-height:1}
+.age b{font-size:64px}.age span{font-size:15px;font-weight:700}
+.age:nth-child(2){background:#ff9bd2;box-shadow:0 8px 0 #c25b98}.age:nth-child(3){background:#9fd8ff;box-shadow:0 8px 0 #4f8fc0}
+.age:active,#go:active{transform:translateY(6px);box-shadow:0 2px 0 #0003}
+@media(max-width:440px){.ages{gap:10px}.age{width:96px;height:96px}.age b{font-size:48px}}
+#go{background:var(--gold);color:#2a1b5c;font-size:32px;font-weight:700;padding:20px 60px;border-radius:999px;box-shadow:0 8px 0 #c79a00;margin-bottom:8px}
+.link{background:none;color:inherit;font-size:13px;text-decoration:underline;opacity:.7;padding:8px}
+.note{font-size:13px;opacity:.7;margin-top:18px}
+</style>
+<div id="pad">
+  <div id="stars" aria-live="polite"></div>
+  <button id="tap" aria-label="Taper le rythme" aria-disabled="true">
+    <svg width="58%" viewBox="0 0 100 100"><path d="M50 6l12.6 27.4 29.9 3.4-22.3 20.3 6.3 29.5L50 71.6 23.5 86.6l6.3-29.5L7.5 36.8l29.9-3.4z" fill="#fff6fd"/></svg>
+  </button>
+</div>
+
+<div id="start">
+  <div>
+    <h2>La forêt est figée&nbsp;!</h2>
+    <p>Un sortilège a gelé les fleurs dans des bulles de glace. Aide Blanche la licorne&nbsp;: écoute les notes, puis tape le même rythme sur l'étoile magique.</p>
+    <div id="ages" class="ages">
+      <button class="age" data-a="4"><b>4</b><span>ans</span></button>
+      <button class="age" data-a="5"><b>5</b><span>ans</span></button>
+      <button class="age" data-a="6"><b>6</b><span>ans et +</span></button>
+    </div>
+    <div id="cont" hidden>
+      <button id="go">Jouer</button>
+      <p><button id="reset" class="link">Recommencer depuis le début (changer d'âge)</button></p>
+    </div>
+    <p class="note">Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence CC BY 3.0, via midi-js-soundfonts.</p>
+    <p class="note">Pour l'adulte : monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls (4 ans : 3 chapitres, puis 5 ans, puis 6 ans et +). Chaque chapitre compte 10 exercices : deux réussites libèrent une fleur. Une voix présente chaque nouvelle note et explique à l'enfant ce qui n'allait pas. Les rythmes changent à chaque partie et l'exigence monte doucement d'un exercice à l'autre.</p>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+// rythmes : n = noire, cc = deux croches, b = blanche, s = soupir.
+// Trois chapitres de 10 exercices ; chaque case propose un ou plusieurs rythmes tirés au hasard.
+const T1=['n n n','n n n n','b n n','n n b','b b'], T2=['n cc n','cc n n','n n cc','cc cc n','n cc cc'],
+      T3=['b cc n','n cc b','cc n b','cc b','b n cc'], T4=['n s n n','n n s n','cc s n','n s cc','b s n'],
+      T5=['n n cc n','cc cc n n','cc n cc n','n cc s n','cc s cc n','n s n cc n'];
+const CHAPS = {
+  // 4 ans, partie 1 : la noire seule, la marche de Blanche
+  '4a':{name:'4 ans · 1', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.45], help:2, inst:'marimba', notes:['C5','E5','G5'],
+    intro:"Aide Blanche à marcher ! Écoute la musique, puis tape sur l'étoile à chaque note.",
+    slots:[['n'],['n'],['n n'],['n n'],['n n n'],['n n n'],['n n n n'],['n n'],['n n n'],['n n n n']]},
+  // 4 ans, partie 2 : la blanche, la note longue
+  '4b':{name:'4 ans · 2', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.4], help:2, inst:'flute', notes:['G5','E5','C5'],
+    intro:"Aujourd'hui, Blanche la licorne découvre une note très longue, qui porte le même nom qu'elle : la blanche !",
+    slots:[['n n n'],['b'],['b'],['b b'],['n n n n'],['b n'],['n b'],['b n n'],['n n b'],['n b n','b b','b n n']]},
+  // 4 ans, partie 3 : les deux croches, toutes douces
+  '4c':{name:'4 ans · 3', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.55,.4], help:2, inst:'violin', notes:['G4','C5','E5'],
+    intro:"Voici deux petites notes rapides qui se tiennent par la main : les deux croches !",
+    slots:[['n n n n'],['cc'],['cc'],['cc n'],['n cc'],['cc cc'],['n cc n'],['cc n n','n n cc'],['b cc','cc b'],['n cc n n','cc n cc','n n cc n']]},
+  // 5 ans : on mélange tout, sans soupir, un peu plus vite et plus précis
+  '5':{name:'5 ans', beat:.7, lo:[.5,.62], hi:[2,1.6], tol:[.38,.28], help:2, inst:'clarinet', notes:['G4','E4','C5'],
+    intro:"On mélange les noires, les blanches et les croches. Écoute bien !",
+    slots:[['n n n n'],['b n n','n n b'],['n cc n','cc n n'],['cc cc','n n cc'],['b cc','cc b'],['n cc n n','cc n cc'],['b n cc','cc n b','n cc b'],['cc cc n n','n cc cc n'],['cc n cc n','n n cc cc'],['b cc n n','cc cc b','n cc n cc']]},
+  // 6 ans et + : le soupir, des rythmes plus longs, plus exigeant
+  '6':{name:'6 ans et +', beat:.62, lo:[.5,.78], hi:[2,1.3], tol:[.30,.22], help:0, inst:'orchestral_harp', notes:['C4','E4','G4'],
+    intro:"Nouveau : le soupir ! Au soupir, chut, on ne tape pas.",
+    slots:[T1,T2,T2,T3,T3,T4,T4,T5,T5,T5]}
+};
+const ORDER = ['4a','4b','4c','5','6'];
+const ROUNDS = 10;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const chap = () => CHAPS[state.chap] || CHAPS['4a'];
+const newSeq = c => (CHAPS[c]||CHAPS['4a']).slots.map(pick);
+const pat = () => (state.seq?.[state.step]||'').split(' ').filter(Boolean);
+// durées entre les frappes, en temps (un soupir allonge la note d'avant)
+function durs(tk){ const d=[]; tk.forEach(t=>{ if(t==='n')d.push(1); else if(t==='b')d.push(2); else if(t==='cc')d.push(.5,.5); else if(t==='s'&&d.length)d[d.length-1]+=1; }); return d; }
+const cur = () => durs(pat());
+let BEAT = .75; // secondes par temps (dépend du chapitre)
+
+let state = {chap:'4a', step:0, seq:newSeq('4a')};
+let phase = 'intro', taps = [], timer = null, misses = 0;
+
+// ---- décor
+const sky = $('sky');
+for (let i=0;i<90;i++){ const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',(i*137)%1600-400); c.setAttribute('cy',(i*53)%400-180); c.setAttribute('r',i%3?1.4:2.4); c.setAttribute('opacity',.5+(i%4)/8); if(i%2){ c.classList.add('tw'); c.style.animationDelay=(i%7)*.4+'s'; } sky.appendChild(c); }
+// lucioles
+const flies=$('flies');
+for (let i=0;i<14;i++){ const c=document.createElementNS(NS,'circle');
+  c.setAttribute('cx',30+(i*97)%740); c.setAttribute('cy',200+(i*41)%170); c.setAttribute('r',i%3?2.2:3);
+  c.setAttribute('fill',i%4?'#fff3a0':'#ffc6ee'); c.setAttribute('filter','url(#soft)'); c.classList.add('fly');
+  c.style.setProperty('--x',((i*37)%60-30)+'px'); c.style.setProperty('--y',((i*23)%50-35)+'px');
+  c.style.setProperty('--t',(3+(i%5)*.8)+'s'); c.style.setProperty('--dl',(-(i%6)*.7)+'s'); flies.appendChild(c); }
+// étincelles
+const SPK='M0 -7 L2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z';
+function sparkle(x,y,color='#ffd34d',n=8,spread=60){
+  const fx=$('fx'); if(!fx) return;
+  for(let i=0;i<n;i++){
+    const g=document.createElementNS(NS,'g'); g.setAttribute('transform',`translate(${x} ${y})`);
+    const p=document.createElementNS(NS,'path'); p.setAttribute('d',SPK); p.setAttribute('fill',i%3?color:'#fff'); g.appendChild(p); fx.appendChild(g);
+    const a=Math.random()*Math.PI*2, r=spread*(.4+Math.random()*.6);
+    try{ p.animate([{transform:'translate(0,0) scale(.4) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(${.6+Math.random()}) rotate(180deg)`,opacity:0}],{duration:700+Math.random()*500,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>g.remove(); }
+    catch(e){ setTimeout(()=>g.remove(),900); }
+  }
+}
+const FAIRY_HOME=[370,112];
+function fairyTo(x,y){ $('fairy').style.transform=`translate(${x}px,${y}px)`; }
+// 10 exercices, 5 fleurs : le 1er réussi fissure la bulle, le 2e la fait éclater
+function paintWorld(){
+  const f = Math.floor(state.step/2), half = state.step%2===1;
+  CX.forEach((_,i)=>{ const c=$('c'+i); if(!c) return; c.classList.toggle('free', i < f); c.classList.toggle('crack', half && i===f); });
+  document.querySelectorAll('#rainbow path').forEach((p,i)=>p.classList.toggle('lit', i < f));
+  const pr=$('prog'); if(pr) pr.textContent = `Chapitre ${chap().name} · exercice ${Math.min(state.step+1,ROUNDS)} / ${ROUNDS}`;
+}
+
+const FLOWER_COLORS = ['#ff7fc8','#ffd34d','#7fd4ff','#b48cff','#ff9e6b'];
+const crys = $('crystals');
+const CX = [365,445,525,605,690];
+crys.innerHTML = CX.map((x,i)=>`
+<g class="cr" id="c${i}" transform="translate(${x} ${i%2?352:342})">
+  <ellipse class="fg" cx="0" cy="-40" rx="38" ry="34" fill="${FLOWER_COLORS[i]}" filter="url(#blur)"/>
+  <g class="fl">
+    <path d="M0 0 V-46" stroke="#5fcf8a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0 -18 q-16 -4 -18 -16 q14 0 18 12z" fill="#5fcf8a"/>
+    ${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-60" rx="9" ry="14" fill="${FLOWER_COLORS[i]}" transform="rotate(${a} 0 -46)"/>`).join('')}
+    <circle cx="0" cy="-46" r="7" fill="#fff6c2"/>
+  </g>
+  <g class="ice">
+    <circle cx="0" cy="-46" r="35" fill="#cfefff" fill-opacity=".5" stroke="#f0fbff" stroke-width="3"/>
+    <path d="M-24 -62 a28 28 0 0 1 18 -13" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>
+    <circle cx="-26" cy="-46" r="2.5" fill="#fff" opacity=".9"/>
+    <g stroke="#fff" stroke-width="2" stroke-linecap="round" transform="translate(19 -22)"><path d="M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5"/></g>
+    <ellipse cx="0" cy="-11" rx="30" ry="6" fill="#f0fbff" opacity=".8"/>
+    <g class="cracks" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 -80 l6 12 -8 8 7 10"/><path d="M28 -54 l-10 4 -2 10 -9 3"/></g>
+  </g>
+</g>`).join('');
+
+// ---- audio
+let ac;
+function audio(quiet){ if(!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); } if(!quiet && ac.state==='suspended') ac.resume(); return ac; }
+function bell(freq, t=0, dur=.9, vol=.35, type='sine'){
+  const a=audio(), t0=a.currentTime+t;
+  [[1,vol],[2.76,vol*.25],[5.4,vol*.08]].forEach(([m,v])=>{
+    const o=a.createOscillator(), g=a.createGain();
+    o.type=type; o.frequency.value=freq*m;
+    g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(v,t0+.008); g.gain.exponentialRampToValueAtTime(.0001,t0+dur/m*1.4);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.1);
+  });
+}
+// vrais instruments enregistrés (FluidR3 GM SoundFont, CC BY 3.0), dans le dossier sons/
+const FILES = ['marimba-C5','marimba-E5','marimba-G5','flute-C5','flute-E5','flute-G5','violin-G4','violin-C5','violin-E5','clarinet-E4','clarinet-G4','clarinet-C5','celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6',
+  'orchestral_harp-C3','orchestral_harp-E3','orchestral_harp-C4','orchestral_harp-E4','orchestral_harp-G4','orchestral_harp-C5',
+  'glockenspiel-C6','glockenspiel-E6','glockenspiel-G6','glockenspiel-C7'];
+const BUF = {};
+const HZ = {G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
+function loadSamples(){
+  try{ const a = audio(true);
+    FILES.forEach(f=>fetch('sons/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).then(d=>{BUF[f]=d;}).catch(()=>{}));
+  }catch(e){}
+}
+// joue un échantillon ; s'il n'est pas (encore) chargé, une clochette de synthèse le remplace
+function play(name, t=0, vol=.9, dur=0){
+  const a = audio(), b = BUF[name];
+  if (!b) { const hz = HZ[name.split('-')[1]]||660; return bell(hz, t, dur||.9, .3*vol); }
+  const src = a.createBufferSource(), g = a.createGain(), t0 = a.currentTime + t;
+  src.buffer = b; g.gain.setValueAtTime(vol, t0);
+  src.connect(g).connect(a.destination); src.start(t0);
+  if (dur) { g.gain.setValueAtTime(vol, t0 + Math.max(.05, dur-.09)); g.gain.linearRampToValueAtTime(0, t0 + dur); src.stop(t0 + dur + .05); }
+}
+// chaque chapitre a son instrument ; chaque figure sonne avec sa vraie durée
+// (blanche = longue, noire = un temps, deux croches = deux notes courtes identiques)
+function figAt(i){ for(const g of groups(pat())){ if(g.idx.includes(i)) return {t:g.t, second:g.t==='cc'&&g.idx[1]===i}; } return {t:'n'}; }
+function figSound(i){
+  const f = figAt(i), C = chap();
+  const beats = f.t==='b' ? 2 : f.t==='cc' ? .5 : 1;
+  play(C.inst+'-'+C.notes[state.step % C.notes.length], 0, .95, beats*BEAT*.94);
+}
+function win(){ ['celesta-C5','celesta-E5','celesta-G5','celesta-C6'].forEach((n,i)=>play(n,i*.11,.8)); }
+function chimes(){ ['glockenspiel-C6','glockenspiel-E6','glockenspiel-G6','glockenspiel-C7'].forEach((n,i)=>play(n,i*.07,.55)); }
+function oops(){ play('orchestral_harp-E4',0,.55); play('orchestral_harp-C4',.25,.55); }
+function finale(){
+  ['celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6'].forEach((n,i)=>play(n,i*.13,.8));
+  ['orchestral_harp-C3','orchestral_harp-E3','orchestral_harp-G4'].forEach((n,i)=>play(n,.8+i*.18,.8));
+  setTimeout(chimes, 1500);
+}
+
+// ---- étoiles du rythme
+// regroupe le rythme en figures : noire, blanche, deux croches
+function groups(tk){
+  let i=0, k=0;
+  return tk.map(t=>{
+    if(t==='cc'){ const g={t,name:'deux croches',idx:[i,i+1]}; i+=2; return g; }
+    if(t==='s') return {t,name:'soupir',idx:[],rid:k++};
+    return {t,name:t==='b'?'blanche':'noire',idx:[i++]};
+  });
+}
+// une note-personnage : vraie forme (tête + hampe), avec des yeux et un sourire
+function note(i, x, kind){
+  const full = kind !== 'blanche';
+  const eyes = full
+    ? `<circle cx="${x-7}" cy="86" r="4.2" fill="#fff"/><circle cx="${x+4}" cy="82" r="4.2" fill="#fff"/><circle cx="${x-6}" cy="87" r="2.1" fill="#2a1b5c"/><circle cx="${x+5}" cy="83" r="2.1" fill="#2a1b5c"/>`
+    : `<circle cx="${x-7}" cy="86" r="2.6" fill="#2a1b5c"/><circle cx="${x+4}" cy="82" r="2.6" fill="#2a1b5c"/>`;
+  return `<g class="nt" id="s${i}">
+    <rect x="${x+12}" y="14" width="5.5" height="72" rx="2.7" class="ink"/>
+    <ellipse cx="${x}" cy="88" rx="18" ry="13" transform="rotate(-20 ${x} 88)" class="${full?'ink':'hol'}"/>
+    ${eyes}
+    <circle cx="${x-12}" cy="93" r="3" fill="#ff8fcf" opacity=".85"/>
+    <path d="M${x-6} 94 q5 4 10 -2" stroke="${full?'#fff':'#2a1b5c'}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+function drawStars(){
+  $('stars').innerHTML = groups(pat()).map(g=>{
+    let svg;
+    if (g.t==='s') {
+      // le soupir : il dort, c'est le silence
+      svg = `<svg width="48" height="118" viewBox="0 0 44 110"><g class="nt" id="r${g.rid}">
+        <path d="M12 30 L27 48 L15 62 L29 78 C16 72 9 82 19 96" class="inkS"/>
+        <text x="26" y="24" class="zz">z</text><text x="34" y="12" class="zz" font-size="10">z</text></g></svg>`;
+    } else if (g.idx.length > 1) {
+      // deux croches qui se tiennent par la main : la barre qui les relie
+      svg = `<svg width="120" height="118" viewBox="0 0 112 110"><rect x="38" y="12" width="57" height="10" rx="3" class="ink beam"/>${note(g.idx[0],26,'croche')}${note(g.idx[1],77,'croche')}</svg>`;
+    } else {
+      svg = `<svg width="67" height="118" viewBox="0 0 62 110">${note(g.idx[0],26,g.name)}</svg>`;
+    }
+    return `<div class="grp">${svg}<span>${g.name}</span></div>`;
+  }).join('');
+  fitStars();
+}
+// la rangée de notes rétrécit d'un bloc pour toujours tenir sur une ligne, sans déborder
+function fitStars(){
+  const s=$('stars'); if(!s) return;
+  s.style.zoom=1;
+  const nat=s.offsetWidth, av=$('pad').clientWidth-40;
+  s.style.zoom = nat>av ? (av/nat).toFixed(3) : 1;
+}
+addEventListener('resize', fitStars);
+// voix : lit les figures avant de jouer le rythme
+let frVoice=null;
+function pickVoice(){ try{ const v=speechSynthesis.getVoices(); frVoice=v.find(x=>/^fr(-|_)FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null; }catch(e){} }
+try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){}
+function speak(text, then){
+  let done=false; const go=()=>{ if(!done){ done=true; then&&then(); } };
+  try{
+    if(!window.speechSynthesis) return go();
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.85; u.pitch=1.25;
+    u.onend=go; u.onerror=go;
+    speechSynthesis.speak(u);
+    setTimeout(go, 900 + text.split(/\s+/).length*550); // si la voix ne répond pas
+  }catch(e){ go(); }
+}
+function light(i, ms=220, raw=false){ const s=$(raw?i:'s'+i); if(!s) return; s.classList.add('on'); setTimeout(()=>s.classList.remove('on'),ms); }
+function say(t){ $('msg').textContent=t; }
+
+function setTap(active){
+  $('tap').setAttribute('aria-disabled', active?'false':'true');
+  $('tap').classList.toggle('wait', active);
+  $('again').disabled = !active;
+}
+
+// ---- la voix qui guide l'enfant (il ne sait pas encore lire)
+const PRAISE = ['Bravo !','Super !','Génial !','Magnifique !','Bien joué !','Trop fort !'];
+const NEW = {
+  n:"Voici la noire. Une noire, c'est un pas de Blanche.",
+  b:"Voici la blanche. Elle est longue : elle dure deux pas. Attends bien avant la note suivante.",
+  cc:"Voici les deux croches. Elles vont vite, deux fois plus vite que la noire : ti-ti !",
+  s:"Voici le soupir. Chut ! Au soupir, on ne tape pas, on attend un pas en silence."
+};
+let seen = new Set();
+// infos sur chaque frappe : la figure qu'elle commence, et s'il y a un soupir juste après
+function onsetInfo(tk){ const o=[]; tk.forEach(t=>{ if(t==='n')o.push({t:'n'}); else if(t==='b')o.push({t:'b'}); else if(t==='cc')o.push({t:'c'},{t:'c'}); else if(t==='s'&&o.length)o[o.length-1].rest=true; }); return o; }
+// explique à voix haute ce qui n'allait pas
+function diagnose(kind, data){
+  const tk = pat(), n = cur().length;
+  if (kind==='none') return "C'est à toi ! Tape sur la grosse étoile.";
+  if (kind==='few') return `Tu as tapé ${data} fois. Il fallait taper ${n} fois. Compte bien les notes !`;
+  if (kind==='fast') return "Trop vite ! Écoute bien, et tape aussi lentement que la fée.";
+  if (kind==='slow') return "Un peu trop lent ! Suis bien la musique de la fée.";
+  if (kind==='shape') {
+    const {i, ratio} = data, f = onsetInfo(tk)[i] || {t:'n'};
+    if (f.rest && ratio < 1) return "Attention au soupir ! Au soupir, on ne tape pas : on attend un pas, chut.";
+    if (f.t==='b' && ratio < 1) return "La blanche est longue ! Attends plus longtemps avant de taper la note d'après.";
+    if (f.t==='c' && ratio > 1) return "Les deux croches vont vite : ti-ti ! Tape-les plus vite, comme deux petites gouttes.";
+    if (f.t==='n' && ratio < 1 && tk.includes('cc')) return "La noire est plus longue que les croches. Prends ton temps sur la noire.";
+    if (tk.every(t=>t==='n')) return "Tape bien régulièrement, comme les pas de Blanche : un, deux, trois, quatre.";
+    return ratio > 1 ? "Tu as attendu un peu trop longtemps entre deux notes. Tape plus régulièrement."
+                     : "C'était trop rapide entre deux notes. Tape plus régulièrement.";
+  }
+  return 'Encore une fois !';
+}
+
+// ---- déroulé
+function listen(){
+  clearTimeout(timer);
+  phase='listen'; taps=[]; setTap(false); drawStars(); say('Écoute…');
+  const tk = pat();
+  // une figure jamais vue : on la présente d'abord
+  const fresh = [...new Set(tk)].filter(t=>NEW[t] && !seen.has(t)); fresh.forEach(t=>seen.add(t));
+  const words = groups(tk).map(g=>g.name).join(', ');
+  const line = (fresh.length ? fresh.map(t=>NEW[t]).join(' ')+' Écoute : ' : '') + words.charAt(0).toUpperCase()+words.slice(1)+'.';
+  speak(line, ()=>{ if(phase==='listen') demo(tk); });
+}
+function demo(tk){
+  $('world').classList.add('glow');
+  let t = .4;
+  groups(tk).forEach(g=>{
+    if (g.t==='s') { const at=t; setTimeout(()=>light('r'+g.rid, BEAT*900, true), at*1000); t += BEAT; return; }
+    const d = g.t==='b' ? 2 : g.t==='cc' ? .5 : 1;
+    g.idx.forEach(i=>{ const at=t; setTimeout(()=>{ figSound(i); light(i, Math.min(d*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, at*1000); t += d*BEAT; });
+  });
+  setTimeout(()=>{
+    $('world').classList.remove('glow');
+    phase='play'; setTap(true); say('À toi !');
+    timer = setTimeout(()=>{ if(phase==='play' && !taps.length){ phase='hint'; setTap(false); const t=diagnose('none'); say('À toi !'); speak(t, ()=>listen()); } }, 7000);
+  }, (t+.15)*1000);
+}
+
+function tap(){
+  if(phase!=='play') return;
+  audio();
+  const now = performance.now()/1000;
+  taps.push(now);
+  const i = taps.length-1;
+  figSound(Math.min(i, cur().length-1));
+  light(i, 260); $('s'+i)?.classList.add('done');
+  sparkle(316,128,i%2?'#ff7fc8':'#ffd34d',6,40);
+  $('tap').classList.add('hit'); setTimeout(()=>$('tap').classList.remove('hit'),90);
+  clearTimeout(timer);
+  const n = cur().length;
+  if (taps.length >= n) { phase='judge'; setTap(false); setTimeout(judge, 450); }
+  else timer = setTimeout(()=>{ phase='judge'; setTap(false); judge(); }, 2200);
+}
+
+// détection : bon nombre de frappes, tempo proche de celui joué, proportions à peu près justes.
+// Après 2 ratés, on élargit les marges (sans jamais accepter n'importe quel tempo).
+function judge(){
+  const r = cur(), n = r.length, C = chap();
+  if (taps.length !== n) return fail(diagnose('few', taps.length));
+  if (n === 1) return success();
+  // les petits : après quelques essais, la fée aide et le bon nombre de coups suffit
+  if (C.help && misses >= C.help) return success(true);
+  // exigence graduée dans le chapitre : k va de 0 (1er exercice) à 1 (10e) ; chez les grands, un cran de moins après 2 ratés
+  const k = Math.max(0, Math.min(1, state.step/(ROUNDS-1) - (!C.help && misses>=2 ? .35 : 0)));
+  const L = ([a,b]) => a + (b-a)*k;
+  const exp = r.slice(0,-1).map(d=>d*BEAT), got = taps.slice(1).map((t,i)=>t-taps[i]);
+  const sum = a => a.reduce((x,y)=>x+y,0);
+  const speed = sum(got)/sum(exp);           // 1 = même tempo ; <1 trop vite ; >1 trop lent
+  const lo = L(C.lo), hi = L(C.hi);           // fenêtre de tempo acceptée
+  if (speed < lo) return fail(diagnose('fast'));
+  if (speed > hi) return fail(diagnose('slow'));
+  const tol = L(C.tol);                      // précision demandée sur chaque durée
+  let worst = -1, wErr = 0, wRatio = 1;
+  exp.forEach((e,i)=>{ const r2=(got[i]/speed)/e, err=Math.abs(r2-1); if(err>wErr){ wErr=err; worst=i; wRatio=r2; } });
+  wErr < tol ? success() : fail(diagnose('shape', {i:worst, ratio:wRatio}));
+}
+
+function success(helped){
+  misses = 0;
+  const praise = helped ? "Avec l'aide de la fée, c'est gagné !" : pick(PRAISE);
+  win(); say(praise); setTimeout(()=>speak(praise), 350);
+  const ci=Math.floor(state.step/2), second=state.step%2===1, cx=CX[ci], cy=ci%2?352:342;
+  fairyTo(cx-30, cy-120);
+  if (!second) setTimeout(()=>{ $('c'+ci)?.classList.add('crack'); play('glockenspiel-E6',0,.5); sparkle(cx, cy-50, '#ffffff', 8, 50); }, 450);
+  else setTimeout(()=>{ $('c'+ci)?.classList.remove('crack'); $('c'+ci)?.classList.add('free'); chimes(); sparkle(cx, cy-50, FLOWER_COLORS[ci], 18, 80); }, 450);
+  setTimeout(()=>{ if(second) document.querySelectorAll('#rainbow path')[ci]?.classList.add('lit'); fairyTo(...FAIRY_HOME); }, 1300);
+  const u=$('uni'); u.classList.remove('hop'); void u.getBBox(); u.classList.add('hop');
+  state.step++;
+  if (state.step >= ROUNDS) return setTimeout(done, 1200);
+  setTimeout(()=>{ paintWorld(); listen(); }, 1900);
+}
+function fail(hint){
+  misses++; oops();
+  const t = (hint || 'Encore une fois !') + ' Écoute encore.';
+  say(misses >= 2 ? 'On réessaie !' : 'Encore une fois !');
+  setTimeout(()=>speak(t, ()=>setTimeout(listen, 300)), 500);
+}
+function done(){
+  phase='end'; finale(); say('La forêt est libérée !');
+  for(let k=0;k<6;k++) setTimeout(()=>sparkle(120+Math.random()*600, 60+Math.random()*220, FLOWER_COLORS[k%5], 14, 90), k*280);
+  $('stars').innerHTML='';
+  setTimeout(()=>{
+    $('start').querySelector('h2').textContent='Toutes les fleurs sont libres !';
+    const i = ORDER.indexOf(state.chap), last = i >= ORDER.length-1;
+    if (!last) saveProg(ORDER[i+1]);
+    $('start').querySelector('p').textContent = last ? "Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien." : "Bravo ! Un nouveau sortilège attend Blanche un peu plus loin.";
+    $('go').textContent = last ? 'Rejouer' : 'Continuer';
+    showStart(true);
+    speakNow(last ? "Bravo ! Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien."
+                  : "Bravo ! Tu as libéré toutes les fleurs ! Touche le gros bouton jaune pour continuer l'aventure.");
+  }, 2600);
+}
+
+function begin(c){
+  greeted = true;
+  audio(); play('glockenspiel-G6',0,.5);
+  if (c && (c!==state.chap || state.step >= ROUNDS || state.step===0)) { state.chap=c; state.step=0; state.seq=newSeq(c); }
+  if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); }
+  BEAT = chap().beat;
+  paintWorld();
+  misses = 0; seen = new Set({'4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
+  $('start').style.display='none';
+  phase='intro';
+  if (state.step===0) speak(chap().intro, ()=>listen()); else listen();
+}
+
+// ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent (gardé dans ce navigateur)
+const AGE_START = {4:'4a', 5:'5', 6:'6'};
+function loadProg(){ try{ const c=localStorage.getItem('lumi-chap'); return CHAPS[c] ? c : null; }catch(e){ return null; } }
+function saveProg(c){ try{ localStorage.setItem('lumi-chap', c); }catch(e){} }
+function clearProg(){ try{ localStorage.removeItem('lumi-chap'); }catch(e){} }
+let progChap = loadProg();
+function showStart(cont){ $('ages').hidden = !!cont; $('cont').hidden = !cont; $('start').style.display='grid'; }
+document.querySelectorAll('.age').forEach(b=>b.addEventListener('click', ()=>{ const c=AGE_START[b.dataset.a]; saveProg(c); progChap=c; begin(c); }));
+$('go').addEventListener('click', ()=>{ progChap = loadProg() || state.chap; begin(progChap); });
+$('reset').addEventListener('click', ()=>{ clearProg(); progChap=null; state.step=0; showStart(false); greet(); });
+// la voix d'accueil (certains navigateurs n'autorisent la voix qu'après un premier toucher)
+let greeted = false;
+function speakNow(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.85; u.pitch=1.25; u.onstart=()=>{greeted=true;}; speechSynthesis.speak(u); }catch(e){} }
+function greet(){ speakNow(loadProg() ? "Re-bonjour ! C'est Blanche. On continue l'aventure ? Touche le gros bouton jaune."
+                                       : "Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge."); }
+$('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest('button')) greet(); });
+if (progChap) showStart(true); else showStart(false);
+setTimeout(greet, 700);
+$('tap').addEventListener('pointerdown', e=>{ e.preventDefault(); tap(); });
+$('again').addEventListener('click', ()=>{ if(phase==='play') listen(); });
+addEventListener('keydown', e=>{ if((e.code==='Space'||e.code==='Enter') && phase==='play'){ e.preventDefault(); tap(); } });
+
+function start(d){
+  if (CHAPS[d?.chap]) state.chap = d.chap; else state.chap = '4a';
+  if (Array.isArray(d?.seq) && d.seq.length===ROUNDS) state.seq = d.seq; else state.seq = newSeq(state.chap);
+  if (typeof d?.step === 'number') state.step = Math.min(d.step, ROUNDS);
+  BEAT = chap().beat;
+  paintWorld();
+  drawStars();
+}
+loadSamples();
+window.claude?.hot?.snapshot?.(()=>state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

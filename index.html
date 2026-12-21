@@ -31,6 +31,9 @@ body{display:flex;flex-direction:column;height:100dvh;overflow-y:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 0}
 header h1{margin:0;font-size:clamp(18px,3.4vw,26px);font-weight:700;line-height:1.05}
 header small{display:block;font-size:13px;font-weight:500;opacity:.75}
+#pausebtn{width:52px;height:52px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none}
+#pausebtn svg rect{fill:#2a1b5c}
+.hbtn{display:flex;gap:10px}
 #again{width:52px;height:52px;border-radius:50%;background:#3a2a78;display:grid;place-items:center;flex:none}
 #again[disabled]{opacity:.35;cursor:default}
 #scene{flex:1 1 auto;position:relative;min-height:170px}
@@ -65,9 +68,14 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 <div id="app">
 <header>
   <div><h1>Blanche et la forêt enchantée</h1><small id="prog">Chapitre 4 ans · exercice 1 / 10</small></div>
+  <div class="hbtn">
+  <button id="pausebtn" aria-label="Pause" hidden>
+    <svg width="26" height="26" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#fff6fd"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#fff6fd"/></svg>
+  </button>
   <button id="again" aria-label="Réécouter le rythme" disabled>
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
   </button>
+  </div>
 </header>
 
 <div id="scene">
@@ -222,6 +230,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #msg.turn{color:var(--gold);font-size:clamp(30px,7vw,56px);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
 @keyframes pulse{50%{transform:scale(1.07)}}
+#pause{position:fixed;inset:0;background:#160d36f0;display:grid;place-items:center;z-index:6;text-align:center;padding:24px}
+#pause h2{margin:0 0 6px;font-size:clamp(34px,8vw,56px)}#pause p{margin:0 0 22px;opacity:.85}
+#resume{background:var(--gold);color:#2a1b5c;font-size:32px;font-weight:700;padding:20px 60px;border-radius:999px;box-shadow:0 8px 0 #c79a00}
 #start{position:fixed;inset:0;background:#160d36e6;display:grid;place-items:center;z-index:5;text-align:center;padding:24px}
 #start h2{margin:0 0 6px;font-size:clamp(30px,7vw,50px);line-height:1.05}
 #start p{margin:0 auto 22px;max-width:30em;opacity:.85}
@@ -253,6 +264,14 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
   </div>
 </div>
 
+<div id="pause" hidden>
+  <div>
+    <h2>Pause</h2>
+    <p>Blanche t'attend.</p>
+    <button id="resume">Reprendre</button>
+    <div class="adult"><button id="home" class="ghost">Retour à l'accueil</button></div>
+  </div>
+</div>
 <div id="start">
   <div>
     <h2>La forêt est figée&nbsp;!</h2>
@@ -278,6 +297,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 <script>
 {
 const $ = id => document.getElementById(id);
+// minuteurs du jeu : une pause change d'« époque », et tout ce qui était prévu avant est annulé
+let epoch = 0;
+const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
 
 // rythmes : n = noire, cc = deux croches, b = blanche, s = soupir.
@@ -340,7 +362,7 @@ function sparkle(x,y,color='#ffd34d',n=8,spread=60){
     const p=document.createElementNS(NS,'path'); p.setAttribute('d',SPK); p.setAttribute('fill',i%3?color:'#fff'); g.appendChild(p); fx.appendChild(g);
     const a=Math.random()*Math.PI*2, r=spread*(.4+Math.random()*.6);
     try{ p.animate([{transform:'translate(0,0) scale(.4) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(${.6+Math.random()}) rotate(180deg)`,opacity:0}],{duration:700+Math.random()*500,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>g.remove(); }
-    catch(e){ setTimeout(()=>g.remove(),900); }
+    catch(e){ later(()=>g.remove(),900); }
   }
 }
 const FAIRY_HOME=[370,112];
@@ -421,7 +443,7 @@ function oops(){ play('orchestral_harp-E4',0,.55); play('orchestral_harp-C4',.25
 function finale(){
   ['celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6'].forEach((n,i)=>play(n,i*.13,.8));
   ['orchestral_harp-C3','orchestral_harp-E3','orchestral_harp-G4'].forEach((n,i)=>play(n,.8+i*.18,.8));
-  setTimeout(chimes, 1500);
+  later(chimes, 1500);
 }
 
 // ---- étoiles du rythme
@@ -529,7 +551,8 @@ let voiceSrc = null, voiceToken = 0;
 function stopVoice(){ voiceToken++; try{ voiceSrc && voiceSrc.stop(); }catch(e){} voiceSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
 function speak(text, then, onstart){
   const parts = (Array.isArray(text) ? text : [text]).filter(Boolean);
-  let done=false; const go=()=>{ if(!done){ done=true; then&&then(); } };
+  const e0 = epoch;   // une pause entre-temps : on ne continue pas
+  let done=false; const go=()=>{ if(!done){ done=true; if (e0===epoch) then&&then(); } };
   stopVoice(); const tok = voiceToken;
   const ids = parts.map(t=>TEXT2ID[t]);
   // 1) les fichiers enregistrés, l'un après l'autre
@@ -538,7 +561,7 @@ function speak(text, then, onstart){
     const next = ()=>{ if (tok!==voiceToken) return; if (k>=ids.length) return go();
       const src = ac.createBufferSource(); src.buffer = VBUF[ids[k]]; src.connect(ac.destination);
       const isFig = /^figure-/.test(ids[k]); k++;
-      src.onended = ()=>setTimeout(next, isFig ? 220 : 120); voiceSrc = src; src.start(); };
+      src.onended = ()=>later(next, isFig ? 220 : 120); voiceSrc = src; src.start(); };
     next(); return;
   }
   // 2) sinon la voix de synthèse
@@ -550,10 +573,10 @@ function speak(text, then, onstart){
     u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.92; u.pitch=1.05;
     u.onend=go; u.onerror=go; if (onstart) u.onstart=onstart;
     speechSynthesis.speak(u);
-    setTimeout(go, 900 + line.split(/\s+/).length*550); // si la voix ne répond pas
+    later(go, 900 + line.split(/\s+/).length*550); // si la voix ne répond pas
   }catch(e){ go(); }
 }
-function light(i, ms=220, raw=false){ const s=$(raw?i:'s'+i); if(!s) return; s.classList.add('on'); setTimeout(()=>s.classList.remove('on'),ms); }
+function light(i, ms=220, raw=false){ const s=$(raw?i:'s'+i); if(!s) return; s.classList.add('on'); later(()=>s.classList.remove('on'),ms); }
 function say(t){ $('msg').textContent=t; }
 
 // son tour : étoile qui brille avec un anneau doré, main qui montre où taper, « À toi ! » en grand ;
@@ -624,16 +647,16 @@ function demo(tk){
   $('world').classList.add('glow');
   let t = .4;
   groups(tk).forEach(g=>{
-    if (g.t==='s') { const at=t; setTimeout(()=>light('r'+g.rid, BEAT*900, true), at*1000); t += BEAT; return; }
+    if (g.t==='s') { const at=t; later(()=>light('r'+g.rid, BEAT*900, true), at*1000); t += BEAT; return; }
     const d = g.t==='b' ? 2 : g.t==='cc' ? .5 : 1;
-    g.idx.forEach(i=>{ const at=t; setTimeout(()=>{ figSound(i); light(i, Math.min(d*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, at*1000); t += d*BEAT; });
+    g.idx.forEach(i=>{ const at=t; later(()=>{ figSound(i); light(i, Math.min(d*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, at*1000); t += d*BEAT; });
   });
-  setTimeout(()=>{
+  later(()=>{
     $('world').classList.remove('glow');
     phase='play'; say('À toi !'); setTap(true);
     play('glockenspiel-G6',0,.45); play('glockenspiel-C7',.14,.45);
-    if (/^4/.test(state.chap)) setTimeout(()=>{ if(phase==='play' && !taps.length) speak('À toi !'); }, 350);
-    timer = setTimeout(()=>{ if(phase==='play' && !taps.length){ phase='hint'; setTap(false); const t=diagnose('none'); say('À toi !'); speak(t, ()=>listen()); } }, 7000);
+    if (/^4/.test(state.chap)) later(()=>{ if(phase==='play' && !taps.length) speak('À toi !'); }, 350);
+    timer = later(()=>{ if(phase==='play' && !taps.length){ phase='hint'; setTap(false); const t=diagnose('none'); say('À toi !'); speak(t, ()=>listen()); } }, 7000);
   }, (t+.15)*1000);
 }
 
@@ -647,11 +670,11 @@ function tap(){
   light(i, 260); $('s'+i)?.classList.add('done');
   $('tapwrap').classList.remove('turn');
   sparkle(316,128,i%2?'#ff7fc8':'#ffd34d',6,40);
-  $('tap').classList.add('hit'); setTimeout(()=>$('tap').classList.remove('hit'),90);
+  $('tap').classList.add('hit'); later(()=>$('tap').classList.remove('hit'),90);
   clearTimeout(timer);
   const n = cur().length;
-  if (taps.length >= n) { phase='judge'; setTap(false); setTimeout(judge, 450); }
-  else timer = setTimeout(()=>{ phase='judge'; setTap(false); judge(); }, 2200);
+  if (taps.length >= n) { phase='judge'; setTap(false); later(judge, 450); }
+  else timer = later(()=>{ phase='judge'; setTap(false); judge(); }, 2200);
 }
 
 // détection : bon nombre de frappes, tempo proche de celui joué, proportions à peu près justes.
@@ -680,29 +703,29 @@ function judge(){
 function success(helped){
   misses = 0;
   const praise = helped ? "Avec l'aide de la fée, c'est gagné !" : pick(PRAISE);
-  win(); say(praise); setTimeout(()=>speak(praise), 350);
+  win(); say(praise); later(()=>speak(praise), 350);
   const ci=Math.floor(state.step/2), second=state.step%2===1, cx=CX[ci], cy=ci%2?352:342;
   fairyTo(cx-30, cy-120);
-  if (!second) setTimeout(()=>{ $('c'+ci)?.classList.add('crack'); play('glockenspiel-E6',0,.5); sparkle(cx, cy-50, '#ffffff', 8, 50); }, 450);
-  else setTimeout(()=>{ $('c'+ci)?.classList.remove('crack'); $('c'+ci)?.classList.add('free'); chimes(); sparkle(cx, cy-50, FLOWER_COLORS[ci], 18, 80); }, 450);
-  setTimeout(()=>{ if(second) document.querySelectorAll('#rainbow path')[ci]?.classList.add('lit'); fairyTo(...FAIRY_HOME); }, 1300);
+  if (!second) later(()=>{ $('c'+ci)?.classList.add('crack'); play('glockenspiel-E6',0,.5); sparkle(cx, cy-50, '#ffffff', 8, 50); }, 450);
+  else later(()=>{ $('c'+ci)?.classList.remove('crack'); $('c'+ci)?.classList.add('free'); chimes(); sparkle(cx, cy-50, FLOWER_COLORS[ci], 18, 80); }, 450);
+  later(()=>{ if(second) document.querySelectorAll('#rainbow path')[ci]?.classList.add('lit'); fairyTo(...FAIRY_HOME); }, 1300);
   const u=$('uni'); u.classList.remove('hop'); void u.getBBox(); u.classList.add('hop');
   state.step++;
   saveNow();
-  if (state.step >= ROUNDS) return setTimeout(done, 1200);
-  setTimeout(()=>{ paintWorld(); listen(); }, 1900);
+  if (state.step >= ROUNDS) return later(done, 1200);
+  later(()=>{ paintWorld(); listen(); }, 1900);
 }
 function fail(hint){
   misses++; oops();
   say(misses >= 2 ? 'On réessaie !' : 'Encore une fois !');
-  setTimeout(()=>speak([hint || DIAG.encore, 'Écoute encore.'], ()=>setTimeout(listen, 300)), 500);
+  later(()=>speak([hint || DIAG.encore, 'Écoute encore.'], ()=>later(listen, 300)), 500);
 }
 function done(){
   closeMic(); stopListening(); flyTo(0,400);
   phase='end'; finale(); say('La forêt est libérée !');
-  for(let k=0;k<6;k++) setTimeout(()=>sparkle(120+Math.random()*600, 60+Math.random()*220, FLOWER_COLORS[k%5], 14, 90), k*280);
+  for(let k=0;k<6;k++) later(()=>sparkle(120+Math.random()*600, 60+Math.random()*220, FLOWER_COLORS[k%5], 14, 90), k*280);
   $('stars').innerHTML='';
-  setTimeout(()=>{
+  later(()=>{
     $('start').querySelector('h2').textContent='Toutes les fleurs sont libres !';
     const i = ORDER.indexOf(state.chap), last = i >= ORDER.length-1;
     if (replaying) {            // chapitre rejoué : la progression ne bouge pas
@@ -732,12 +755,14 @@ function begin(){
   BEAT = chap().beat;
   paintWorld();
   misses = 0; seen = new Set({'v':['n'], '4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
-  $('start').style.display='none';
+  $('start').style.display='none'; $('pausebtn').hidden = false;
   phase='intro';
   $('tapwrap').classList.toggle('voice', isVoice());
   if (isVoice()) {
     // le micro : la tablette demande l'autorisation la première fois
+    const e0 = epoch;
     ensureMic().then(ok=>{
+      if (e0 !== epoch) return;
       if (!ok) {                      // pas de micro ici : on passe au chapitre suivant
         speak(VDIAG.micro, ()=>{ const i=ORDER.indexOf(state.chap); if(replaying){ replaying=false; resumeMain(); } else { state.chap=ORDER[i+1]; state.step=0; state.seq=newSeq(state.chap); saveNow(); } begin(); });
         return;
@@ -864,12 +889,12 @@ function vdemo(then){
   $('world').classList.add('glow'); flyTo(0, 200);
   let T = 1.6;
   if (g.demo==='hold') glide(1,1,1.4);
-  if (g.demo==='up')   { glide(1,up,1.5); setTimeout(()=>flyTo(-5*ST_PX,1500),30); }
-  if (g.demo==='down') { flyTo(-5*ST_PX,10); glide(up,1,1.5); setTimeout(()=>flyTo(0,1500),60); }
-  if (g.demo==='arc')  { glide(1,1,2,0,up); setTimeout(()=>flyTo(-5*ST_PX,1000),30); setTimeout(()=>flyTo(0,1000),1030); T=2.2; }
-  if (g.demo==='lowhigh'){ glide(dn,dn,.8); glide(up,up,.8,1.05); setTimeout(()=>flyTo(30,200),10); setTimeout(()=>flyTo(-5*ST_PX,300),1050); T=2.1; }
-  if (g.demo==='highlow'){ glide(up,up,.8); glide(dn,dn,.8,1.05); setTimeout(()=>flyTo(-5*ST_PX,200),10); setTimeout(()=>flyTo(30,300),1050); T=2.1; }
-  setTimeout(()=>{ $('world').classList.remove('glow'); flyTo(0,500); setTimeout(then, 600); }, T*1000);
+  if (g.demo==='up')   { glide(1,up,1.5); later(()=>flyTo(-5*ST_PX,1500),30); }
+  if (g.demo==='down') { flyTo(-5*ST_PX,10); glide(up,1,1.5); later(()=>flyTo(0,1500),60); }
+  if (g.demo==='arc')  { glide(1,1,2,0,up); later(()=>flyTo(-5*ST_PX,1000),30); later(()=>flyTo(0,1000),1030); T=2.2; }
+  if (g.demo==='lowhigh'){ glide(dn,dn,.8); glide(up,up,.8,1.05); later(()=>flyTo(30,200),10); later(()=>flyTo(-5*ST_PX,300),1050); T=2.1; }
+  if (g.demo==='highlow'){ glide(up,up,.8); glide(dn,dn,.8,1.05); later(()=>flyTo(-5*ST_PX,200),10); later(()=>flyTo(30,300),1050); T=2.1; }
+  later(()=>{ $('world').classList.remove('glow'); flyTo(0,500); later(then, 600); }, T*1000);
 }
 
 function vlisten(){
@@ -885,7 +910,7 @@ function vturn(){
   phase='play'; say('À toi de chanter !'); setTap(true);
   play('glockenspiel-G6',0,.4); play('glockenspiel-C7',.14,.4);
   // on n'écoute qu'une fois la voix du jeu terminée, pour ne pas l'entendre dans le micro
-  setTimeout(()=>{ if(phase==='play') speak(VDIAG.chante, ()=>setTimeout(()=>{ if(phase==='play') listenVoice(); }, 250)); }, 450);
+  later(()=>{ if(phase==='play') speak(VDIAG.chante, ()=>later(()=>{ if(phase==='play') listenVoice(); }, 250)); }, 450);
 }
 function listenVoice(){
   const two = /low|high/.test(vex().kind) && vex().kind!=='voice';
@@ -952,8 +977,29 @@ function vjudge(fr, peak){
 }
 function vsuccess(helped, loud){
   success(helped);
-  if (loud) setTimeout(()=>speak(VDIAG.fort), 1300);
+  if (loud) later(()=>speak(VDIAG.fort), 1300);
 }
+
+// ---- pause : tout s'arrête (voix, sons prévus, micro) ; à la reprise, l'exercice en cours recommence
+function inGame(){ return $('start').style.display==='none' && $('pause').hidden; }
+function pauseGame(){
+  if (!inGame()) return;
+  epoch++; clearTimeout(timer); stopVoice(); stopListening();
+  phase = 'pause'; setTap(false); $('tap').classList.remove('hit'); flyTo(0, 300);
+  $('world').classList.remove('glow');
+  $('pause').hidden = false;
+}
+function resumeGame(){
+  $('pause').hidden = true; audio();
+  paintWorld(); misses = 0;
+  if (state.step >= ROUNDS) return done();
+  listen();
+}
+$('pausebtn').addEventListener('click', pauseGame);
+$('resume').addEventListener('click', resumeGame);
+$('home').addEventListener('click', ()=>{ $('pause').hidden = true; closeMic(); replaying=false; showStart(true); greet(); });
+// l'appli passe en arrière-plan (autre appli, écran éteint) : pause automatique
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) pauseGame(); });
 
 // ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
 // On garde dans ce navigateur le chapitre, l'exercice en cours et les chapitres gagnés :
@@ -977,6 +1023,7 @@ function resumeMain(){ const P = loadProg(); if (!P) return false;
   state.chap = P.chap; state.step = Math.min(P.step|0, ROUNDS);
   state.seq = Array.isArray(P.seq) && P.seq.length===ROUNDS ? P.seq : newSeq(P.chap); return true; }
 function showStart(cont){
+  $('pausebtn').hidden = true;
   $('ages').hidden = !!cont; $('cont').hidden = !cont; $('start').style.display='grid';
   const done = (loadProg()?.done)||[];
   $('replay').hidden = !cont || !done.length;
@@ -994,7 +1041,7 @@ $('go').addEventListener('click', ()=>{ if (testVoix()) return; replaying=false;
 let resetArmed = 0;
 $('reset').addEventListener('click', ()=>{
   const b = $('reset');
-  if (!resetArmed) { resetArmed = setTimeout(()=>{ resetArmed=0; b.classList.remove('arm'); b.textContent='Recommencer depuis le début'; }, 4000);
+  if (!resetArmed) { resetArmed = later(()=>{ resetArmed=0; b.classList.remove('arm'); b.textContent='Recommencer depuis le début'; }, 4000);
     b.classList.add('arm'); b.textContent = 'Sûr ? Appuie encore pour tout effacer'; return; }
   clearTimeout(resetArmed); resetArmed=0; b.classList.remove('arm'); b.textContent='Recommencer depuis le début';
   clearProg(); replaying=false; state.step=0; showStart(false); greet(); });
@@ -1004,7 +1051,7 @@ function speakNow(text){ speak(text, null, ()=>{greeted=true;}); }
 function greet(){ audio(); speakNow(loadProg() ? VOIX.rebonjour : VOIX.bonjour); }
 $('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest('button')) greet(); });
 if (loadProg()) showStart(true); else showStart(false);
-setTimeout(greet, 700);
+later(greet, 700);
 $('tap').addEventListener('pointerdown', e=>{ e.preventDefault(); tap(); });
 $('again').addEventListener('click', ()=>{ if(phase==='play') listen(); });
 addEventListener('keydown', e=>{ if((e.code==='Space'||e.code==='Enter') && phase==='play'){ e.preventDefault(); tap(); } });

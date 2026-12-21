@@ -6,6 +6,7 @@ intro-6.mp3;Nouveau : le soupir ! Au soupir, chut, on ne tape pas.
 intro-4a.mp3;Aide Blanche à marcher ! Écoute la musique, puis tape sur l'étoile à chaque note.
 intro-4b.mp3;Aujourd'hui, Blanche la licorne découvre une note très longue, qui porte le même nom qu'elle : la blanche !
 intro-4c.mp3;Voici deux petites notes rapides qui se tiennent par la main : les deux croches !
+intro-v.mp3;Blanche a une voix magique, et toi aussi ! Quand tu chantes, elle s'envole. On chante tout doucement, sans crier.
 nouveau-n.mp3;Voici la noire. Une noire, c'est un pas de Blanche.
 nouveau-b.mp3;Voici la blanche. Elle est longue : elle dure deux pas. Attends bien avant la note suivante.
 nouveau-cc.mp3;Voici les deux croches. Elles vont vite, deux fois plus vite que la noire : ti-ti !
@@ -33,6 +34,27 @@ conseil-attendu.mp3;Tu as attendu un peu trop longtemps entre deux notes. Tape p
 conseil-rapide.mp3;C'était trop rapide entre deux notes. Tape plus régulièrement.
 conseil-encore.mp3;Encore une fois !
 ecoute-encore.mp3;Écoute encore.
+chant-son.mp3;Fais un joli son, comme Blanche : aaah. Tout doucement.
+chant-tenir.mp3;Tiens ton son longtemps, comme un fil de lumière.
+chant-monte.mp3;Fais monter ta voix tout doucement, et Blanche s'envole !
+chant-descend.mp3;Maintenant, fais descendre ta voix doucement, pour que Blanche se pose.
+chant-monte2.mp3;Encore plus haut ! Fais monter ta voix jusqu'au nuage.
+chant-descend2.mp3;Et on redescend tout en bas, jusqu'à la fleur.
+chant-arc.mp3;Monte, puis redescends, comme un arc-en-ciel !
+chant-grave_aigu.mp3;Un son grave, comme un gros ours. Puis un son aigu, comme un petit oiseau.
+chant-aigu_grave.mp3;Un son aigu, comme un petit oiseau. Puis un son grave, comme un gros ours.
+chant-arc2.mp3;Le grand vol de Blanche : monte très haut, puis redescends !
+voix-rien.mp3;Je n'ai rien entendu. Fais un joli son, aaah, tout doucement.
+voix-court.mp3;C'était un tout petit son ! Tiens-le un peu plus longtemps.
+voix-monte.mp3;Presque ! Fais monter ta voix encore un peu, comme un petit oiseau qui s'envole.
+voix-descend.mp3;Presque ! Fais descendre ta voix encore un peu, comme une plume qui tombe.
+voix-arc.mp3;Monte d'abord, puis redescends, comme un toboggan.
+voix-deux.mp3;Il me faut deux sons, avec une petite pause entre les deux.
+voix-lowhigh.mp3;Le deuxième son doit être plus aigu, comme un petit oiseau.
+voix-highlow.mp3;Le deuxième son doit être plus grave, comme un gros ours.
+voix-fort.mp3;Pas besoin de crier ! Chante tout doucement, Blanche t'entend très bien.
+voix-micro.mp3;Le micro n'est pas disponible. On continue avec les rythmes !
+voix-chante.mp3;À toi de chanter !
 bravo-1.mp3;Bravo !
 bravo-2.mp3;Super !
 bravo-3.mp3;Génial !

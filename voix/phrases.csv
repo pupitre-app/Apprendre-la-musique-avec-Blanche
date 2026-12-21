@@ -1,13 +1,21 @@
 ﻿fichier;texte à faire dire
 bonjour.mp3;Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge.
 rebonjour.mp3;Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune.
-intro-5.mp3;On mélange les noires, les blanches et les croches. Écoute bien !
-intro-6.mp3;Nouveau : le soupir ! Au soupir, chut, on ne tape pas.
-intro-4a.mp3;Aide Blanche à marcher ! Écoute la musique, puis tape sur l'étoile à chaque note.
+intro-4a.mp3;Bonjour ! Aujourd'hui, Blanche apprend à marcher en musique. Écoute, tape et chante avec elle !
 intro-4b.mp3;Aujourd'hui, Blanche la licorne découvre une note très longue, qui porte le même nom qu'elle : la blanche !
 intro-4c.mp3;Voici deux petites notes rapides qui se tiennent par la main : les deux croches !
-intro-v.mp3;Blanche a une voix magique, et toi aussi ! Quand tu chantes, elle s'envole. On chante tout doucement, sans crier.
-intro-e.mp3;Blanche chante, et toi tu fais l'écho ! Écoute ses notes, puis chante les mêmes, tout doucement.
+intro-5a.mp3;On mélange les noires, les blanches et les croches. Écoute bien !
+intro-5b.mp3;Les rythmes deviennent plus longs. Blanche compte sur toi !
+intro-6a.mp3;Nouveau : le soupir ! Au soupir, chut, on ne tape pas.
+intro-6b.mp3;Des rythmes encore plus longs, et des chansons à rechanter !
+intro-N1.mp3;Niveau 1 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
+intro-N2.mp3;Niveau 2 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
+intro-N3.mp3;Niveau 3 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
+intro-N4.mp3;Niveau 4 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
+intro-N5.mp3;Niveau 5 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
+intro-N6.mp3;Niveau 6 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
+intro-N7.mp3;Niveau 7 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
+intro-N8.mp3;Niveau 8 ! Plus vite, plus long : montre à Blanche ce que tu sais faire !
 nouveau-n.mp3;Voici la noire. Une noire, c'est un pas de Blanche.
 nouveau-b.mp3;Voici la blanche. Elle est longue : elle dure deux pas. Attends bien avant la note suivante.
 nouveau-cc.mp3;Voici les deux croches. Elles vont vite, deux fois plus vite que la noire : ti-ti !
@@ -66,6 +74,15 @@ echo-solmisol.mp3;Trois notes. Chante comme Blanche, avec des pa : pa, pa, pa.
 echo-solsolmi.mp3;Trois notes : pa, pa, pa.
 echo-solmila.mp3;La petite chanson de Blanche : trois notes.
 echo-solmilasol.mp3;Le grand écho : quatre notes !
+echo-remisol.mp3;Trois notes qui montent comme un escalier.
+echo-solmire.mp3;Trois notes qui descendent l'escalier.
+echo-long5a.mp3;Un écho de cinq notes. Écoute bien jusqu'au bout !
+echo-long5b.mp3;Cinq notes qui montent, puis redescendent un peu.
+echo-long5c.mp3;Cinq notes : on monte un peu, puis on descend jusqu'en bas.
+danse-consigne.mp3;Danse avec Blanche ! Tape à chaque pas, en même temps que la musique.
+danse-trop.mp3;Tape seulement sur les pas de Blanche, pas plus vite !
+danse-peu.mp3;Tape à chaque pas, sans t'arrêter, jusqu'à la fin de la musique !
+danse-decale.mp3;Écoute bien la musique, et tape pile avec elle.
 echo-conseil-aigu.mp3;Ta note est un peu trop aiguë. Chante un peu plus grave, comme Blanche.
 echo-conseil-grave.mp3;Ta note est un peu trop grave. Chante un peu plus aigu, comme Blanche.
 echo-conseil-sens.mp3;Écoute bien : est-ce que ça monte, ou est-ce que ça descend ?
@@ -73,6 +90,7 @@ echo-conseil-ecart.mp3;Presque ! Écoute bien l'écart entre les notes.
 echo-conseil-nombre2.mp3;Il faut chanter deux notes, avec une petite pause entre les deux, comme Blanche.
 echo-conseil-nombre3.mp3;Il faut chanter trois notes, avec une petite pause entre chaque note.
 echo-conseil-nombre4.mp3;Il faut chanter quatre notes, avec une petite pause entre chaque note.
+echo-conseil-nombre5.mp3;Il faut chanter cinq notes, avec une petite pause entre chaque note.
 bravo-1.mp3;Bravo !
 bravo-2.mp3;Super !
 bravo-3.mp3;Génial !

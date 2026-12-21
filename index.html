@@ -31,6 +31,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow-y:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 0}
 header h1{margin:0;font-size:clamp(18px,3.4vw,26px);font-weight:700;line-height:1.05}
 header small{display:block;font-size:13px;font-weight:500;opacity:.75}
+@media(max-width:440px){#pausebtn,#again,#mute{width:44px!important;height:44px!important}.hbtn{gap:6px!important}header h1{font-size:17px!important}header small{font-size:11px}}
 #pausebtn{width:52px;height:52px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none}
 #pausebtn svg rect{fill:#2a1b5c}
 .hbtn{display:flex;gap:10px}
@@ -53,12 +54,25 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .wings{transform-box:fill-box;transform-origin:50% 80%;animation:wg .3s ease-in-out infinite alternate}@keyframes wg{to{transform:scaleX(.7)}}
 .fly{animation:fly var(--t) ease-in-out var(--dl) infinite alternate}@keyframes fly{50%{opacity:.25}to{transform:translate(var(--x),var(--y))}}
 .fg{opacity:0;transition:opacity 1s .3s}.free .fg{opacity:.75}
-.cracks{opacity:0;transition:opacity .3s}.crack .cracks{opacity:1}
+.cracks,.cracks2{opacity:0;transition:opacity .3s}.crack .cracks,.crack2 .cracks2{opacity:1}
 .crack .ice{animation:wob .5s ease 2}@keyframes wob{30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
 .horn{transition:filter .15s}
 .glow .horn{filter:drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 22px var(--gold))}
 #uni{transform-box:fill-box;transform-origin:50% 100%}
 .hop{animation:hop .6s ease}
+#tail{transform-box:fill-box;transform-origin:100% 0%;animation:wag 1.4s ease-in-out infinite}
+@keyframes wag{50%{transform:rotate(9deg)}}
+.dance{animation:dance var(--bd,1.6s) ease-in-out infinite}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-16px) rotate(-7deg)}50%{transform:translateY(0) rotate(0) scale(1.04,.94)}75%{transform:translateY(-16px) rotate(7deg)}}
+.party{animation:dance var(--bd,.7s) ease-in-out 6}
+.twirl{animation:twirl .9s ease}
+@keyframes twirl{0%{transform:scaleX(1)}25%{transform:translateY(-26px) scaleX(-1)}50%{transform:translateY(0) scaleX(-1)}75%{transform:translateY(-26px) scaleX(1)}100%{transform:scaleX(1)}}
+.wiggle{animation:wiggle .8s ease}
+@keyframes wiggle{20%{transform:rotate(-8deg)}40%{transform:rotate(8deg) translateY(-10px)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.dots{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:420px;padding:10px 4px}
+.dots i{width:26px;height:26px;border-radius:50%;background:#e4dcfa;border:3px solid #8f7ad6;transition:transform .1s,background .1s}
+.dots i.now{transform:scale(1.25);border-color:#ffb800}
+.dots i.hit{background:#ff7fc8;border-color:#d93d93}
 @keyframes hop{30%{transform:translateY(-28px) rotate(-4deg)}60%{transform:translateY(0)}80%{transform:translateY(-8px)}}
 .cr{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .5s}
 .free .ice{opacity:0;transform:scale(1.5) translateY(-20px)}
@@ -143,10 +157,12 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
   <g id="unifly"><g id="uni">
     <g transform="translate(70 158)">
       <g class="breath">
-      <!-- queue arc-en-ciel -->
+      <!-- queue arc-en-ciel (elle remue) -->
+      <g id="tail">
       <path d="M38 92 C0 80 -6 130 12 150 C2 124 22 110 40 108Z" fill="#b48cff"/>
       <path d="M40 100 C14 104 8 140 26 156 C20 132 34 118 46 114Z" fill="#ff7fc8"/>
       <path d="M42 104 C26 112 24 140 36 154 C34 134 42 122 50 118Z" fill="#7fd4ff"/>
+      </g>
       <!-- pattes -->
       <g fill="#f4ecff"><rect x="58" y="128" width="18" height="62" rx="9"/><rect x="88" y="132" width="18" height="58" rx="9"/><rect x="142" y="128" width="18" height="62" rx="9"/><rect x="168" y="132" width="18" height="58" rx="9"/></g>
       <g fill="#ffd34d"><rect x="58" y="180" width="18" height="12" rx="5"/><rect x="88" y="180" width="18" height="12" rx="5"/><rect x="142" y="180" width="18" height="12" rx="5"/><rect x="168" y="180" width="18" height="12" rx="5"/></g>
@@ -294,8 +310,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
         <a class="ghost" href="studio.html">Studio voix (adulte)</a>
       </div>
     </div>
+    <p class="note">Version <span id="ver"></span></p>
     <p class="note">Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence CC BY 3.0, via midi-js-soundfonts.</p>
-    <p class="note">Pour l'adulte : monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls (4 ans : 3 chapitres, puis 5 ans, puis 6 ans et +). Chaque chapitre compte 10 exercices : deux réussites libèrent une fleur. Une voix présente chaque nouvelle note et explique à l'enfant ce qui n'allait pas. Les rythmes changent à chaque partie et l'exigence monte doucement d'un exercice à l'autre.</p>
+    <p class="note">Pour l'adulte : monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls : 4 ans (3 chapitres), 5 ans (2), 6 ans (2), puis les Niveaux 1 à 8. Chaque chapitre compte 15 exercices qui mélangent rythme, danse sur la pulsation, voix et écho ; trois réussites libèrent une fleur. Une voix présente chaque nouvelle note et explique à l'enfant ce qui n'allait pas. Les rythmes changent à chaque partie et l'exigence monte doucement d'un exercice à l'autre.</p>
   </div>
 </div>
 
@@ -306,40 +323,72 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
+const APP_VERSION = '0.13.0 · 21 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
-// rythmes : n = noire, cc = deux croches, b = blanche, s = soupir.
-// Trois chapitres de 10 exercices ; chaque case propose un ou plusieurs rythmes tirés au hasard.
-const T1=['n n n','n n n n','b n n','n n b','b b'], T2=['n cc n','cc n n','n n cc','cc cc n','n cc cc'],
-      T3=['b cc n','n cc b','cc n b','cc b','b n cc'], T4=['n s n n','n n s n','cc s n','n s cc','b s n'],
-      T5=['n n cc n','cc cc n n','cc n cc n','n cc s n','cc s cc n','n s n cc n'];
+// ================= LES CHAPITRES =================
+// Chaque chapitre = 15 exercices qui mélangent les activités. Une case = un exercice :
+//   'r:n cc n'  rythme à écouter puis refrapper (n noire, b blanche, cc deux croches, s soupir)
+//   'p:8'       pulsation : danser avec Blanche en tapant à chaque pas (8 pas ; 'v' = le tempo change)
+//   'v:monte'   voix : faire monter / descendre Blanche en chantant
+//   'e:solmi'   écho : rechanter les notes de Blanche
+// Une case avec plusieurs choix : l'un est tiré au hasard à chaque partie.
+const r = (...a) => a.map(x=>'r:'+x);
+const T1=r('n n n','n n n n','b n n','n n b','b b'), T2=r('n cc n','cc n n','n n cc','cc cc n','n cc cc'),
+      T3=r('b cc n','n cc b','cc n b','cc b','b n cc'), T4=r('n s n n','n n s n','cc s n','n s cc','b s n'),
+      T5=r('n n cc n','cc cc n n','cc n cc n','n cc s n','cc s cc n','n s n cc n');
+// rythme tiré au hasard pour les Niveaux (longueur donnée, soupirs permis ou non)
+function genRhythm(len, withRest){
+  for (let essai=0; essai<50; essai++){
+    const w = withRest ? ['n','n','n','cc','cc','cc','b','s'] : ['n','n','n','cc','cc','cc','b'];
+    const tk = Array.from({length:len}, ()=>pick(w));
+    if (tk[0]==='s' || tk[len-1]==='s' || tk.join(' ').includes('s s')) continue;
+    return 'r:'+tk.join(' ');
+  }
+  return 'r:'+Array(len).fill('n').join(' ');
+}
+const KIDS = {lo:[.35,.45], hi:[2.8,2.4], help:2, ptol:[.32,.24], preq:[.5,.6]};
 const CHAPS = {
-  // 4 ans, partie 1 : la noire seule, la marche de Blanche
-  '4a':{name:'4 ans · 1', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.45], help:2, inst:'marimba', notes:['G4','E4','D4'],
-    intro:"Aide Blanche à marcher ! Écoute la musique, puis tape sur l'étoile à chaque note.",
-    slots:[['n'],['n'],['n n'],['n n'],['n n n'],['n n n'],['n n n n'],['n n'],['n n n'],['n n n n']]},
-  // 4 ans, partie 2 : la blanche, la note longue
-  '4b':{name:'4 ans · 2', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.4], help:2, inst:'flute', notes:['G4','E4','D4'],
+  '4a':{name:'4 ans · 1', beat:.8, ...KIDS, tol:[.6,.45], inst:'marimba', notes:['G4','E4','D4'],
+    intro:"Bonjour ! Aujourd'hui, Blanche apprend à marcher en musique. Écoute, tape et chante avec elle !",
+    slots:[r('n'),['p:8'],r('n n'),['v:son'],r('n n n'),['p:8'],['v:monte'],r('n n n n'),['v:descend'],r('n n','n n n'),['p:8'],r('n n n n'),['v:arc'],r('n n n n n'),['p:12']]},
+  '4b':{name:'4 ans · 2', beat:.8, ...KIDS, tol:[.6,.4], inst:'flute', notes:['G4','E4','D4'],
     intro:"Aujourd'hui, Blanche la licorne découvre une note très longue, qui porte le même nom qu'elle : la blanche !",
-    slots:[['n n n'],['b'],['b'],['b b'],['n n n n'],['b n'],['n b'],['b n n'],['n n b'],['n b n','b b','b n n']]},
-  // 4 ans, partie 3 : les deux croches, toutes douces
-  '4c':{name:'4 ans · 3', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.55,.4], help:2, inst:'violin', notes:['G4','E4','D4'],
+    slots:[r('n n n'),r('b'),['p:8'],r('b b'),['v:tenir'],r('b n'),r('n b'),['e:sol'],r('b n n','n n b'),['p:12'],r('n b n','b b'),['v:monte2'],r('b n n b','n n b b'),['e:mi'],r('b n n n n','n n n n b')]},
+  '4c':{name:'4 ans · 3', beat:.8, ...KIDS, tol:[.55,.4], inst:'violin', notes:['G4','E4','D4'],
     intro:"Voici deux petites notes rapides qui se tiennent par la main : les deux croches !",
-    slots:[['n n n n'],['cc'],['cc'],['cc n'],['n cc'],['cc cc'],['n cc n'],['cc n n','n n cc'],['b cc','cc b'],['n cc n n','cc n cc','n n cc n']]},
-  // 5 ans : on mélange tout, sans soupir, un peu plus vite et plus précis
-  '5':{name:'5 ans', beat:.7, lo:[.5,.62], hi:[2,1.6], tol:[.38,.28], help:2, inst:'clarinet', notes:['G4','E4','D4'],
+    slots:[r('n n n n'),r('cc'),['p:8'],r('cc n','n cc'),['e:solmi'],r('cc cc'),['v:grave_aigu'],r('n cc n'),['p:12'],r('cc n n','n n cc'),['e:solmi2'],r('b cc','cc b'),['v:aigu_grave'],r('n cc n n','cc n cc'),r('n n cc n b','cc cc n n')]},
+  '5a':{name:'5 ans · 1', beat:.7, lo:[.5,.62], hi:[2,1.6], help:2, tol:[.38,.3], ptol:[.26,.2], preq:[.6,.7], inst:'clarinet', notes:['G4','E4','D4'],
     intro:"On mélange les noires, les blanches et les croches. Écoute bien !",
-    slots:[['n n n n'],['b n n','n n b'],['n cc n','cc n n'],['cc cc','n n cc'],['b cc','cc b'],['n cc n n','cc n cc'],['b n cc','cc n b','n cc b'],['cc cc n n','n cc cc n'],['cc n cc n','n n cc cc'],['b cc n n','cc cc b','n cc n cc']]},
-  // 6 ans et + : le soupir, des rythmes plus longs, plus exigeant
-  '6':{name:'6 ans et +', beat:.62, lo:[.5,.78], hi:[2,1.3], tol:[.30,.22], help:0, inst:'orchestral_harp', notes:['G4','E4','D4'],
+    slots:[r('n n n n'),['p:12'],r('b n n','n n b'),['e:misol'],r('n cc n','cc n n'),r('cc cc','n n cc'),['v:arc'],r('b cc','cc b'),['p:12'],['e:solmisol'],r('n cc n n','cc n cc'),r('b n cc','cc n b'),['e:solsolmi'],r('cc cc n n','n cc cc n'),r('n cc n cc b','b cc n cc n')]},
+  '5b':{name:'5 ans · 2', beat:.68, lo:[.55,.65], hi:[1.9,1.55], help:2, tol:[.34,.27], ptol:[.24,.19], preq:[.65,.72], inst:'marimba', notes:['G4','E4','D4'],
+    intro:"Les rythmes deviennent plus longs. Blanche compte sur toi !",
+    slots:[['p:16'],r('cc n cc n','n n cc cc'),['e:solmila'],r('b cc n n','cc cc b'),['v:arc2'],r('n cc n cc','cc n n cc'),['p:16'],['e:solmilasol'],r('b n cc cc','cc cc n b'),r('n cc cc n n','cc n cc n n'),['e:remisol','e:solmire'],r('cc cc cc n','n cc cc cc'),['p:16'],r('b cc n cc n','n cc b cc'),r('n cc n cc n n','cc n cc n b')]},
+  '6a':{name:'6 ans · 1', beat:.62, lo:[.5,.78], hi:[2,1.3], help:0, tol:[.30,.22], ptol:[.22,.17], preq:[.7,.78], inst:'orchestral_harp', notes:['G4','E4','D4'],
     intro:"Nouveau : le soupir ! Au soupir, chut, on ne tape pas.",
-    slots:[T1,T2,T2,T3,T3,T4,T4,T5,T5,T5]}
+    slots:[T1,['p:16'],r('n s n n','n n s n'),r('cc s n','n s cc'),['e:solmisol'],T3,r('b s n','n s n cc'),['p:16'],T4,['e:solmila'],T5,['v:arc2'],T5,['e:solmilasol'],r('n cc s n cc n','cc n s cc n n')]},
+  '6b':{name:'6 ans · 2', beat:.6, lo:[.55,.8], hi:[1.9,1.28], help:0, tol:[.28,.2], ptol:[.2,.16], preq:[.72,.8], inst:'flute', notes:['G4','E4','D4'],
+    intro:"Des rythmes encore plus longs, et des chansons à rechanter !",
+    slots:[T5,['p:16v'],r('n cc s cc n n','cc n cc s n n'),['e:long5a'],r('b cc cc s n','n s cc cc b'),T5,['p:16'],['e:long5b'],r('cc cc n s cc n','n cc cc n s n'),['v:arc2'],r('n s cc n cc b','cc n s n cc n'),['e:long5c'],['p:16v'],r('n cc n s cc cc n','cc n cc n s n b'),r('cc cc n cc s n b','n cc s cc n cc n')]}
 };
-const ORDER = ['4a','4b','4c','5','6'];
-const ROUNDS = 10;
+// Niveaux 1 à 8 (après les âges) : plus vite, plus long, plus précis
+const NIVEAUX = 8, INSTS = ['marimba','flute','violin','clarinet','orchestral_harp'];
+for (let n=1; n<=NIVEAUX; n++){
+  const L = Math.min(5+n, 10), rest = true, k = (n-1)/(NIVEAUX-1);
+  const R = () => [()=>genRhythm(L, rest)], Rs = () => [()=>genRhythm(Math.max(4,L-2), rest)];
+  CHAPS['N'+n] = {name:'Niveau '+n, beat:+(.58-.12*k).toFixed(2), lo:[.75,.82], hi:[1.33,1.22], help:0,
+    tol:[.24-.06*k,.18-.04*k], ptol:[.18-.04*k,.15-.04*k], preq:[.75,.85], inst:INSTS[n%5], notes:['G4','E4','D4'],
+    intro:`Niveau ${n} ! Plus vite, plus long : montre à Blanche ce que tu sais faire !`,
+    slots:[Rs(),[n>=3?'p:16v':'p:16'],R(),['e:long5a','e:long5b','e:long5c','e:solmilasol'],R(),Rs(),[n>=3?'p:20v':'p:20'],R(),['e:long5a','e:long5b','e:long5c'],R(),['v:arc2'],R(),[n>=2?'p:24v':'p:24'],R(),R()]};
+}
+const ORDER = ['4a','4b','4c','5a','5b','6a','6b', ...Array.from({length:NIVEAUX},(_,i)=>'N'+(i+1))];
+const ROUNDS = 15;
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const chap = () => CHAPS[state.chap] || CHAPS['4a'];
-const newSeq = c => (CHAPS[c]||CHAPS['4a']).slots.map(pick);
-const pat = () => (state.seq?.[state.step]||'').split(' ').filter(Boolean);
+const newSeq = c => (CHAPS[c]||CHAPS['4a']).slots.map(o => { const x = pick(o); return typeof x === 'function' ? x() : x; });
+const slot = () => state.seq?.[state.step] || 'r:n';
+const slotType = () => slot().split(':')[0];
+const slotArg = () => slot().slice(slot().indexOf(':')+1);
+const pat = () => slotType()==='r' ? slotArg().split(' ').filter(Boolean) : [];
 // durées entre les frappes, en temps (un soupir allonge la note d'avant)
 function durs(tk){ const d=[]; tk.forEach(t=>{ if(t==='n')d.push(1); else if(t==='b')d.push(2); else if(t==='cc')d.push(.5,.5); else if(t==='s'&&d.length)d[d.length-1]+=1; }); return d; }
 const cur = () => durs(pat());
@@ -372,12 +421,13 @@ function sparkle(x,y,color='#ffd34d',n=8,spread=60){
 }
 const FAIRY_HOME=[370,112];
 function fairyTo(x,y){ $('fairy').style.transform=`translate(${x}px,${y}px)`; }
-// 10 exercices, 5 fleurs : le 1er réussi fissure la bulle, le 2e la fait éclater
+// 15 exercices, 5 fleurs : chaque bulle se fissure deux fois, puis éclate au 3e exercice
+const PER = ROUNDS / 5;
 function paintWorld(){
-  const f = Math.floor(state.step/2), half = state.step%2===1;
-  CX.forEach((_,i)=>{ const c=$('c'+i); if(!c) return; c.classList.toggle('free', i < f); c.classList.toggle('crack', half && i===f); });
+  const f = Math.floor(state.step/PER), st = state.step%PER;
+  CX.forEach((_,i)=>{ const c=$('c'+i); if(!c) return; c.classList.toggle('free', i < f); c.classList.toggle('crack', i===f && st>=1); c.classList.toggle('crack2', i===f && st>=2); });
   document.querySelectorAll('#rainbow path').forEach((p,i)=>p.classList.toggle('lit', i < f));
-  const pr=$('prog'); if(pr) pr.textContent = `Chapitre ${chap().name} · exercice ${Math.min(state.step+1,ROUNDS)} / ${ROUNDS}`;
+  const pr=$('prog'); if(pr) pr.textContent = `${chap().name} · exercice ${Math.min(state.step+1,ROUNDS)} / ${ROUNDS}`;
 }
 
 const FLOWER_COLORS = ['#ff7fc8','#ffd34d','#7fd4ff','#b48cff','#ff9e6b'];
@@ -399,6 +449,7 @@ crys.innerHTML = CX.map((x,i)=>`
     <g stroke="#fff" stroke-width="2" stroke-linecap="round" transform="translate(19 -22)"><path d="M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5"/></g>
     <ellipse cx="0" cy="-11" rx="30" ry="6" fill="#f0fbff" opacity=".8"/>
     <g class="cracks" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 -80 l6 12 -8 8 7 10"/><path d="M28 -54 l-10 4 -2 10 -9 3"/></g>
+    <g class="cracks2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-30 -40 l10 2 4 -9 9 3"/><path d="M14 -18 l-4 -10 8 -6 -2 -10"/><path d="M2 -66 l-6 10"/></g>
   </g>
 </g>`).join('');
 
@@ -422,7 +473,7 @@ const FILES = ['flute-A4','marimba-D4','marimba-E4','marimba-G4','flute-D4','flu
   'orchestral_harp-C3','orchestral_harp-E3','orchestral_harp-C4','orchestral_harp-E4','orchestral_harp-G4','orchestral_harp-C5',
   'glockenspiel-C6','glockenspiel-E6','glockenspiel-G6','glockenspiel-C7'];
 const BUF = {};
-const HZ = {A4:440,D4:293.7,G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
+const HZ = {C3:130.8,E3:164.8,A4:440,D4:293.7,G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
 function loadSamples(){
   try{ const a = audio(true);
     FILES.forEach(f=>fetch('sons/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).then(d=>{BUF[f]=d;}).catch(()=>{}));
@@ -431,11 +482,12 @@ function loadSamples(){
 // joue un échantillon ; s'il n'est pas (encore) chargé, une clochette de synthèse le remplace
 function play(name, t=0, vol=.9, dur=0){
   const a = audio(), b = BUF[name];
-  if (!b) { const hz = HZ[name.split('-')[1]]||660; return bell(hz, t, dur||.9, .3*vol); }
+  if (!b) { const hz = HZ[name.split('-')[1]]||660; bell(hz, t, dur||.9, .3*vol); return null; }
   const src = a.createBufferSource(), g = a.createGain(), t0 = a.currentTime + t;
   src.buffer = b; g.gain.setValueAtTime(vol, t0);
   src.connect(g).connect(master()); src.start(t0);
   if (dur) { g.gain.setValueAtTime(vol, t0 + Math.max(.05, dur-.09)); g.gain.linearRampToValueAtTime(0, t0 + dur); src.stop(t0 + dur + .05); }
+  return src;
 }
 // chaque chapitre a son instrument ; chaque figure sonne avec sa vraie durée
 // (blanche = longue, noire = un temps, deux croches = deux notes courtes identiques)
@@ -537,6 +589,7 @@ function buildVoix(){
   Object.entries(VEX).forEach(([k,e])=>add('chant-'+k, e.say));
   Object.entries(VDIAG).forEach(([k,t])=>add('voix-'+k, t));
   Object.entries(EEX).forEach(([k,e])=>add('echo-'+k, e.say));
+  Object.entries(PDIAG).forEach(([k,t])=>add('danse-'+k, t));
   Object.entries(EDIAG).forEach(([k,t])=>add('echo-conseil-'+k, t));
   PRAISE.forEach((t,i)=>add('bravo-'+(i+1), t));
   add('aide-fee',"Avec l'aide de la fée, c'est gagné !");
@@ -644,7 +697,13 @@ function diagnose(kind, data){
 
 // ---- déroulé
 function listen(){
-  if (isVoice()) return vlisten();
+  const ty = slotType();
+  $('tapwrap').classList.toggle('voice', ty==='v' || ty==='e');
+  if ((ty==='v' || ty==='e') && !mic) {          // pas de micro sur cet appareil : on saute l'exercice de voix
+    state.step++; saveNow(); if (state.step >= ROUNDS) return done(); paintWorld(); return listen();
+  }
+  if (ty==='v' || ty==='e') return vlisten();
+  if (ty==='p') return plisten();
   clearTimeout(timer);
   phase='listen'; taps=[]; setTap(false); drawStars(); say('Écoute…');
   const tk = pat();
@@ -672,6 +731,7 @@ function demo(tk){
 
 function tap(){
   if(phase!=='play' || isVoice()) return;
+  if (slotType()==='p') return pulseTap();
   audio();
   if (!taps.length) stopVoice();          // l'enfant tape pendant que la voix parle : on la coupe
   const now = performance.now()/1000;
@@ -715,12 +775,12 @@ function success(helped){
   misses = 0;
   const praise = helped ? "Avec l'aide de la fée, c'est gagné !" : pick(PRAISE);
   win(); say(praise); later(()=>speak(praise), 350);
-  const ci=Math.floor(state.step/2), second=state.step%2===1, cx=CX[ci], cy=ci%2?352:342;
+  const ci=Math.floor(state.step/PER), stage=state.step%PER, second=stage===PER-1, cx=CX[ci], cy=ci%2?352:342;
   fairyTo(cx-30, cy-120);
-  if (!second) later(()=>{ $('c'+ci)?.classList.add('crack'); play('glockenspiel-E6',0,.5); sparkle(cx, cy-50, '#ffffff', 8, 50); }, 450);
-  else later(()=>{ $('c'+ci)?.classList.remove('crack'); $('c'+ci)?.classList.add('free'); chimes(); sparkle(cx, cy-50, FLOWER_COLORS[ci], 18, 80); }, 450);
+  if (!second) later(()=>{ $('c'+ci)?.classList.add(stage ? 'crack2' : 'crack'); play('glockenspiel-E6',0,.5); sparkle(cx, cy-50, '#ffffff', 8, 50); }, 450);
+  else later(()=>{ $('c'+ci)?.classList.remove('crack','crack2'); $('c'+ci)?.classList.add('free'); chimes(); sparkle(cx, cy-50, FLOWER_COLORS[ci], 18, 80); }, 450);
   later(()=>{ if(second) document.querySelectorAll('#rainbow path')[ci]?.classList.add('lit'); fairyTo(...FAIRY_HOME); }, 1300);
-  const u=$('uni'); u.classList.remove('hop'); void u.getBBox(); u.classList.add('hop');
+  celebrate();
   state.step++;
   saveNow();
   if (state.step >= ROUNDS) return later(done, 1200);
@@ -736,6 +796,11 @@ function armIdle(){
 function fail(hint){
   misses++; oops();
   const replay = misses % 2 === 0;
+  if (slotType()==='p') {          // la pulsation a besoin de sa musique : on relance la danse
+    say('On redanse !');
+    later(()=>speak(hint || DIAG.encore, ()=>later(plisten, 300)), 500);
+    return;
+  }
   if (isVoice()) {
     say('On réessaie !');
     later(()=>speak(hint || DIAG.encore, ()=>later(()=> replay ? listen() : vturn(), 300)), 500);
@@ -752,8 +817,8 @@ function fail(hint){
   }, 450);
 }
 function done(){
-  closeMic(); stopListening(); flyTo(0,400);
-  phase='end'; finale(); say('La forêt est libérée !');
+  closeMic(); stopListening(); stopPulse(); flyTo(0,400);
+  phase='end'; finale(); party(); say('La forêt est libérée !');
   for(let k=0;k<6;k++) later(()=>sparkle(120+Math.random()*600, 60+Math.random()*220, FLOWER_COLORS[k%5], 14, 90), k*280);
   $('stars').innerHTML='';
   later(()=>{
@@ -785,25 +850,18 @@ function begin(){
   if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); saveNow(); }
   BEAT = chap().beat;
   paintWorld();
-  misses = 0; seen = new Set({'e':['n'], 'v':['n'], '4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
+  misses = 0; seen = new Set({'4a':[], '4b':['n'], '4c':['n','b']}[state.chap] || ['n','b','cc']);
   $('start').style.display='none'; $('pausebtn').hidden = false;
   phase='intro';
-  $('tapwrap').classList.toggle('voice', isVoice());
-  if (isVoice()) {
-    // le micro : la tablette demande l'autorisation la première fois
+  const go = () => { if (state.step===0) speak(chap().intro, ()=>listen()); else listen(); };
+  const needMic = (state.seq||[]).slice(state.step).some(x => /^[ve]:/.test(x));
+  if (needMic && !mic) {
+    // le micro : la tablette demande l'autorisation la première fois (sinon les exercices de voix sont sautés)
     const e0 = epoch;
-    ensureMic().then(ok=>{
-      if (e0 !== epoch) return;
-      if (!ok) {                      // pas de micro ici : on passe au chapitre suivant
-        speak(VDIAG.micro, ()=>{ const i=ORDER.indexOf(state.chap); if(replaying){ replaying=false; resumeMain(); } else { state.chap=ORDER[i+1]; state.step=0; state.seq=newSeq(state.chap); saveNow(); } begin(); });
-        return;
-      }
-      if (state.step===0) speak(chap().intro, ()=>listen()); else listen();
-    });
+    ensureMic().then(()=>{ if (e0 === epoch) go(); });
     return;
   }
-  closeMic();
-  if (state.step===0) speak(chap().intro, ()=>listen()); else listen();
+  go();
 }
 
 // ================= CHAPITRE « LA VOIX » : faire voler Blanche en chantant =================
@@ -844,12 +902,8 @@ const VDIAG = {
   micro:"Le micro n'est pas disponible. On continue avec les rythmes !",
   chante:"À toi de chanter !"
 };
-CHAPS.v = {name:'La voix', type:'voice', beat:.8, help:2,
-  intro:"Blanche a une voix magique, et toi aussi ! Quand tu chantes, elle s'envole. On chante tout doucement, sans crier.",
-  slots:[['son'],['tenir'],['monte'],['descend'],['monte2'],['descend2'],['arc'],['grave_aigu'],['aigu_grave'],['arc2']]};
-ORDER.splice(ORDER.indexOf('4a')+1, 0, 'v');     // 4 ans : la marche, puis la voix, puis la blanche…
-const isVoice = () => chap().type === 'voice';
-const vex = () => VEX[state.seq?.[state.step]] || VEX.son;
+const isVoice = () => slotType()==='v' || slotType()==='e';
+const vex = () => VEX[slotArg()] || VEX.son;
 
 // ---- micro
 let mic = null;
@@ -1030,7 +1084,12 @@ const EEX = {
   solmisol:  {n:['G4','E4','G4'],   say:"Trois notes. Chante comme Blanche, avec des pa : pa, pa, pa."},
   solsolmi:  {n:['G4','G4','E4'],   say:"Trois notes : pa, pa, pa."},
   solmila:   {n:['G4','E4','A4'],   say:"La petite chanson de Blanche : trois notes."},
-  solmilasol:{n:['G4','E4','A4','G4'], say:"Le grand écho : quatre notes !"}
+  solmilasol:{n:['G4','E4','A4','G4'], say:"Le grand écho : quatre notes !"},
+  remisol:   {n:['D4','E4','G4'],   say:"Trois notes qui montent comme un escalier."},
+  solmire:   {n:['G4','E4','D4'],   say:"Trois notes qui descendent l'escalier."},
+  long5a:    {n:['G4','E4','A4','G4','E4'], say:"Un écho de cinq notes. Écoute bien jusqu'au bout !"},
+  long5b:    {n:['D4','E4','G4','A4','G4'], say:"Cinq notes qui montent, puis redescendent un peu."},
+  long5c:    {n:['G4','A4','G4','E4','D4'], say:"Cinq notes : on monte un peu, puis on descend jusqu'en bas."}
 };
 const NB = {2:'deux',3:'trois',4:'quatre'};
 const EDIAG = {
@@ -1040,14 +1099,11 @@ const EDIAG = {
   ecart:"Presque ! Écoute bien l'écart entre les notes.",
   nombre2:"Il faut chanter deux notes, avec une petite pause entre les deux, comme Blanche.",
   nombre3:"Il faut chanter trois notes, avec une petite pause entre chaque note.",
-  nombre4:"Il faut chanter quatre notes, avec une petite pause entre chaque note."
+  nombre4:"Il faut chanter quatre notes, avec une petite pause entre chaque note.",
+  nombre5:"Il faut chanter cinq notes, avec une petite pause entre chaque note."
 };
-CHAPS.e = {name:"L'écho", type:'voice', mode:'echo', beat:.8, help:2,
-  intro:"Blanche chante, et toi tu fais l'écho ! Écoute ses notes, puis chante les mêmes, tout doucement.",
-  slots:[['sol'],['mi'],['sol2'],['solmi'],['solmi2'],['misol'],['solmisol'],['solsolmi'],['solmila'],['solmilasol']]};
-ORDER.splice(ORDER.indexOf('v')+1, 0, 'e');      // la voix, puis l'écho
-const isEcho = () => chap().mode === 'echo';
-const eex = () => EEX[state.seq?.[state.step]] || EEX.sol;
+const isEcho = () => slotType()==='e';
+const eex = () => EEX[slotArg()] || EEX.sol;
 
 // la portée avec les notes à chanter (noms dessous)
 function drawStaff(){
@@ -1134,17 +1190,109 @@ function ejudge(fr, peak){
   vsuccess(false, loud);
 }
 
+// ================= PULSATION : « Danse avec Blanche » =================
+// Une petite musique joue ; l'enfant tape à chaque pas. On compte les coups tombés sur le temps,
+// en pardonnant un retard ou une avance réguliers (seule la régularité avec la musique compte).
+const PDIAG = {
+  consigne:"Danse avec Blanche ! Tape à chaque pas, en même temps que la musique.",
+  trop:"Tape seulement sur les pas de Blanche, pas plus vite !",
+  peu:"Tape à chaque pas, sans t'arrêter, jusqu'à la fin de la musique !",
+  decale:"Écoute bien la musique, et tape pile avec elle."
+};
+const MELO = ['G4','E4','G4','E4','A4','G4','E4','D4','E4','G4','A4','G4','E4','D4','E4','G4'];
+let pSrcs = [], pBeats = [], pTaps = [], pEnd = 0;
+function stopPulse(){ pSrcs.forEach(s=>{ try{ s.stop(); }catch(e){} }); pSrcs = []; $('uni')?.classList.remove('dance'); }
+function drawPulse(n){
+  $('stars').innerHTML = `<div class="grp"><div class="dots">${Array.from({length:n},(_,i)=>`<i id="pd${i}"></i>`).join('')}</div><span>${n} pas</span></div>`;
+  fitStars();
+}
+function plisten(){
+  clearTimeout(timer); stopListening(); stopPulse();
+  phase='listen'; taps=[]; pTaps=[]; setTap(false);
+  const n = parseInt(slotArg()) || 8;
+  drawPulse(n); say('Danse avec Blanche !');
+  speak(PDIAG.consigne, ()=>{ if(phase==='listen') pplay(n, /v/.test(slotArg())); });
+}
+function pplay(n, vary){
+  const a = audio(), intro = 4, total = intro + n;
+  const lat = (a.outputLatency || 0) + (a.baseLatency || 0);
+  const times = []; let t = a.currentTime + .35;
+  for (let i=0;i<total;i++){ times.push(t); t += BEAT * (vary && i >= intro + n/2 ? .86 : 1); }  // « v » : ça accélère à mi-chemin
+  const a0 = a.currentTime, p0 = performance.now();
+  times.forEach((tt,i)=>{
+    const dt = tt - a0, b = (times[i+1]||tt+BEAT) - tt;
+    if (i < intro) pSrcs.push(play(i===intro-1 ? 'glockenspiel-C7' : 'glockenspiel-G6', dt, .45));      // décompte 1-2-3-4
+    pSrcs.push(play(i%2 ? 'orchestral_harp-E3' : 'orchestral_harp-C3', dt, .8, b*.9));                  // la basse, sur chaque pas
+    if (i >= intro) pSrcs.push(play('flute-'+MELO[(i-intro)%MELO.length], dt, .65, b*.85));            // la mélodie
+    later(()=>beatFx(i-intro, i < intro ? intro-i : 0), dt*1000);
+  });
+  pBeats = times.slice(intro).map(tt => p0 + (tt - a0 + lat)*1000);
+  pEnd = p0 + (t - a0)*1000;
+  phase = 'play'; setTap(true); say('1, 2, 3, 4…');
+  const u = $('uni'); u.style.setProperty('--bd', (BEAT*2)+'s'); u.classList.remove('hop','twirl','wiggle'); u.classList.add('dance');
+  later(pend, (t - a0 + .5)*1000);
+}
+function beatFx(j, count){
+  if (count) { say(String(5-count)); return; }
+  if (j === 0) say('Tape !');
+  document.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));
+  $('pd'+j)?.classList.add('now');
+  sparkle(150+Math.random()*160, 348, '#fff6c2', 3, 22);
+}
+function pulseTap(){
+  audio();
+  if (!pTaps.length) stopVoice();
+  const now = performance.now(); pTaps.push(now);
+  $('tapwrap').classList.remove('turn');
+  $('tap').classList.add('hit'); later(()=>$('tap').classList.remove('hit'),90);
+  let j = -1, best = 1e9;
+  pBeats.forEach((b,i)=>{ const d = Math.abs(now-b); if (d < best) { best = d; j = i; } });
+  if (j >= 0 && best < BEAT*1000*.3) { $('pd'+j)?.classList.add('hit'); sparkle(316,128,'#ffd34d',5,36); }
+}
+function pend(){
+  if (phase !== 'play') return;
+  phase = 'judge'; setTap(false); stopPulse();
+  document.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));
+  const C = chap(), B = BEAT*1000, n = pBeats.length;
+  const k = Math.max(0, Math.min(1, state.step/(ROUNDS-1)));
+  const L = ([x,y]) => x + (y-x)*k;
+  const inside = pTaps.filter(t => t >= pBeats[0]-B/2 && t <= pBeats[n-1]+B/2);
+  if (C.help && misses >= C.help && inside.length >= n*.4) return success(true);
+  if (inside.length < n*.5) return fail(PDIAG.peu);
+  if (inside.length > n*1.6) return fail(PDIAG.trop);
+  const offs = [];
+  pBeats.forEach(b=>{ let o = null; inside.forEach(t=>{ const d = t-b; if (Math.abs(d) < B/2 && (o===null || Math.abs(d) < Math.abs(o))) o = d; }); if (o !== null) offs.push(o); });
+  const m = offs.length ? med(offs) : 0, tol = L(C.ptol||[.3,.2])*B;
+  const hits = offs.filter(o => Math.abs(o-m) <= tol).length;
+  if (Math.abs(m) <= .35*B && hits/n >= L(C.preq||[.5,.6])) return success();
+  fail(PDIAG.decale);
+}
+
+// ================= BLANCHE S'AMUSE =================
+// après chaque réussite, une fête différente ; à la fin du chapitre, une vraie danse
+function celebrate(){
+  const u = $('uni'); u.classList.remove('hop','twirl','wiggle','dance','party'); void u.getBBox();
+  u.classList.add(pick(['hop','twirl','wiggle']));
+  later(()=>sparkle(260, 160, pick(FLOWER_COLORS), 10, 60), 250);
+}
+function party(){
+  const u = $('uni'); u.classList.remove('hop','twirl','wiggle','dance'); void u.getBBox();
+  u.style.setProperty('--bd', '.7s'); u.classList.add('party');
+  later(()=>u.classList.remove('party'), 4200);
+}
+
 // ---- bouton silence (barre rouge quand le son est coupé), retenu sur cet appareil
 function paintMute(){ $('mute').classList.toggle('off', muted); $('mute').setAttribute('aria-pressed', muted?'true':'false'); $('mute').setAttribute('aria-label', muted?'Remettre le son':'Couper le son'); }
 $('mute').addEventListener('click', ()=>{ muted = !muted; try{ localStorage.setItem('blanche-muet', muted?'1':'0'); }catch(e){}
   master(); if (muted) { try{ speechSynthesis.cancel(); }catch(e){} } paintMute(); });
 paintMute();
+$('ver').textContent = APP_VERSION;
 
 // ---- pause : tout s'arrête (voix, sons prévus, micro) ; à la reprise, l'exercice en cours recommence
 function inGame(){ return $('start').style.display==='none' && $('pause').hidden; }
 function pauseGame(){
   if (!inGame()) return;
-  epoch++; clearTimeout(timer); stopVoice(); stopListening();
+  epoch++; clearTimeout(timer); stopVoice(); stopListening(); stopPulse();
   phase = 'pause'; setTap(false); $('tap').classList.remove('hit'); flyTo(0, 300);
   $('world').classList.remove('glow');
   $('pause').hidden = false;
@@ -1164,7 +1312,7 @@ document.addEventListener('visibilitychange', ()=>{ if (document.hidden) pauseGa
 // ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
 // On garde dans ce navigateur le chapitre, l'exercice en cours et les chapitres gagnés :
 // en revenant, l'enfant reprend exactement où il s'était arrêté.
-const AGE_START = {4:'4a', 5:'5', 6:'6'};
+const AGE_START = {4:'4a', 5:'5a', 6:'6a'};
 const KEY = 'blanche-prog';
 let replaying = false;
 function loadProg(){
@@ -1195,7 +1343,8 @@ document.querySelectorAll('.age').forEach(b=>b.addEventListener('click', ()=>{
   if (testVoix()) return;
   const c=AGE_START[b.dataset.a]; replaying=false; state.chap=c; state.step=0; state.seq=newSeq(c);
   writeProg({chap:c, step:0, seq:state.seq, done:[]}); begin(); }));
-function testVoix(){ const h = {'#voix':'v', '#echo':'e'}[location.hash]; if (!h) return false; replaying=true; state.chap=h; state.step=0; state.seq=newSeq(h); begin(); return true; }
+// test pour l'adulte : …/#4b, #5a, #N3… lance directement ce chapitre (sans toucher à la progression)
+function testVoix(){ const h = location.hash.slice(1); if (!CHAPS[h]) return false; replaying=true; state.chap=h; state.step=0; state.seq=newSeq(h); begin(); return true; }
 $('go').addEventListener('click', ()=>{ if (testVoix()) return; replaying=false; resumeMain(); begin(); });
 // deux appuis pour tout effacer (évite qu'un enfant perde sa progression par erreur)
 let resetArmed = 0;
@@ -1213,7 +1362,7 @@ $('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest
 if (loadProg()) showStart(true); else showStart(false);
 later(greet, 700);
 $('tap').addEventListener('pointerdown', e=>{ e.preventDefault(); tap(); });
-$('again').addEventListener('click', ()=>{ if(phase==='play'){ stopVoice(); stopListening(); epoch++; listen(); } });
+$('again').addEventListener('click', ()=>{ if(phase==='play'){ stopVoice(); stopListening(); stopPulse(); epoch++; listen(); } });
 addEventListener('keydown', e=>{ if((e.code==='Space'||e.code==='Enter') && phase==='play'){ e.preventDefault(); tap(); } });
 
 function start(d){
@@ -1223,8 +1372,9 @@ function start(d){
   resumeMain();
   BEAT = chap().beat;
   paintWorld();
-  isVoice() ? drawGesture() : drawStars();
+  drawCurrent();
 }
+function drawCurrent(){ const ty = slotType(); if (ty==='p') drawPulse(parseInt(slotArg())||8); else if (ty==='v'||ty==='e') drawGesture(); else drawStars(); }
 loadSamples();
 buildVoix(); loadVoix();
 // appli installable et jouable hors ligne (ignoré là où ce n'est pas permis)

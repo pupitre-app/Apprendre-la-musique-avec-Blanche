@@ -664,13 +664,14 @@ function demo(tk){
     phase='play'; say('À toi !'); setTap(true);
     play('glockenspiel-G6',0,.45); play('glockenspiel-C7',.14,.45);
     if (/^4/.test(state.chap)) later(()=>{ if(phase==='play' && !taps.length) speak('À toi !'); }, 350);
-    timer = later(()=>{ if(phase==='play' && !taps.length){ phase='hint'; setTap(false); const t=diagnose('none'); say('À toi !'); speak(t, ()=>listen()); } }, 7000);
+    armIdle();
   }, (t+.15)*1000);
 }
 
 function tap(){
   if(phase!=='play' || isVoice()) return;
   audio();
+  if (!taps.length) stopVoice();          // l'enfant tape pendant que la voix parle : on la coupe
   const now = performance.now()/1000;
   taps.push(now);
   const i = taps.length-1;
@@ -723,10 +724,30 @@ function success(helped){
   if (state.step >= ROUNDS) return later(done, 1200);
   later(()=>{ paintWorld(); listen(); }, 1900);
 }
+// si l'enfant ne tape rien pendant 7 s, on le lui redit et on rejoue l'extrait
+function armIdle(){
+  clearTimeout(timer);
+  timer = later(()=>{ if(phase==='play' && !taps.length){ phase='hint'; setTap(false); const t=diagnose('none'); say('À toi !'); speak(t, ()=>listen()); } }, 7000);
+}
+// raté : le conseil, puis on réessaie TOUT DE SUITE (sans réécouter) ; l'extrait n'est rejoué
+// qu'un essai sur deux, ou si l'enfant touche « réécouter ». Il peut taper pendant le conseil pour le couper.
 function fail(hint){
   misses++; oops();
-  say(misses >= 2 ? 'On réessaie !' : 'Encore une fois !');
-  later(()=>speak([hint || DIAG.encore, 'Écoute encore.'], ()=>later(listen, 300)), 500);
+  const replay = misses % 2 === 0;
+  if (isVoice()) {
+    say('On réessaie !');
+    later(()=>speak(hint || DIAG.encore, ()=>later(()=> replay ? listen() : vturn(), 300)), 500);
+    return;
+  }
+  if (replay) {
+    say('On réécoute !');
+    later(()=>speak([hint || DIAG.encore, 'Écoute encore.'], ()=>later(listen, 300)), 500);
+    return;
+  }
+  later(()=>{
+    drawStars(); taps = []; phase = 'play'; setTap(true); say('À toi !');
+    speak([hint || DIAG.encore, 'À toi !'], ()=>{ if (phase==='play' && !taps.length) armIdle(); });
+  }, 450);
 }
 function done(){
   closeMic(); stopListening(); flyTo(0,400);
@@ -1067,7 +1088,7 @@ $('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest
 if (loadProg()) showStart(true); else showStart(false);
 later(greet, 700);
 $('tap').addEventListener('pointerdown', e=>{ e.preventDefault(); tap(); });
-$('again').addEventListener('click', ()=>{ if(phase==='play') listen(); });
+$('again').addEventListener('click', ()=>{ if(phase==='play'){ stopVoice(); stopListening(); epoch++; listen(); } });
 addEventListener('keydown', e=>{ if((e.code==='Space'||e.code==='Enter') && phase==='play'){ e.preventDefault(); tap(); } });
 
 function start(d){

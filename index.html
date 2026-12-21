@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blanche et la forêt enchantée</title>
 <meta name="claude:search" content="Jeu musical pour jeunes enfants : une licorne doit libérer une forêt enchantée en répétant des rythmes. L'enfant écoute un rythme joué par des étoiles qui s'allument, puis le refrappe sur un gros bouton magique ; chaque réussite libère une fleur prisonnière d'un cristal. Univers féerique de nuit, violet, rose et or, façon dessin animé. Jeu de rythme, jeu d'écoute, éveil musical.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#24164f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blanche">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -644,6 +651,8 @@ function start(d){
   drawStars();
 }
 loadSamples();
+// appli installable et jouable hors ligne (ignoré là où ce n'est pas permis)
+try{ if ('serviceWorker' in navigator && location.protocol==='https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 window.claude?.hot?.snapshot?.(()=>state);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }

@@ -1,0 +1,17 @@
+{
+  "name": "Apprendre la musique avec Blanche",
+  "short_name": "Blanche",
+  "description": "Jeu musical pour les enfants : Blanche la licorne apprend les rythmes.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#24164f",
+  "theme_color": "#24164f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

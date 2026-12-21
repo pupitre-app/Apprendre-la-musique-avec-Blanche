@@ -34,6 +34,8 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #pausebtn{width:52px;height:52px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none}
 #pausebtn svg rect{fill:#2a1b5c}
 .hbtn{display:flex;gap:10px}
+#mute{width:52px;height:52px;border-radius:50%;background:#3a2a78;display:grid;place-items:center;flex:none}
+#mute .slash{display:none}#mute.off .slash{display:block}#mute.off .waves{display:none}#mute.off{background:#5a1f3f}
 #again{width:52px;height:52px;border-radius:50%;background:#3a2a78;display:grid;place-items:center;flex:none}
 #again[disabled]{opacity:.35;cursor:default}
 #scene{flex:1 1 auto;position:relative;min-height:170px}
@@ -72,8 +74,11 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
   <button id="pausebtn" aria-label="Pause" hidden>
     <svg width="26" height="26" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#fff6fd"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#fff6fd"/></svg>
   </button>
-  <button id="again" aria-label="Réécouter le rythme" disabled>
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <button id="again" aria-label="Réécouter" disabled>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>
+  </button>
+  <button id="mute" aria-label="Couper le son" aria-pressed="false">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" stroke="#fff6fd" stroke-width="2.4"/><path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="#fff6fd" stroke-width="2.4"/><path class="slash" d="M3 3L21 21" stroke="#ff3b5c" stroke-width="3"/></svg>
   </button>
   </div>
 </header>
@@ -398,7 +403,10 @@ crys.innerHTML = CX.map((x,i)=>`
 </g>`).join('');
 
 // ---- audio
-let ac;
+let ac, mg = null;
+// mode silence : on garde le déroulé du jeu (mêmes durées), seul le volume est à zéro
+let muted = false; try{ muted = localStorage.getItem('blanche-muet')==='1'; }catch(e){}
+function master(){ const a = audio(); if (!mg) { mg = a.createGain(); mg.connect(a.destination); } mg.gain.value = muted ? 0 : 1; return mg; }
 function audio(quiet){ if(!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); } if(!quiet && ac.state==='suspended') ac.resume(); return ac; }
 function bell(freq, t=0, dur=.9, vol=.35, type='sine'){
   const a=audio(), t0=a.currentTime+t;
@@ -406,7 +414,7 @@ function bell(freq, t=0, dur=.9, vol=.35, type='sine'){
     const o=a.createOscillator(), g=a.createGain();
     o.type=type; o.frequency.value=freq*m;
     g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(v,t0+.008); g.gain.exponentialRampToValueAtTime(.0001,t0+dur/m*1.4);
-    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.1);
+    o.connect(g).connect(master()); o.start(t0); o.stop(t0+dur+.1);
   });
 }
 // vrais instruments enregistrés (FluidR3 GM SoundFont, CC BY 3.0), dans le dossier sons/
@@ -426,7 +434,7 @@ function play(name, t=0, vol=.9, dur=0){
   if (!b) { const hz = HZ[name.split('-')[1]]||660; return bell(hz, t, dur||.9, .3*vol); }
   const src = a.createBufferSource(), g = a.createGain(), t0 = a.currentTime + t;
   src.buffer = b; g.gain.setValueAtTime(vol, t0);
-  src.connect(g).connect(a.destination); src.start(t0);
+  src.connect(g).connect(master()); src.start(t0);
   if (dur) { g.gain.setValueAtTime(vol, t0 + Math.max(.05, dur-.09)); g.gain.linearRampToValueAtTime(0, t0 + dur); src.stop(t0 + dur + .05); }
 }
 // chaque chapitre a son instrument ; chaque figure sonne avec sa vraie durée
@@ -559,7 +567,7 @@ function speak(text, then, onstart){
   if (ac && ac.state==='running' && ids.every(id=>id && VBUF[id])) {
     let k = 0; onstart && onstart();
     const next = ()=>{ if (tok!==voiceToken) return; if (k>=ids.length) return go();
-      const src = ac.createBufferSource(); src.buffer = VBUF[ids[k]]; src.connect(ac.destination);
+      const src = ac.createBufferSource(); src.buffer = VBUF[ids[k]]; src.connect(master());
       const isFig = /^figure-/.test(ids[k]); k++;
       src.onended = ()=>later(next, isFig ? 220 : 120); voiceSrc = src; src.start(); };
     next(); return;
@@ -570,7 +578,7 @@ function speak(text, then, onstart){
   try{
     if(!window.speechSynthesis) return go();
     const u=new SpeechSynthesisUtterance(line);
-    u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.92; u.pitch=1.05;
+    u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.92; u.pitch=1.05; u.volume = muted ? 0 : 1;
     u.onend=go; u.onerror=go; if (onstart) u.onstart=onstart;
     speechSynthesis.speak(u);
     later(go, 900 + line.split(/\s+/).length*550); // si la voix ne répond pas
@@ -884,7 +892,7 @@ function vdemo(then){
     if (mid) { s.playbackRate.linearRampToValueAtTime(mid, t+dur/2); s.playbackRate.linearRampToValueAtTime(to, t+dur); }
     else s.playbackRate.linearRampToValueAtTime(to, t+dur);
     gn.gain.setValueAtTime(.9, t); gn.gain.setValueAtTime(.9, t+dur-.12); gn.gain.linearRampToValueAtTime(0, t+dur);
-    s.connect(gn).connect(a.destination); s.start(t); s.stop(t+dur+.05);
+    s.connect(gn).connect(master()); s.start(t); s.stop(t+dur+.05);
   };
   $('world').classList.add('glow'); flyTo(0, 200);
   let T = 1.6;
@@ -979,6 +987,12 @@ function vsuccess(helped, loud){
   success(helped);
   if (loud) later(()=>speak(VDIAG.fort), 1300);
 }
+
+// ---- bouton silence (barre rouge quand le son est coupé), retenu sur cet appareil
+function paintMute(){ $('mute').classList.toggle('off', muted); $('mute').setAttribute('aria-pressed', muted?'true':'false'); $('mute').setAttribute('aria-label', muted?'Remettre le son':'Couper le son'); }
+$('mute').addEventListener('click', ()=>{ muted = !muted; try{ localStorage.setItem('blanche-muet', muted?'1':'0'); }catch(e){}
+  master(); if (muted) { try{ speechSynthesis.cancel(); }catch(e){} } paintMute(); });
+paintMute();
 
 // ---- pause : tout s'arrête (voix, sons prévus, micro) ; à la reprise, l'exercice en cours recommence
 function inGame(){ return $('start').style.display==='none' && $('pause').hidden; }

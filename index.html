@@ -127,7 +127,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <g transform="translate(772 352) scale(.9)"><ellipse cx="0" cy="-16" rx="26" ry="12" fill="#6fe3d0" opacity=".35" filter="url(#blur)"/><rect x="-5" y="-16" width="10" height="18" rx="4" fill="#fff1e0"/><path d="M-18 -14 q18 -26 36 0z" fill="#6fe3d0"/><g fill="#fff"><circle cx="-7" cy="-20" r="3"/><circle cx="6" cy="-22" r="2.4"/></g></g>
   </g>
   <!-- licorne -->
-  <g id="uni">
+  <g id="unifly"><g id="uni">
     <g transform="translate(70 158)">
       <g class="breath">
       <!-- queue arc-en-ciel -->
@@ -163,6 +163,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
       <circle cx="212" cy="14" r="5" fill="#ffd34d"/><circle cx="212" cy="14" r="2" fill="#fff"/>
       </g>
     </g>
+  </g>
   </g>
   <!-- la fée Do, compagne de Blanche -->
   <g id="fairy" transform="translate(370 112)">
@@ -211,7 +212,8 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #tap:active,#tap.hit{transform:translateY(8px);box-shadow:0 2px 0 #a52a6f,0 6px 14px #0008}
 #tapwrap{position:relative}
 #tap[aria-disabled=true]{opacity:.4;filter:grayscale(.7)}
-#tap .ear{display:none}#tap[aria-disabled=true] .ear{display:block}#tap[aria-disabled=true] .star{display:none}
+#tap .ear,#tap .mic{display:none}.voice #tap:not([aria-disabled=true]) .mic{display:block}.voice #tap:not([aria-disabled=true]) .star{display:none}.voice #hand{display:none}
+#unifly{transform-box:view-box}#tap[aria-disabled=true] .ear{display:block}#tap[aria-disabled=true] .star{display:none}
 #tap.wait{animation:pulse 1s ease-in-out infinite,ring 1s ease-out infinite}
 @keyframes ring{0%{box-shadow:0 10px 0 #a52a6f,0 0 0 0 #ffd34dcc}100%{box-shadow:0 10px 0 #a52a6f,0 0 0 26px #ffd34d00}}
 #hand{position:absolute;width:min(20vw,84px);right:-14%;bottom:-8%;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 6px #0008);transition:opacity .25s}
@@ -242,6 +244,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
   <div id="tapwrap">
   <button id="tap" aria-label="Taper le rythme" aria-disabled="true">
     <svg class="ico star" width="58%" viewBox="0 0 100 100"><path d="M50 6l12.6 27.4 29.9 3.4-22.3 20.3 6.3 29.5L50 71.6 23.5 86.6l6.3-29.5L7.5 36.8l29.9-3.4z" fill="#fff6fd"/></svg>
+    <svg class="ico mic" width="44%" viewBox="0 0 24 24"><path fill="#fff6fd" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
     <svg class="ico ear" width="50%" viewBox="0 0 24 24"><path fill="#fff6fd" d="M17 20c-.29 0-.56-.06-.76-.15-.71-.37-1.21-.88-1.71-2.38-.51-1.56-1.47-2.29-2.39-3-.79-.61-1.61-1.24-2.32-2.53C9.29 10.98 9 9.93 9 9c0-2.8 2.2-5 5-5s5 2.2 5 5h2c0-3.930-3.07-7-7-7S7 5.07 7 9c0 1.26.38 2.65 1.07 3.9.91 1.65 1.98 2.48 2.85 3.15.81.62 1.39 1.07 1.71 2.05.6 1.82 1.37 2.840 2.73 3.550.51.23 1.07.35 1.64.35 2.21 0 4-1.79 4-4h-2c0 1.1-.9 2-2 2zM7.64 2.64L6.22 1.22C4.23 3.21 3 5.96 3 9s1.23 5.79 3.22 7.78l1.41-1.41C6.01 13.74 5 11.49 5 9s1.01-4.74 2.64-6.36zM11.5 9c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5-1.12-2.5-2.5-2.5-2.5 1.12-2.5 2.5z"/></svg>
   </button>
   <svg id="hand" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" stroke="#2a1b5c" stroke-width="1.1" stroke-linejoin="round" d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.990 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.330-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>
@@ -496,6 +499,8 @@ function buildVoix(){
   [2,3,4,5,6].forEach(n=>add('manque-'+n, fewText(n)));
   Object.entries(DIAG).forEach(([k,t])=>add('conseil-'+k, t));
   add('ecoute-encore','Écoute encore.');
+  Object.entries(VEX).forEach(([k,e])=>add('chant-'+k, e.say));
+  Object.entries(VDIAG).forEach(([k,t])=>add('voix-'+k, t));
   PRAISE.forEach((t,i)=>add('bravo-'+(i+1), t));
   add('aide-fee',"Avec l'aide de la fée, c'est gagné !");
   add('fin-chapitre',"Bravo ! Tu as libéré toutes les fleurs ! Touche le gros bouton jaune pour continuer l'aventure.");
@@ -594,6 +599,7 @@ function diagnose(kind, data){
 
 // ---- déroulé
 function listen(){
+  if (isVoice()) return vlisten();
   clearTimeout(timer);
   phase='listen'; taps=[]; setTap(false); drawStars(); say('Écoute…');
   const tk = pat();
@@ -620,7 +626,7 @@ function demo(tk){
 }
 
 function tap(){
-  if(phase!=='play') return;
+  if(phase!=='play' || isVoice()) return;
   audio();
   const now = performance.now()/1000;
   taps.push(now);
@@ -680,6 +686,7 @@ function fail(hint){
   setTimeout(()=>speak([hint || DIAG.encore, 'Écoute encore.'], ()=>setTimeout(listen, 300)), 500);
 }
 function done(){
+  closeMic(); stopListening(); flyTo(0,400);
   phase='end'; finale(); say('La forêt est libérée !');
   for(let k=0;k<6;k++) setTimeout(()=>sparkle(120+Math.random()*600, 60+Math.random()*220, FLOWER_COLORS[k%5], 14, 90), k*280);
   $('stars').innerHTML='';
@@ -712,10 +719,228 @@ function begin(){
   if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); saveNow(); }
   BEAT = chap().beat;
   paintWorld();
-  misses = 0; seen = new Set({'4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
+  misses = 0; seen = new Set({'v':['n'], '4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
   $('start').style.display='none';
   phase='intro';
+  $('tapwrap').classList.toggle('voice', isVoice());
+  if (isVoice()) {
+    // le micro : la tablette demande l'autorisation la première fois
+    ensureMic().then(ok=>{
+      if (!ok) {                      // pas de micro ici : on passe au chapitre suivant
+        speak(VDIAG.micro, ()=>{ const i=ORDER.indexOf(state.chap); if(replaying){ replaying=false; resumeMain(); } else { state.chap=ORDER[i+1]; state.step=0; state.seq=newSeq(state.chap); saveNow(); } begin(); });
+        return;
+      }
+      if (state.step===0) speak(chap().intro, ()=>listen()); else listen();
+    });
+    return;
+  }
+  closeMic();
   if (state.step===0) speak(chap().intro, ()=>listen()); else listen();
+}
+
+// ================= CHAPITRE « LA VOIX » : faire voler Blanche en chantant =================
+// Le micro ne sert qu'à mesurer la hauteur de la voix, en direct : rien n'est enregistré ni envoyé.
+// On ne demande jamais une note juste : seulement monter, descendre, grave ou aigu, sans forcer.
+const VEX = {
+  son:       {kind:'voice',   th:0, demo:'hold',     icon:'dot',  label:'un son',
+              say:"Fais un joli son, comme Blanche : aaah. Tout doucement."},
+  tenir:     {kind:'hold',    th:0, demo:'hold',     icon:'line', label:'un son long',
+              say:"Tiens ton son longtemps, comme un fil de lumière."},
+  monte:     {kind:'up',      th:2.5, demo:'up',     icon:'up',   label:'monte',
+              say:"Fais monter ta voix tout doucement, et Blanche s'envole !"},
+  descend:   {kind:'down',    th:2.5, demo:'down',   icon:'down', label:'descend',
+              say:"Maintenant, fais descendre ta voix doucement, pour que Blanche se pose."},
+  monte2:    {kind:'up',      th:4, demo:'up',       icon:'up',   label:'monte',
+              say:"Encore plus haut ! Fais monter ta voix jusqu'au nuage."},
+  descend2:  {kind:'down',    th:4, demo:'down',     icon:'down', label:'descend',
+              say:"Et on redescend tout en bas, jusqu'à la fleur."},
+  arc:       {kind:'arc',     th:3, demo:'arc',      icon:'arc',  label:'monte et descend',
+              say:"Monte, puis redescends, comme un arc-en-ciel !"},
+  grave_aigu:{kind:'lowhigh', th:3, demo:'lowhigh',  icon:'lowhigh', label:'grave, puis aigu',
+              say:"Un son grave, comme un gros ours. Puis un son aigu, comme un petit oiseau."},
+  aigu_grave:{kind:'highlow', th:3, demo:'highlow',  icon:'highlow', label:'aigu, puis grave',
+              say:"Un son aigu, comme un petit oiseau. Puis un son grave, comme un gros ours."},
+  arc2:      {kind:'arc',     th:4, demo:'arc',      icon:'arc',  label:'le grand vol',
+              say:"Le grand vol de Blanche : monte très haut, puis redescends !"}
+};
+const VDIAG = {
+  rien:"Je n'ai rien entendu. Fais un joli son, aaah, tout doucement.",
+  court:"C'était un tout petit son ! Tiens-le un peu plus longtemps.",
+  monte:"Presque ! Fais monter ta voix encore un peu, comme un petit oiseau qui s'envole.",
+  descend:"Presque ! Fais descendre ta voix encore un peu, comme une plume qui tombe.",
+  arc:"Monte d'abord, puis redescends, comme un toboggan.",
+  deux:"Il me faut deux sons, avec une petite pause entre les deux.",
+  lowhigh:"Le deuxième son doit être plus aigu, comme un petit oiseau.",
+  highlow:"Le deuxième son doit être plus grave, comme un gros ours.",
+  fort:"Pas besoin de crier ! Chante tout doucement, Blanche t'entend très bien.",
+  micro:"Le micro n'est pas disponible. On continue avec les rythmes !",
+  chante:"À toi de chanter !"
+};
+CHAPS.v = {name:'La voix', type:'voice', beat:.8, help:2,
+  intro:"Blanche a une voix magique, et toi aussi ! Quand tu chantes, elle s'envole. On chante tout doucement, sans crier.",
+  slots:[['son'],['tenir'],['monte'],['descend'],['monte2'],['descend2'],['arc'],['grave_aigu'],['aigu_grave'],['arc2']]};
+ORDER.splice(ORDER.indexOf('4a')+1, 0, 'v');     // 4 ans : la marche, puis la voix, puis la blanche…
+const isVoice = () => chap().type === 'voice';
+const vex = () => VEX[state.seq?.[state.step]] || VEX.son;
+
+// ---- micro
+let mic = null;
+async function ensureMic(){
+  if (mic) return true;
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    const a = audio(), an = a.createAnalyser(); an.fftSize = 2048;
+    a.createMediaStreamSource(st).connect(an);
+    mic = {an, buf:new Float32Array(2048), stream:st};
+    return true;
+  }catch(e){ return false; }
+}
+function closeMic(){ try{ mic?.stream.getTracks().forEach(t=>t.stop()); }catch(e){} mic = null; }
+// hauteur par autocorrélation normalisée (voix d'enfant : environ 150 à 900 Hz)
+function pitchOf(buf, sr){
+  const N = 1024; let e = 0;
+  for (let i=0;i<buf.length;i++) e += buf[i]*buf[i];
+  const rms = Math.sqrt(e/buf.length);
+  if (rms < 0.01) return {f:0, rms};
+  const minL = Math.floor(sr/1000), maxL = Math.floor(sr/90), c = new Float32Array(maxL+2);
+  for (let L=minL; L<=maxL+1; L++){
+    let s=0, a=0, b=0;
+    for (let i=0;i<N;i++){ const x=buf[i], y=buf[i+L]; s+=x*y; a+=x*x; b+=y*y; }
+    c[L] = s/Math.sqrt(a*b+1e-12);
+  }
+  let best=-1, bi=0;
+  for (let L=minL+1; L<=maxL; L++) if (c[L]>best) { best=c[L]; bi=L; }
+  if (best < .8) return {f:0, rms};
+  // premier pic proche du meilleur : évite de tomber une octave trop bas
+  for (let L=minL+1; L<=maxL; L++) if (c[L]>c[L-1] && c[L]>=c[L+1] && c[L] > .9*best) { bi=L; break; }
+  const p = (c[bi-1]-c[bi+1]) / (2*(c[bi-1]-2*c[bi]+c[bi+1]) || 1);
+  return {f: sr/(bi + (isFinite(p)?p:0)), rms};
+}
+
+// ---- Blanche monte et descend
+function flyTo(y, ms=250){ const u=$('unifly'); if(!u) return; u.style.transition=`transform ${ms}ms ease-out`; u.style.transform=`translateY(${Math.max(-170,Math.min(50,y))}px)`; }
+const ST_PX = 26;   // pixels par demi-ton
+
+// ---- l'icône du geste vocal (à la place des notes)
+function drawGesture(){
+  const g = vex(), P = {
+    dot:'<circle cx="60" cy="55" r="12"/>',
+    line:'<path d="M20 55 H100" stroke-width="10"/>',
+    up:'<path d="M20 85 Q60 80 100 25" stroke-width="10"/><path d="M84 22 L102 22 L100 42" stroke-width="8"/>',
+    down:'<path d="M20 25 Q60 30 100 85" stroke-width="10"/><path d="M84 88 L102 88 L100 68" stroke-width="8"/>',
+    arc:'<path d="M15 85 Q60 -10 105 85" stroke-width="10"/>',
+    lowhigh:'<path d="M15 85 H50" stroke-width="10"/><path d="M70 25 H105" stroke-width="10"/>',
+    highlow:'<path d="M15 25 H50" stroke-width="10"/><path d="M70 85 H105" stroke-width="10"/>'
+  }[g.icon];
+  $('stars').innerHTML = `<div class="grp"><svg width="150" height="100" viewBox="0 0 120 110" fill="#111" stroke="#111" stroke-linecap="round" stroke-linejoin="round" style="fill-rule:nonzero">${P.replace(/<path /g,'<path fill="none" ')}</svg><span>${g.label}</span></div>`;
+  fitStars();
+}
+
+// ---- Blanche montre l'exemple (flûte qui glisse) en volant
+function vdemo(then){
+  const g = vex(), a = audio(), b = BUF['flute-G4'] || BUF['flute-E4'];
+  const up = Math.pow(2, 5/12), dn = Math.pow(2, -4/12);
+  const glide = (from, to, dur, t0=0, mid) => {
+    if (!b) return bell(392*from, t0, dur, .3);
+    const s = a.createBufferSource(), gn = a.createGain(), t = a.currentTime + t0;
+    s.buffer = b; s.playbackRate.setValueAtTime(from, t);
+    if (mid) { s.playbackRate.linearRampToValueAtTime(mid, t+dur/2); s.playbackRate.linearRampToValueAtTime(to, t+dur); }
+    else s.playbackRate.linearRampToValueAtTime(to, t+dur);
+    gn.gain.setValueAtTime(.9, t); gn.gain.setValueAtTime(.9, t+dur-.12); gn.gain.linearRampToValueAtTime(0, t+dur);
+    s.connect(gn).connect(a.destination); s.start(t); s.stop(t+dur+.05);
+  };
+  $('world').classList.add('glow'); flyTo(0, 200);
+  let T = 1.6;
+  if (g.demo==='hold') glide(1,1,1.4);
+  if (g.demo==='up')   { glide(1,up,1.5); setTimeout(()=>flyTo(-5*ST_PX,1500),30); }
+  if (g.demo==='down') { flyTo(-5*ST_PX,10); glide(up,1,1.5); setTimeout(()=>flyTo(0,1500),60); }
+  if (g.demo==='arc')  { glide(1,1,2,0,up); setTimeout(()=>flyTo(-5*ST_PX,1000),30); setTimeout(()=>flyTo(0,1000),1030); T=2.2; }
+  if (g.demo==='lowhigh'){ glide(dn,dn,.8); glide(up,up,.8,1.05); setTimeout(()=>flyTo(30,200),10); setTimeout(()=>flyTo(-5*ST_PX,300),1050); T=2.1; }
+  if (g.demo==='highlow'){ glide(up,up,.8); glide(dn,dn,.8,1.05); setTimeout(()=>flyTo(-5*ST_PX,200),10); setTimeout(()=>flyTo(30,300),1050); T=2.1; }
+  setTimeout(()=>{ $('world').classList.remove('glow'); flyTo(0,500); setTimeout(then, 600); }, T*1000);
+}
+
+function vlisten(){
+  clearTimeout(timer); stopListening();
+  phase='listen'; taps=[]; setTap(false); drawGesture(); say('Écoute Blanche…');
+  speak(vex().say, ()=>{ if(phase==='listen') vdemo(()=>{ if(phase==='listen') vturn(); }); });
+}
+
+// ---- son tour : on écoute la voix et Blanche suit sa hauteur
+let raf = 0;
+function stopListening(){ cancelAnimationFrame(raf); raf = 0; }
+function vturn(){
+  phase='play'; say('À toi de chanter !'); setTap(true);
+  play('glockenspiel-G6',0,.4); play('glockenspiel-C7',.14,.4);
+  // on n'écoute qu'une fois la voix du jeu terminée, pour ne pas l'entendre dans le micro
+  setTimeout(()=>{ if(phase==='play') speak(VDIAG.chante, ()=>setTimeout(()=>{ if(phase==='play') listenVoice(); }, 250)); }, 450);
+}
+function listenVoice(){
+  const two = /low|high/.test(vex().kind) && vex().kind!=='voice';
+  const fr = [], t0 = performance.now(); let ref = 0, firstV = 0, lastV = 0, peak = 0;
+  const loop = () => {
+    if (phase!=='play' || !mic) return;
+    const now = performance.now(), t = (now - t0)/1000;
+    mic.an.getFloatTimeDomainData(mic.buf);
+    const {f, rms} = pitchOf(mic.buf, audio().sampleRate);
+    const voiced = f>0 && t>.25;                  // on ignore le tout début (fin du « à toi »)
+    fr.push({t, f: voiced?f:0, rms}); peak = Math.max(peak, rms);
+    if (voiced) {
+      if (!firstV) firstV = t; lastV = t;
+      const vs = fr.filter(x=>x.f).slice(0,6).map(x=>x.f).sort((a,b)=>a-b);
+      if (!ref && vs.length>=6) ref = vs[3];
+      if (ref) flyTo(-12*Math.log2(f/ref)*ST_PX, 120);
+      if (Math.random()<.15) sparkle(316,128,'#ffd34d',2,30);
+    }
+    const silence = firstV ? t - lastV : 0;
+    const segs = segments(fr);
+    const end = t > (two ? 8 : 6.5)
+             || (!two && firstV && silence > .7)
+             || (two && segs.length>=2 && silence > .7);
+    if (end) { stopListening(); phase='judge'; setTap(false); return vjudge(fr, peak); }
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+}
+// morceaux de voix (les petits trous de moins de 0,15 s sont recollés)
+function segments(fr){
+  const out=[]; let cur=null, gapStart=0;
+  for (const x of fr){
+    if (x.f){ if(!cur){ cur={t0:x.t, t1:x.t, f:[]}; out.push(cur); } cur.t1=x.t; cur.f.push(x.f); gapStart=0; }
+    else if (cur){ if(!gapStart) gapStart=x.t; if (x.t-gapStart>.15) cur=null; }
+  }
+  return out.filter(s=>s.t1-s.t0>=.2);
+}
+const med = a => { const s=[...a].sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; };
+function track(seg){ // demi-tons par rapport au début du son, lissés
+  const ref = med(seg.f.slice(0,6)), st = seg.f.map(f=>12*Math.log2(f/ref));
+  return st.map((_,i)=>med(st.slice(Math.max(0,i-2), i+3)));
+}
+function vjudge(fr, peak){
+  flyTo(0, 600);
+  const g = vex(), segs = segments(fr), C = chap();
+  const loud = peak > .4;
+  if (!segs.length) return fail(VDIAG.rien);
+  const main = segs.reduce((a,b)=> (b.t1-b.t0 > a.t1-a.t0 ? b : a));
+  const dur = main.t1-main.t0;
+  if (C.help && misses >= C.help && dur >= .3) return vsuccess(true, loud);
+  const st = track(main), hi = Math.max(...st), lo = Math.min(...st);
+  let ok = false, why = '';
+  if (g.kind==='voice') { ok = dur>=.4; why='court'; }
+  if (g.kind==='hold')  { ok = dur>=1.0; why='court'; }
+  if (g.kind==='up')    { ok = hi >= g.th; why='monte'; }
+  if (g.kind==='down')  { ok = lo <= -g.th; why='descend'; }
+  if (g.kind==='arc')   { const pi = st.indexOf(hi); ok = hi >= g.th && Math.min(...st.slice(pi)) <= hi - g.th; why='arc'; }
+  if (g.kind==='lowhigh' || g.kind==='highlow') {
+    if (segs.length < 2) { ok=false; why='deux'; }
+    else { const d = 12*Math.log2(med(segs[1].f)/med(segs[0].f)); ok = g.kind==='lowhigh' ? d >= g.th : d <= -g.th; why=g.kind; }
+  }
+  if (ok) return vsuccess(false, loud);
+  fail(loud ? VDIAG.fort : VDIAG[why] || VDIAG.rien);
+}
+function vsuccess(helped, loud){
+  success(helped);
+  if (loud) setTimeout(()=>speak(VDIAG.fort), 1300);
 }
 
 // ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
@@ -748,9 +973,11 @@ function showStart(cont){
 $('replays').addEventListener('click', e=>{ const b=e.target.closest('.rp'); if(!b) return;
   replaying = true; state.chap = b.dataset.c; state.step = 0; state.seq = newSeq(state.chap); begin(); });
 document.querySelectorAll('.age').forEach(b=>b.addEventListener('click', ()=>{
+  if (testVoix()) return;
   const c=AGE_START[b.dataset.a]; replaying=false; state.chap=c; state.step=0; state.seq=newSeq(c);
   writeProg({chap:c, step:0, seq:state.seq, done:[]}); begin(); }));
-$('go').addEventListener('click', ()=>{ replaying=false; resumeMain(); begin(); });
+function testVoix(){ if (location.hash!=='#voix') return false; replaying=true; state.chap='v'; state.step=0; state.seq=newSeq('v'); begin(); return true; }
+$('go').addEventListener('click', ()=>{ if (testVoix()) return; replaying=false; resumeMain(); begin(); });
 $('reset').addEventListener('click', ()=>{ clearProg(); replaying=false; state.step=0; showStart(false); greet(); });
 // la voix d'accueil (certains navigateurs n'autorisent la voix qu'après un premier toucher)
 let greeted = false;
@@ -770,7 +997,7 @@ function start(d){
   resumeMain();
   BEAT = chap().beat;
   paintWorld();
-  drawStars();
+  isVoice() ? drawGesture() : drawStars();
 }
 loadSamples();
 buildVoix(); loadVoix();

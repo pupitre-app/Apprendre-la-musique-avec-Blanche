@@ -223,6 +223,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .age:active,#go:active{transform:translateY(6px);box-shadow:0 2px 0 #0003}
 @media(max-width:440px){.ages{gap:10px}.age{width:96px;height:96px}.age b{font-size:48px}}
 #go{background:var(--gold);color:#2a1b5c;font-size:32px;font-weight:700;padding:20px 60px;border-radius:999px;box-shadow:0 8px 0 #c79a00;margin-bottom:8px}
+.rt{font-size:15px;margin:14px 0 8px!important}
+#replays{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rp{background:#3a2a78;color:#fff6fd;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;min-height:44px}
 .link{background:none;color:inherit;font-size:13px;text-decoration:underline;opacity:.7;padding:8px}
 .note{font-size:13px;opacity:.7;margin-top:18px}
 </style>
@@ -244,6 +247,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     </div>
     <div id="cont" hidden>
       <button id="go">Jouer</button>
+      <div id="replay" hidden><p class="rt">Rejouer un chapitre déjà gagné :</p><div id="replays"></div></div>
       <p><button id="reset" class="link">Recommencer depuis le début (changer d'âge)</button></p>
     </div>
     <p class="note">Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence CC BY 3.0, via midi-js-soundfonts.</p>
@@ -582,6 +586,7 @@ function success(helped){
   setTimeout(()=>{ if(second) document.querySelectorAll('#rainbow path')[ci]?.classList.add('lit'); fairyTo(...FAIRY_HOME); }, 1300);
   const u=$('uni'); u.classList.remove('hop'); void u.getBBox(); u.classList.add('hop');
   state.step++;
+  saveNow();
   if (state.step >= ROUNDS) return setTimeout(done, 1200);
   setTimeout(()=>{ paintWorld(); listen(); }, 1900);
 }
@@ -598,7 +603,19 @@ function done(){
   setTimeout(()=>{
     $('start').querySelector('h2').textContent='Toutes les fleurs sont libres !';
     const i = ORDER.indexOf(state.chap), last = i >= ORDER.length-1;
-    if (!last) saveProg(ORDER[i+1]);
+    if (replaying) {            // chapitre rejoué : la progression ne bouge pas
+      replaying = false;
+      $('start').querySelector('p').textContent = "Bravo ! On reprend l'aventure ?";
+      $('go').textContent = 'Continuer';
+      showStart(true);
+      speakNow("Bravo ! Touche le gros bouton jaune pour reprendre l'aventure.");
+      return;
+    }
+    const P = loadProg() || {};
+    P.done = [...new Set([...(P.done||[]), state.chap])];
+    if (!last) { P.chap = ORDER[i+1]; P.step = 0; P.seq = newSeq(P.chap); }
+    else { P.chap = state.chap; P.step = ROUNDS; P.seq = state.seq; }
+    writeProg(P);
     $('start').querySelector('p').textContent = last ? "Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien." : "Bravo ! Un nouveau sortilège attend Blanche un peu plus loin.";
     $('go').textContent = last ? 'Rejouer' : 'Continuer';
     showStart(true);
@@ -607,11 +624,10 @@ function done(){
   }, 2600);
 }
 
-function begin(c){
+function begin(){
   greeted = true;
   audio(); play('glockenspiel-G6',0,.5);
-  if (c && (c!==state.chap || state.step >= ROUNDS || state.step===0)) { state.chap=c; state.step=0; state.seq=newSeq(c); }
-  if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); }
+  if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); saveNow(); }
   BEAT = chap().beat;
   paintWorld();
   misses = 0; seen = new Set({'4a':[], '4b':['n'], '4c':['n','b'], '5':['n','b','cc'], '6':['n','b','cc']}[state.chap]||[]);
@@ -620,23 +636,47 @@ function begin(c){
   if (state.step===0) speak(chap().intro, ()=>listen()); else listen();
 }
 
-// ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent (gardé dans ce navigateur)
+// ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
+// On garde dans ce navigateur le chapitre, l'exercice en cours et les chapitres gagnés :
+// en revenant, l'enfant reprend exactement où il s'était arrêté.
 const AGE_START = {4:'4a', 5:'5', 6:'6'};
-function loadProg(){ try{ const c=localStorage.getItem('lumi-chap'); return CHAPS[c] ? c : null; }catch(e){ return null; } }
-function saveProg(c){ try{ localStorage.setItem('lumi-chap', c); }catch(e){} }
-function clearProg(){ try{ localStorage.removeItem('lumi-chap'); }catch(e){} }
-let progChap = loadProg();
-function showStart(cont){ $('ages').hidden = !!cont; $('cont').hidden = !cont; $('start').style.display='grid'; }
-document.querySelectorAll('.age').forEach(b=>b.addEventListener('click', ()=>{ const c=AGE_START[b.dataset.a]; saveProg(c); progChap=c; begin(c); }));
-$('go').addEventListener('click', ()=>{ progChap = loadProg() || state.chap; begin(progChap); });
-$('reset').addEventListener('click', ()=>{ clearProg(); progChap=null; state.step=0; showStart(false); greet(); });
+const KEY = 'blanche-prog';
+let replaying = false;
+function loadProg(){
+  try{
+    const p = JSON.parse(localStorage.getItem(KEY)||'null');
+    if (p && CHAPS[p.chap]) return p;
+    const old = localStorage.getItem('lumi-chap');          // ancienne sauvegarde (avant le renommage)
+    if (CHAPS[old]) return {chap:old, step:0, seq:newSeq(old), done:[]};
+  }catch(e){}
+  return null;
+}
+function writeProg(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
+function saveNow(){ if (replaying) return; const P = loadProg() || {done:[]}; P.chap=state.chap; P.step=state.step; P.seq=state.seq; writeProg(P); }
+function clearProg(){ try{ localStorage.removeItem(KEY); localStorage.removeItem('lumi-chap'); }catch(e){} }
+function resumeMain(){ const P = loadProg(); if (!P) return false;
+  state.chap = P.chap; state.step = Math.min(P.step|0, ROUNDS);
+  state.seq = Array.isArray(P.seq) && P.seq.length===ROUNDS ? P.seq : newSeq(P.chap); return true; }
+function showStart(cont){
+  $('ages').hidden = !!cont; $('cont').hidden = !cont; $('start').style.display='grid';
+  const done = (loadProg()?.done)||[];
+  $('replay').hidden = !cont || !done.length;
+  $('replays').innerHTML = ORDER.filter(c=>done.includes(c)).map(c=>`<button class="rp" data-c="${c}">${CHAPS[c].name}</button>`).join('');
+}
+$('replays').addEventListener('click', e=>{ const b=e.target.closest('.rp'); if(!b) return;
+  replaying = true; state.chap = b.dataset.c; state.step = 0; state.seq = newSeq(state.chap); begin(); });
+document.querySelectorAll('.age').forEach(b=>b.addEventListener('click', ()=>{
+  const c=AGE_START[b.dataset.a]; replaying=false; state.chap=c; state.step=0; state.seq=newSeq(c);
+  writeProg({chap:c, step:0, seq:state.seq, done:[]}); begin(); }));
+$('go').addEventListener('click', ()=>{ replaying=false; resumeMain(); begin(); });
+$('reset').addEventListener('click', ()=>{ clearProg(); replaying=false; state.step=0; showStart(false); greet(); });
 // la voix d'accueil (certains navigateurs n'autorisent la voix qu'après un premier toucher)
 let greeted = false;
 function speakNow(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.85; u.pitch=1.25; u.onstart=()=>{greeted=true;}; speechSynthesis.speak(u); }catch(e){} }
-function greet(){ speakNow(loadProg() ? "Re-bonjour ! C'est Blanche. On continue l'aventure ? Touche le gros bouton jaune."
+function greet(){ speakNow(loadProg() ? "Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune."
                                        : "Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge."); }
 $('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest('button')) greet(); });
-if (progChap) showStart(true); else showStart(false);
+if (loadProg()) showStart(true); else showStart(false);
 setTimeout(greet, 700);
 $('tap').addEventListener('pointerdown', e=>{ e.preventDefault(); tap(); });
 $('again').addEventListener('click', ()=>{ if(phase==='play') listen(); });
@@ -646,6 +686,7 @@ function start(d){
   if (CHAPS[d?.chap]) state.chap = d.chap; else state.chap = '4a';
   if (Array.isArray(d?.seq) && d.seq.length===ROUNDS) state.seq = d.seq; else state.seq = newSeq(state.chap);
   if (typeof d?.step === 'number') state.step = Math.min(d.step, ROUNDS);
+  resumeMain();
   BEAT = chap().beat;
   paintWorld();
   drawStars();

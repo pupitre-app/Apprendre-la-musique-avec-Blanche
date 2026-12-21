@@ -267,23 +267,23 @@ const T1=['n n n','n n n n','b n n','n n b','b b'], T2=['n cc n','cc n n','n n c
       T5=['n n cc n','cc cc n n','cc n cc n','n cc s n','cc s cc n','n s n cc n'];
 const CHAPS = {
   // 4 ans, partie 1 : la noire seule, la marche de Blanche
-  '4a':{name:'4 ans · 1', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.45], help:2, inst:'marimba', notes:['C5','E5','G5'],
+  '4a':{name:'4 ans · 1', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.45], help:2, inst:'marimba', notes:['G4','E4','D4'],
     intro:"Aide Blanche à marcher ! Écoute la musique, puis tape sur l'étoile à chaque note.",
     slots:[['n'],['n'],['n n'],['n n'],['n n n'],['n n n'],['n n n n'],['n n'],['n n n'],['n n n n']]},
   // 4 ans, partie 2 : la blanche, la note longue
-  '4b':{name:'4 ans · 2', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.4], help:2, inst:'flute', notes:['G5','E5','C5'],
+  '4b':{name:'4 ans · 2', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.6,.4], help:2, inst:'flute', notes:['G4','E4','D4'],
     intro:"Aujourd'hui, Blanche la licorne découvre une note très longue, qui porte le même nom qu'elle : la blanche !",
     slots:[['n n n'],['b'],['b'],['b b'],['n n n n'],['b n'],['n b'],['b n n'],['n n b'],['n b n','b b','b n n']]},
   // 4 ans, partie 3 : les deux croches, toutes douces
-  '4c':{name:'4 ans · 3', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.55,.4], help:2, inst:'violin', notes:['G4','C5','E5'],
+  '4c':{name:'4 ans · 3', beat:.8, lo:[.35,.45], hi:[2.8,2.4], tol:[.55,.4], help:2, inst:'violin', notes:['G4','E4','D4'],
     intro:"Voici deux petites notes rapides qui se tiennent par la main : les deux croches !",
     slots:[['n n n n'],['cc'],['cc'],['cc n'],['n cc'],['cc cc'],['n cc n'],['cc n n','n n cc'],['b cc','cc b'],['n cc n n','cc n cc','n n cc n']]},
   // 5 ans : on mélange tout, sans soupir, un peu plus vite et plus précis
-  '5':{name:'5 ans', beat:.7, lo:[.5,.62], hi:[2,1.6], tol:[.38,.28], help:2, inst:'clarinet', notes:['G4','E4','C5'],
+  '5':{name:'5 ans', beat:.7, lo:[.5,.62], hi:[2,1.6], tol:[.38,.28], help:2, inst:'clarinet', notes:['G4','E4','D4'],
     intro:"On mélange les noires, les blanches et les croches. Écoute bien !",
     slots:[['n n n n'],['b n n','n n b'],['n cc n','cc n n'],['cc cc','n n cc'],['b cc','cc b'],['n cc n n','cc n cc'],['b n cc','cc n b','n cc b'],['cc cc n n','n cc cc n'],['cc n cc n','n n cc cc'],['b cc n n','cc cc b','n cc n cc']]},
   // 6 ans et + : le soupir, des rythmes plus longs, plus exigeant
-  '6':{name:'6 ans et +', beat:.62, lo:[.5,.78], hi:[2,1.3], tol:[.30,.22], help:0, inst:'orchestral_harp', notes:['C4','E4','G4'],
+  '6':{name:'6 ans et +', beat:.62, lo:[.5,.78], hi:[2,1.3], tol:[.30,.22], help:0, inst:'orchestral_harp', notes:['G4','E4','D4'],
     intro:"Nouveau : le soupir ! Au soupir, chut, on ne tape pas.",
     slots:[T1,T2,T2,T3,T3,T4,T4,T5,T5,T5]}
 };
@@ -368,11 +368,11 @@ function bell(freq, t=0, dur=.9, vol=.35, type='sine'){
   });
 }
 // vrais instruments enregistrés (FluidR3 GM SoundFont, CC BY 3.0), dans le dossier sons/
-const FILES = ['marimba-C5','marimba-E5','marimba-G5','flute-C5','flute-E5','flute-G5','violin-G4','violin-C5','violin-E5','clarinet-E4','clarinet-G4','clarinet-C5','celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6',
+const FILES = ['marimba-D4','marimba-E4','marimba-G4','flute-D4','flute-E4','flute-G4','violin-D4','violin-E4','violin-G4','clarinet-D4','clarinet-E4','clarinet-G4','orchestral_harp-D4','celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6',
   'orchestral_harp-C3','orchestral_harp-E3','orchestral_harp-C4','orchestral_harp-E4','orchestral_harp-G4','orchestral_harp-C5',
   'glockenspiel-C6','glockenspiel-E6','glockenspiel-G6','glockenspiel-C7'];
 const BUF = {};
-const HZ = {G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
+const HZ = {D4:293.7,G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
 function loadSamples(){
   try{ const a = audio(true);
     FILES.forEach(f=>fetch('sons/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).then(d=>{BUF[f]=d;}).catch(()=>{}));
@@ -456,7 +456,13 @@ function fitStars(){
 addEventListener('resize', fitStars);
 // voix : lit les figures avant de jouer le rythme
 let frVoice=null;
-function pickVoice(){ try{ const v=speechSynthesis.getVoices(); frVoice=v.find(x=>/^fr(-|_)FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null; }catch(e){} }
+// choisit la voix française la plus naturelle de l'appareil (voix « améliorées » / Google / neuronales d'abord)
+function pickVoice(){ try{
+  const v = speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));
+  const score = x => (/^fr(-|_)FR/i.test(x.lang)?2:0) + (/premium|enhanced|améliorée|natural|neural|google|siri/i.test(x.name)?5:0)
+                   + (/amélie|audrey|aurélie|marie|thomas|denise|henri/i.test(x.name)?1:0) - (/compact|espeak/i.test(x.name)?4:0);
+  frVoice = v.sort((a,b)=>score(b)-score(a))[0] || null;
+}catch(e){} }
 try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){}
 function speak(text, then){
   let done=false; const go=()=>{ if(!done){ done=true; then&&then(); } };
@@ -464,7 +470,7 @@ function speak(text, then){
     if(!window.speechSynthesis) return go();
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.85; u.pitch=1.25;
+    u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.92; u.pitch=1.05;
     u.onend=go; u.onerror=go;
     speechSynthesis.speak(u);
     setTimeout(go, 900 + text.split(/\s+/).length*550); // si la voix ne répond pas
@@ -672,7 +678,7 @@ $('go').addEventListener('click', ()=>{ replaying=false; resumeMain(); begin(); 
 $('reset').addEventListener('click', ()=>{ clearProg(); replaying=false; state.step=0; showStart(false); greet(); });
 // la voix d'accueil (certains navigateurs n'autorisent la voix qu'après un premier toucher)
 let greeted = false;
-function speakNow(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.85; u.pitch=1.25; u.onstart=()=>{greeted=true;}; speechSynthesis.speak(u); }catch(e){} }
+function speakNow(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.92; u.pitch=1.05; u.onstart=()=>{greeted=true;}; speechSynthesis.speak(u); }catch(e){} }
 function greet(){ speakNow(loadProg() ? "Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune."
                                        : "Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge."); }
 $('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest('button')) greet(); });

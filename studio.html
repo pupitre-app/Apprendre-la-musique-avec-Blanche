@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio voix de Blanche</title>
+<meta name="claude:search" content="Page pour l'adulte : enregistrer sa propre voix pour le jeu Blanche et la forêt enchantée. Chaque phrase du jeu s'affiche avec un bouton pour l'enregistrer et la réécouter ; les enregistrements servent tout de suite dans le jeu sur cette tablette et peuvent être exportés en un fichier zip.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#24164f;--card:#33236e;--pink:#ff7fc8;--gold:#ffd34d;--ink:#fff6fd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid #ffffff1a}
+.wrap{max-width:760px;margin:0 auto}
+h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.1}
+.sub{margin:4px 0 10px;opacity:.85;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 180px;height:12px;background:#ffffff1f;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.btn{min-height:44px;padding:10px 16px;border-radius:999px;background:var(--card);font-weight:600}
+.btn.main{background:var(--gold);color:#2a1b5c}
+main{padding:12px 16px 40px}
+.tip{background:#ffffff12;border-radius:14px;padding:12px 14px;margin:6px 0 16px;font-size:15px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:10px}
+.row.ok{box-shadow:inset 4px 0 0 #6fe39a}
+.txt{font-size:17px}
+.id{font-size:12px;opacity:.6}
+.act{display:flex;gap:8px}
+.rec,.play{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.rec{background:var(--pink)}
+.rec.on{background:#ff3b5c;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.6}}
+.play{background:#ffffff22}
+.play[disabled]{opacity:.25;cursor:default}
+#msg{min-height:22px;font-size:14px;opacity:.9}
+</style>
+<header><div class="wrap">
+  <h1>Studio voix de Blanche</h1>
+  <p class="sub">Pour l'adulte : enregistre chaque phrase avec ta voix. Elle remplace tout de suite la voix robot dans le jeu, sur cette tablette.</p>
+  <div class="bar">
+    <div class="prog"><i id="pbar"></i></div><span id="pnum">0 / 0</span>
+    <button class="btn main" id="export">Exporter (zip)</button>
+    <a class="btn" href="./" style="text-decoration:none;display:inline-grid;place-items:center">Retour au jeu</a>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+</div></header>
+<main class="wrap">
+  <div class="tip">Appuie sur le rond rose pour commencer, parle, puis appuie de nouveau pour arrêter. Ton calme et souriant, plutôt lent, téléphone à une vingtaine de centimètres. Les blancs au début et à la fin sont coupés tout seuls. Pour les noms des notes (« Noire », « Deux croches »…), dis-les seuls, sur un ton posé : le jeu les enchaîne.</div>
+  <div id="list"></div>
+  <p style="opacity:.75;font-size:14px">Les enregistrements restent sur cet appareil. « Exporter » crée un fichier zip à m'envoyer (ou à déposer dans le dossier <b>voix</b> du dépôt) pour que la voix soit dans l'appli pour tout le monde.</p>
+  <p><button class="btn" id="wipe">Effacer tous mes enregistrements</button></p>
+</main>
+
+<script src="jszip.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let phrases = [], have = new Set(), ac = null, rec = null, recId = null;
+
+// ---- stockage sur l'appareil (le jeu lit la même base)
+function db(){ return new Promise((ok,ko)=>{ const r=indexedDB.open('blanche-voix',1); r.onupgradeneeded=()=>r.result.createObjectStore('clips'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }); }
+async function put(id, blob){ const d=await db(); return new Promise((ok,ko)=>{ const t=d.transaction('clips','readwrite'); t.objectStore('clips').put(blob,id); t.oncomplete=ok; t.onerror=()=>ko(t.error); }); }
+async function get(id){ const d=await db(); return new Promise(ok=>{ const r=d.transaction('clips').objectStore('clips').get(id); r.onsuccess=()=>ok(r.result); r.onerror=()=>ok(null); }); }
+async function keys(){ const d=await db(); return new Promise(ok=>{ const r=d.transaction('clips').objectStore('clips').getAllKeys(); r.onsuccess=()=>ok(r.result||[]); r.onerror=()=>ok([]); }); }
+async function clearAll(){ const d=await db(); return new Promise(ok=>{ const t=d.transaction('clips','readwrite'); t.objectStore('clips').clear(); t.oncomplete=ok; }); }
+
+function audio(){ if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; }
+const say = t => { $('msg').textContent = t; };
+
+// ---- traitement : mono, coupe les blancs, volume réglé, petit fondu, puis WAV 24 kHz
+async function toWav(blob){
+  const a = audio(), buf = await a.decodeAudioData(await blob.arrayBuffer());
+  const sr = 24000, len = Math.ceil(buf.duration*sr);
+  const off = new OfflineAudioContext(1, len, sr), s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+  const x = (await off.startRendering()).getChannelData(0);
+  let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
+  const th = Math.max(.02, peak*.06); let i0 = 0, i1 = x.length-1;
+  while (i0 < x.length && Math.abs(x[i0]) < th) i0++;
+  while (i1 > i0 && Math.abs(x[i1]) < th) i1--;
+  i0 = Math.max(0, i0 - Math.floor(.05*sr)); i1 = Math.min(x.length-1, i1 + Math.floor(.15*sr));
+  if (i1 - i0 < .2*sr) throw new Error('trop court');
+  const y = x.slice(i0, i1), g = peak > 0 ? .7/peak : 1, f = Math.floor(.02*sr);
+  for (let i=0;i<y.length;i++){ let e=1; if(i<f) e=i/f; if(i>y.length-f) e=(y.length-i)/f; y[i]=Math.max(-1,Math.min(1,y[i]*g*e)); }
+  const out = new DataView(new ArrayBuffer(44 + y.length*2)), w = (o,s)=>{ for(let k=0;k<s.length;k++) out.setUint8(o+k, s.charCodeAt(k)); };
+  w(0,'RIFF'); out.setUint32(4, 36+y.length*2, true); w(8,'WAVE'); w(12,'fmt '); out.setUint32(16,16,true); out.setUint16(20,1,true);
+  out.setUint16(22,1,true); out.setUint32(24,sr,true); out.setUint32(28,sr*2,true); out.setUint16(32,2,true); out.setUint16(34,16,true);
+  w(36,'data'); out.setUint32(40, y.length*2, true);
+  for (let i=0;i<y.length;i++) out.setInt16(44+i*2, y[i]<0 ? y[i]*0x8000 : y[i]*0x7fff, true);
+  return new Blob([out], {type:'audio/wav'});
+}
+
+// ---- liste des phrases
+function render(){
+  $('list').innerHTML = phrases.map(p=>`<div class="row${have.has(p.id)?' ok':''}" id="r-${esc(p.id)}">
+    <div><div class="txt">${esc(p.text)}</div><div class="id">${esc(p.id)}</div></div>
+    <div class="act">
+      <button class="rec" data-id="${esc(p.id)}" aria-label="Enregistrer"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+      <button class="play" data-id="${esc(p.id)}" aria-label="Écouter" ${have.has(p.id)?'':'disabled'}><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M8 5v14l11-7z"/></svg></button>
+    </div></div>`).join('');
+  const n = phrases.filter(p=>have.has(p.id)).length;
+  $('pnum').textContent = `${n} / ${phrases.length}`;
+  $('pbar').style.width = (phrases.length ? 100*n/phrases.length : 0) + '%';
+}
+
+async function startRec(id, btn){
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    const chunks = [];
+    rec = new MediaRecorder(st); recId = id;
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = async () => {
+      st.getTracks().forEach(t=>t.stop()); btn.classList.remove('on');
+      try{ const wav = await toWav(new Blob(chunks, {type: rec.mimeType})); await put(id, wav); have.add(id); render(); say('Enregistré. Appuie sur ▶ pour réécouter.'); }
+      catch(e){ say("Je n'ai presque rien entendu : réessaie un peu plus près du micro."); }
+      rec = null; recId = null;
+    };
+    rec.start(); btn.classList.add('on'); say('Enregistrement… appuie de nouveau pour arrêter.');
+  }catch(e){ say("Le micro n'est pas accessible : autorise-le dans le navigateur."); }
+}
+$('list').addEventListener('click', async e=>{
+  const r = e.target.closest('.rec'), p = e.target.closest('.play');
+  if (r) { if (rec) { if (recId === r.dataset.id) rec.stop(); return; } startRec(r.dataset.id, r); }
+  if (p && !p.disabled) { const b = await get(p.dataset.id); if (!b) return; const a = new Audio(URL.createObjectURL(b)); a.play().catch(()=>{}); }
+});
+$('export').addEventListener('click', async ()=>{
+  if (!window.JSZip) return say("L'export a besoin d'internet la première fois.");
+  const z = new JSZip(), ks = await keys();
+  if (!ks.length) return say("Rien à exporter pour l'instant.");
+  for (const k of ks) { const b = await get(k); if (b) z.file(k+'.wav', b); }
+  const blob = await z.generateAsync({type:'blob'}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'voix-blanche.zip'; document.body.appendChild(a); a.click(); a.remove();
+  say(`${ks.length} phrases exportées dans voix-blanche.zip.`);
+});
+let wipeArmed = false;
+$('wipe').addEventListener('click', async ()=>{
+  if (!wipeArmed) { wipeArmed = true; $('wipe').textContent = 'Sûr ? Appuie encore pour tout effacer'; setTimeout(()=>{ wipeArmed=false; $('wipe').textContent='Effacer tous mes enregistrements'; }, 4000); return; }
+  await clearAll(); have = new Set(); render(); say('Tout est effacé.'); wipeArmed = false; $('wipe').textContent='Effacer tous mes enregistrements';
+});
+
+(async ()=>{
+  try{
+    const txt = await (await fetch('voix/phrases.csv')).text();
+    phrases = txt.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).filter(Boolean).map(l=>{ const i=l.indexOf(';'); return {id:l.slice(0,i).replace(/\.mp3$/,''), text:l.slice(i+1).replace(/^"|"$/g,'').replace(/""/g,'"')}; });
+  }catch(e){ say('Impossible de charger la liste des phrases.'); }
+  try{ have = new Set(await keys()); }catch(e){}
+  render();
+})();
+}
+</script>
+</body>
+</html>

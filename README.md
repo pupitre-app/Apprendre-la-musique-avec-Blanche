@@ -19,7 +19,12 @@ Ouvrir `index.html` dans un navigateur. Pour l'avoir en ligne, activer GitHub Pa
 
 L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls.
 
+## Voix
+
+`studio.html` (lien « Studio voix (adulte) » sur l'écran d'accueil) permet d'enregistrer chaque phrase du jeu avec sa propre voix : les enregistrements servent tout de suite sur l'appareil et s'exportent en zip pour être ajoutés au dossier `voix/`.
+
 ## Crédits
 
 Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence Creative Commons Attribution 3.0,
 via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) (Benjamin Gleitzman).
+Export zip : [JSZip](https://stuk.github.io/jszip/) (licence MIT).

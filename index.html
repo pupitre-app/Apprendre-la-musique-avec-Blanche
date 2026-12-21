@@ -236,7 +236,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .rt{font-size:15px;margin:14px 0 8px!important}
 #replays{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .rp{background:#3a2a78;color:#fff6fd;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;min-height:44px}
-.link{background:none;color:inherit;font-size:13px;text-decoration:underline;opacity:.7;padding:8px}
+.adult{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.ghost{background:transparent;color:#fff6fd;border:2px solid #fff6fdb3;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:600;min-height:44px;text-decoration:none;display:inline-grid;place-items:center}
+.ghost.arm{background:#ff5f8f;border-color:#ff5f8f}
 .note{font-size:13px;opacity:.7;margin-top:18px}
 </style>
 <div id="pad">
@@ -263,7 +265,10 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <div id="cont" hidden>
       <button id="go">Jouer</button>
       <div id="replay" hidden><p class="rt">Rejouer un chapitre déjà gagné :</p><div id="replays"></div></div>
-      <p><button id="reset" class="link">Recommencer depuis le début (changer d'âge)</button></p>
+      <div class="adult">
+        <button id="reset" class="ghost">Recommencer depuis le début</button>
+        <a class="ghost" href="studio.html">Studio voix (adulte)</a>
+      </div>
     </div>
     <p class="note">Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence CC BY 3.0, via midi-js-soundfonts.</p>
     <p class="note">Pour l'adulte : monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls (4 ans : 3 chapitres, puis 5 ans, puis 6 ans et +). Chaque chapitre compte 10 exercices : deux réussites libèrent une fleur. Une voix présente chaque nouvelle note et explique à l'enfant ce qui n'allait pas. Les rythmes changent à chaque partie et l'exigence monte doucement d'un exercice à l'autre.</p>
@@ -508,9 +513,16 @@ function buildVoix(){
   add('fin-rejoue',"Bravo ! Touche le gros bouton jaune pour reprendre l'aventure.");
   TEXT2ID = Object.fromEntries(Object.entries(VOIX).map(([k,t])=>[t,k]));
 }
+// ordre de préférence : voix enregistrée sur cet appareil (studio), puis fichiers du dossier voix/ (mp3 ou wav)
+function idbClip(id){ return new Promise(ok=>{ try{ const r=indexedDB.open('blanche-voix',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('clips');
+  r.onsuccess=()=>{ try{ const q=r.result.transaction('clips').objectStore('clips').get(id); q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null); }catch(e){ ok(null); } };
+  r.onerror=()=>ok(null); }catch(e){ ok(null); } }); }
 function loadVoix(){
   try{ const a = audio(true);
-    Object.keys(VOIX).forEach(id=>fetch('voix/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).then(d=>{VBUF[id]=d;}).catch(()=>{}));
+    const dec = b => new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko));
+    const file = id => fetch('voix/'+id+'.mp3').then(r=>r.ok?r:fetch('voix/'+id+'.wav')).then(r=>r.ok?r.arrayBuffer():Promise.reject());
+    Object.keys(VOIX).forEach(id=>idbClip(id).then(c=>c ? c.arrayBuffer() : file(id)).then(dec).then(d=>{VBUF[id]=d;}).catch(()=>{}));
   }catch(e){}
 }
 let voiceSrc = null, voiceToken = 0;
@@ -978,7 +990,14 @@ document.querySelectorAll('.age').forEach(b=>b.addEventListener('click', ()=>{
   writeProg({chap:c, step:0, seq:state.seq, done:[]}); begin(); }));
 function testVoix(){ if (location.hash!=='#voix') return false; replaying=true; state.chap='v'; state.step=0; state.seq=newSeq('v'); begin(); return true; }
 $('go').addEventListener('click', ()=>{ if (testVoix()) return; replaying=false; resumeMain(); begin(); });
-$('reset').addEventListener('click', ()=>{ clearProg(); replaying=false; state.step=0; showStart(false); greet(); });
+// deux appuis pour tout effacer (évite qu'un enfant perde sa progression par erreur)
+let resetArmed = 0;
+$('reset').addEventListener('click', ()=>{
+  const b = $('reset');
+  if (!resetArmed) { resetArmed = setTimeout(()=>{ resetArmed=0; b.classList.remove('arm'); b.textContent='Recommencer depuis le début'; }, 4000);
+    b.classList.add('arm'); b.textContent = 'Sûr ? Appuie encore pour tout effacer'; return; }
+  clearTimeout(resetArmed); resetArmed=0; b.classList.remove('arm'); b.textContent='Recommencer depuis le début';
+  clearProg(); replaying=false; state.step=0; showStart(false); greet(); });
 // la voix d'accueil (certains navigateurs n'autorisent la voix qu'après un premier toucher)
 let greeted = false;
 function speakNow(text){ speak(text, null, ()=>{greeted=true;}); }

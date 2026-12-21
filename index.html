@@ -240,6 +240,8 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #tap{width:min(46vw,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffa6da,#ff5fb5 60%,#d93d93);box-shadow:0 10px 0 #a52a6f,0 14px 30px #0008;display:grid;place-items:center;transition:transform .08s,box-shadow .08s,opacity .3s}
 #tap:active,#tap.hit{transform:translateY(8px);box-shadow:0 2px 0 #a52a6f,0 6px 14px #0008}
 #tapwrap{position:relative}
+#tap.beat{animation:beat .28s ease-out}
+@keyframes beat{0%{transform:scale(1.14);box-shadow:0 10px 0 #a52a6f,0 0 0 14px #ffd34daa}100%{transform:scale(1)}}
 #tap[aria-disabled=true]{opacity:.4;filter:grayscale(.7)}
 #tap .ear,#tap .mic{display:none}.voice #tap:not([aria-disabled=true]) .mic{display:block}.voice #tap:not([aria-disabled=true]) .star{display:none}.voice #hand{display:none}
 #unifly{transform-box:view-box}#tap[aria-disabled=true] .ear{display:block}#tap[aria-disabled=true] .star{display:none}
@@ -323,7 +325,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.13.0 · 21 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.13.1 · 21 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES =================
 // Chaque chapitre = 15 exercices qui mélangent les activités. Une case = un exercice :
@@ -346,7 +348,7 @@ function genRhythm(len, withRest){
   }
   return 'r:'+Array(len).fill('n').join(' ');
 }
-const KIDS = {lo:[.35,.45], hi:[2.8,2.4], help:2, ptol:[.32,.24], preq:[.5,.6]};
+const KIDS = {lo:[.35,.45], hi:[2.8,2.4], help:2, ptol:[.34,.26], preq:[.4,.55]};
 const CHAPS = {
   '4a':{name:'4 ans · 1', beat:.8, ...KIDS, tol:[.6,.45], inst:'marimba', notes:['G4','E4','D4'],
     intro:"Bonjour ! Aujourd'hui, Blanche apprend à marcher en musique. Écoute, tape et chante avec elle !",
@@ -1194,7 +1196,7 @@ function ejudge(fr, peak){
 // Une petite musique joue ; l'enfant tape à chaque pas. On compte les coups tombés sur le temps,
 // en pardonnant un retard ou une avance réguliers (seule la régularité avec la musique compte).
 const PDIAG = {
-  consigne:"Danse avec Blanche ! Tape à chaque pas, en même temps que la musique.",
+  consigne:"Danse avec Blanche ! Regarde l'étoile : elle saute à chaque pas. Tape sur l'étoile en même temps qu'elle, jusqu'à la fin de la musique.",
   trop:"Tape seulement sur les pas de Blanche, pas plus vite !",
   peu:"Tape à chaque pas, sans t'arrêter, jusqu'à la fin de la musique !",
   decale:"Écoute bien la musique, et tape pile avec elle."
@@ -1228,13 +1230,14 @@ function pplay(n, vary){
   });
   pBeats = times.slice(intro).map(tt => p0 + (tt - a0 + lat)*1000);
   pEnd = p0 + (t - a0)*1000;
-  phase = 'play'; setTap(true); say('1, 2, 3, 4…');
+  phase = 'play'; setTap(true); say('Regarde l\'étoile…');
   const u = $('uni'); u.style.setProperty('--bd', (BEAT*2)+'s'); u.classList.remove('hop','twirl','wiggle'); u.classList.add('dance');
   later(pend, (t - a0 + .5)*1000);
 }
 function beatFx(j, count){
-  if (count) { say(String(5-count)); return; }
-  if (j === 0) say('Tape !');
+  const t = $('tap'); t.classList.remove('beat'); void t.offsetWidth; t.classList.add('beat');
+  if (count) { say(count===1 ? 'À toi !' : 'Regarde l\'étoile… ' + (5-count)); return; }
+  if (j === 0) say('Tape avec l\'étoile !');
   document.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));
   $('pd'+j)?.classList.add('now');
   sparkle(150+Math.random()*160, 348, '#fff6c2', 3, 22);

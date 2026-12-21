@@ -1,5 +1,8 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.13.1 — 21 décembre 2026
+- Danse avec Blanche plus claire : l'étoile saute toute seule à chaque pas (pendant le décompte elle montre l'exemple), consigne « tape sur l'étoile en même temps qu'elle », plus indulgent à 4 ans.
+
 ## 0.13.0 — 21 décembre 2026
 - Chapitres mixtes de 15 exercices : rythme, danse sur la pulsation, voix et écho dès 4 ans.
 - Nouveau découpage : 4 ans (3 chapitres), 5 ans (2), 6 ans (2), puis Niveaux 1 à 8 (rythmes tirés au hasard, plus longs et plus rapides).

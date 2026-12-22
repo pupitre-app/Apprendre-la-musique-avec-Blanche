@@ -1,5 +1,7 @@
 ﻿fichier;texte à faire dire
 bonjour.mp3;Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge.
+choix-heros.mp3;Choisis ton ami : Blanche la licorne, Braise le dragon, ou Plume le pégase. Touche celui que tu préfères !
+qui-joue.mp3;Qui joue aujourd'hui ? Touche ton prénom.
 rebonjour.mp3;Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune.
 intro-4a.mp3;Bonjour ! Les licornes se réveillent. Avec Blanche, on va faire des sons, marcher en musique, et s'arrêter quand la musique s'arrête !
 intro-4b.mp3;Blanche s'envole vers le château dans les nuages. Une voix toute grave comme un gros ours, une voix toute aiguë comme un petit oiseau !
@@ -154,3 +156,66 @@ aide-fee.mp3;Avec l'aide de la fée, c'est gagné !
 fin-chapitre.mp3;Bravo ! Tu as libéré toutes les fleurs ! Touche le gros bouton jaune pour continuer l'aventure.
 fin-aventure.mp3;Bravo ! Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien.
 fin-rejoue.mp3;Bravo ! Touche le gros bouton jaune pour reprendre l'aventure.
+bonjour--dragon.mp3;Bonjour ! Je suis Braise, le dragon musicien. Quel âge as-tu ? Touche le chiffre de ton âge.
+rebonjour--dragon.mp3;Re-bonjour ! C'est Braise. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune.
+intro-4a--dragon.mp3;Bonjour ! Les dragons se réveillent. Avec Braise, on va faire des sons, marcher en musique, et s'arrêter quand la musique s'arrête !
+intro-4b--dragon.mp3;Braise s'envole vers le château dans les nuages. Une voix toute grave comme un gros ours, une voix toute aiguë comme un petit oiseau !
+intro-5a--dragon.mp3;Les dragons sont de retour ! On chauffe la voix, on monte dans le petit train, et on frappe les noms des animaux : chat, sou-ris !
+intro-5b--dragon.mp3;Dans la tour de l'oiseau, Braise chante trois notes, et tu fais l'écho !
+intro-6a--dragon.mp3;À l'école des dragons, on apprend le nom des rythmes : la noire, et les deux-croches. On le dit, puis on le frappe !
+intro-N1--dragon.mp3;Niveau 1, le Village ! Les sons ont disparu du royaume. Nouveaux rythmes : la blanche, et les quatre doubles. Do, ré, mi, fa, sol : chante avec Braise !
+intro-N6--dragon.mp3;Niveau 6, défi ! Plus vite, plus long : montre à Braise ce que tu sais faire !
+intro-N7--dragon.mp3;Niveau 7, défi ! Plus vite, plus long : montre à Braise ce que tu sais faire !
+intro-N8--dragon.mp3;Niveau 8, défi ! Plus vite, plus long : montre à Braise ce que tu sais faire !
+nouveau-noire--dragon.mp3;Voici la noire. Une noire, c'est un pas de Braise. On dit : noire.
+conseil-regulier--dragon.mp3;Tape bien régulièrement, comme les pas de Braise : un, deux, trois, quatre.
+chant-son--dragon.mp3;Fais un joli son, comme Braise : aaah. Tout doucement.
+chant-monte--dragon.mp3;Fais monter ta voix tout doucement, et Braise s'envole !
+chant-descend--dragon.mp3;Maintenant, fais descendre ta voix doucement, pour que Braise se pose.
+chant-arc2--dragon.mp3;Le grand vol de Braise : monte très haut, puis redescends !
+voix-fort--dragon.mp3;Pas besoin de crier ! Chante tout doucement, Braise t'entend très bien.
+echo-sol--dragon.mp3;Écoute la note de Braise, puis chante la même : paa.
+echo-mi--dragon.mp3;Une autre note. Chante-la comme Braise : paa.
+echo-solmisol--dragon.mp3;Trois notes. Chante comme Braise, avec des pa : pa, pa, pa.
+echo-solmila--dragon.mp3;La petite chanson de Braise : trois notes.
+echo-dore--dragon.mp3;Deux notes du Village : do, ré. Chante-les avec Braise.
+danse-consigne--dragon.mp3;Danse avec Braise ! Regarde l'étoile : elle saute à chaque pas. Tape sur l'étoile en même temps qu'elle, jusqu'à la fin de la musique.
+danse-lent--dragon.mp3;Cette musique est lente : Braise marche tout doucement.
+danse-rapide--dragon.mp3;Cette musique est rapide : Braise court !
+danse-trop--dragon.mp3;Tape seulement sur les pas de Braise, pas plus vite !
+echo-conseil-aigu--dragon.mp3;Ta note est un peu trop aiguë. Chante un peu plus grave, comme Braise.
+echo-conseil-grave--dragon.mp3;Ta note est un peu trop grave. Chante un peu plus aigu, comme Braise.
+echo-conseil-nombre2--dragon.mp3;Il faut chanter deux notes, avec une petite pause entre les deux, comme Braise.
+fin-chapitre--dragon.mp3;Bravo ! Tu as libéré toutes les fleurs de feu ! Touche le gros bouton jaune pour continuer l'aventure.
+fin-aventure--dragon.mp3;Bravo ! Tu as fini toute l'aventure de Braise ! Tu es un vrai musicien.
+bonjour--pegase.mp3;Bonjour ! Je suis Plume, le pégase musicien. Quel âge as-tu ? Touche le chiffre de ton âge.
+rebonjour--pegase.mp3;Re-bonjour ! C'est Plume. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune.
+intro-4a--pegase.mp3;Bonjour ! Les pégases se réveillent. Avec Plume, on va faire des sons, marcher en musique, et s'arrêter quand la musique s'arrête !
+intro-4b--pegase.mp3;Plume s'envole vers le château dans les nuages. Une voix toute grave comme un gros ours, une voix toute aiguë comme un petit oiseau !
+intro-5a--pegase.mp3;Les pégases sont de retour ! On chauffe la voix, on monte dans le petit train, et on frappe les noms des animaux : chat, sou-ris !
+intro-5b--pegase.mp3;Dans la tour de l'oiseau, Plume chante trois notes, et tu fais l'écho !
+intro-6a--pegase.mp3;À l'école des pégases, on apprend le nom des rythmes : la noire, et les deux-croches. On le dit, puis on le frappe !
+intro-N1--pegase.mp3;Niveau 1, le Village ! Les sons ont disparu du royaume. Nouveaux rythmes : la blanche, et les quatre doubles. Do, ré, mi, fa, sol : chante avec Plume !
+intro-N6--pegase.mp3;Niveau 6, défi ! Plus vite, plus long : montre à Plume ce que tu sais faire !
+intro-N7--pegase.mp3;Niveau 7, défi ! Plus vite, plus long : montre à Plume ce que tu sais faire !
+intro-N8--pegase.mp3;Niveau 8, défi ! Plus vite, plus long : montre à Plume ce que tu sais faire !
+nouveau-noire--pegase.mp3;Voici la noire. Une noire, c'est un pas de Plume. On dit : noire.
+conseil-regulier--pegase.mp3;Tape bien régulièrement, comme les pas de Plume : un, deux, trois, quatre.
+chant-son--pegase.mp3;Fais un joli son, comme Plume : aaah. Tout doucement.
+chant-monte--pegase.mp3;Fais monter ta voix tout doucement, et Plume s'envole !
+chant-descend--pegase.mp3;Maintenant, fais descendre ta voix doucement, pour que Plume se pose.
+chant-arc2--pegase.mp3;Le grand vol de Plume : monte très haut, puis redescends !
+voix-fort--pegase.mp3;Pas besoin de crier ! Chante tout doucement, Plume t'entend très bien.
+echo-sol--pegase.mp3;Écoute la note de Plume, puis chante la même : paa.
+echo-mi--pegase.mp3;Une autre note. Chante-la comme Plume : paa.
+echo-solmisol--pegase.mp3;Trois notes. Chante comme Plume, avec des pa : pa, pa, pa.
+echo-solmila--pegase.mp3;La petite chanson de Plume : trois notes.
+echo-dore--pegase.mp3;Deux notes du Village : do, ré. Chante-les avec Plume.
+danse-consigne--pegase.mp3;Danse avec Plume ! Regarde l'étoile : elle saute à chaque pas. Tape sur l'étoile en même temps qu'elle, jusqu'à la fin de la musique.
+danse-lent--pegase.mp3;Cette musique est lente : Plume marche tout doucement.
+danse-rapide--pegase.mp3;Cette musique est rapide : Plume court !
+danse-trop--pegase.mp3;Tape seulement sur les pas de Plume, pas plus vite !
+echo-conseil-aigu--pegase.mp3;Ta note est un peu trop aiguë. Chante un peu plus grave, comme Plume.
+echo-conseil-grave--pegase.mp3;Ta note est un peu trop grave. Chante un peu plus aigu, comme Plume.
+echo-conseil-nombre2--pegase.mp3;Il faut chanter deux notes, avec une petite pause entre les deux, comme Plume.
+fin-aventure--pegase.mp3;Bravo ! Tu as fini toute l'aventure de Plume ! Tu es un vrai musicien.

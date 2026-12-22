@@ -57,6 +57,25 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .cracks,.cracks2{opacity:0;transition:opacity .3s}.crack .cracks,.crack2 .cracks2{opacity:1}
 .crack .ice{animation:wob .5s ease 2}@keyframes wob{30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
 .horn{transition:filter .15s}
+.wing-f,.wing-d,.dhorns,.spikes,.volc,.clouds{display:none}
+.hero-pegase .wing-f,.hero-pegase .clouds{display:inline}.hero-pegase .horn{display:none}
+.hero-pegase .mane path:nth-child(1){fill:#9fc8ff}.hero-pegase .mane path:nth-child(2){fill:#ffe9a8}.hero-pegase .mane path:nth-child(3){fill:#c9b8ff}.hero-pegase .mane path:nth-child(4){fill:#fff}
+.hero-pegase #tail path:nth-child(1){fill:#9fc8ff}.hero-pegase #tail path:nth-child(2){fill:#fff}.hero-pegase #tail path:nth-child(3){fill:#c9b8ff}
+.hero-pegase .muz{fill:#e3ecff}.hero-pegase .spots{fill:#cfe3ff}
+.hero-pegase #skyG stop:nth-child(1){stop-color:#24307a}.hero-pegase #skyG stop:nth-child(2){stop-color:#5468c4}.hero-pegase #skyG stop:nth-child(3){stop-color:#e9a2c8}
+.hero-pegase .h1{fill:#7e8fe0}.hero-pegase .h2{fill:#93a3ec}.hero-pegase .trees circle{fill:#eef2ff}.hero-pegase .trees rect{fill:#b9c4f5}
+.hero-dragon .wing-d,.hero-dragon .dhorns,.hero-dragon .spikes,.hero-dragon .volc{display:inline}
+.hero-dragon .horn,.hero-dragon .mane,.hero-dragon .castle{display:none}
+.hero-dragon .skin{fill:#7ad38a}.hero-dragon .skin-l rect{fill:#5fbf73}.hero-dragon .muz{fill:#b9f0c2}.hero-dragon .spots{fill:#ffb36b}
+.hero-dragon #tail path:nth-child(1){fill:#5fbf73}.hero-dragon #tail path:nth-child(2){fill:#ff8a3d}.hero-dragon #tail path:nth-child(3){fill:#7ad38a}
+.hero-dragon #skyG stop:nth-child(1){stop-color:#1e0810}.hero-dragon #skyG stop:nth-child(2){stop-color:#5a1620}.hero-dragon #skyG stop:nth-child(3){stop-color:#b8482a}
+.hero-dragon .h1{fill:#3b1d24}.hero-dragon .h2{fill:#4c2630}.hero-dragon .trees circle{fill:#6b3a3a}.hero-dragon .trees rect{fill:#3a1c1c}
+.hero-dragon .glow .dhorns,.glow.hero-dragon .dhorns{filter:drop-shadow(0 0 10px #ff8a3d)}
+.heroes{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px auto 18px}
+.hero{display:grid;justify-items:center;gap:4px;background:#ffffff14;border-radius:22px;padding:10px 8px 12px;color:#fff;font-weight:700;font-size:18px;width:150px}
+.hero:active{transform:translateY(4px)}
+.hero .pv{width:130px;height:112px}.hero small{display:block;font-weight:500;font-size:13px;opacity:.75}
+@media(max-width:440px){.hero{width:104px;font-size:15px}.hero .pv{width:92px;height:80px}}
 .glow .horn{filter:drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 22px var(--gold))}
 #uni{transform-box:fill-box;transform-origin:50% 100%}
 .hop{animation:hop .6s ease}
@@ -131,7 +150,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <path d="M-202 0 A202 202 0 0 1 202 0" stroke="#7fc8ff"/>
   </g>
   <!-- château au loin -->
-  <g transform="translate(520 132)">
+  <g class="castle" transform="translate(520 132)">
     <g fill="#2e1c6e">
       <rect x="0" y="60" width="110" height="110"/>
       <rect x="-14" y="30" width="30" height="140"/><rect x="94" y="30" width="30" height="140"/>
@@ -142,14 +161,17 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <g fill="#ffd34d" class="win"><rect x="-4" y="60" width="9" height="13" rx="4.5"/><rect x="104" y="60" width="9" height="13" rx="4.5"/><rect x="50" y="36" width="10" height="15" rx="5"/><rect x="47" y="120" width="16" height="50" rx="8" fill="#1b1046"/></g>
   </g>
   <!-- collines -->
-  <path d="M-900 300 L-300 270 Q-150 250 0 290 Q120 225 260 275 T540 268 T800 248 Q1000 230 1200 270 L1700 280 V1400 H-900Z" fill="#33236e"/>
+  <g class="volc"><path d="M470 300 L560 150 Q575 140 590 150 L690 300Z" fill="#3a1414"/><path d="M552 162 Q575 150 598 162 L590 150 Q575 140 560 150Z" fill="#ff7a2a"/><path d="M566 160 q6 30 -4 60 q14 -20 12 -58z M584 160 q-4 26 8 50 q-2 -26 -2 -50z" fill="#ff9a3a" opacity=".9"/><ellipse cx="575" cy="140" rx="40" ry="14" fill="#ff7a2a" opacity=".5" filter="url(#blur)"/><path d="M640 300 L700 200 Q710 194 720 200 L790 300Z" fill="#4a1a1a"/><path d="M696 206 Q710 196 724 206 L720 200 Q710 194 700 200Z" fill="#ff7a2a"/></g>
+  <path class="h1" d="M-900 300 L-300 270 Q-150 250 0 290 Q120 225 260 275 T540 268 T800 248 Q1000 230 1200 270 L1700 280 V1400 H-900Z" fill="#33236e"/>
   <!-- arbres féeriques -->
-  <g>
+  <g class="trees">
     <rect x="22" y="232" width="9" height="66" rx="4" fill="#4a2f7a"/><circle cx="26" cy="222" r="30" fill="#5b45b0"/><circle cx="12" cy="236" r="18" fill="#6b55c4"/><circle cx="42" cy="230" r="16" fill="#6b55c4"/>
     <rect x="752" y="226" width="9" height="66" rx="4" fill="#4a2f7a"/><circle cx="756" cy="214" r="32" fill="#5b45b0"/><circle cx="738" cy="228" r="18" fill="#6b55c4"/>
     <g fill="#ffd9f0" opacity=".9"><circle cx="20" cy="210" r="3"/><circle cx="38" cy="222" r="2.5"/><circle cx="8" cy="230" r="2.5"/><circle cx="748" cy="200" r="3"/><circle cx="768" cy="222" r="2.5"/></g>
   </g>
-  <path d="M-900 330 Q-400 300 0 342 Q160 298 330 332 T640 322 T800 318 Q1100 300 1700 330 V1400 H-900Z" fill="#3f2c86"/>
+  <path class="h2" d="M-900 330 Q-400 300 0 342 Q160 298 330 332 T640 322 T800 318 Q1100 300 1700 330 V1400 H-900Z" fill="#3f2c86"/>
+  <g class="clouds" fill="#fff" opacity=".85"><path d="M-60 330 q20 -40 60 -24 q24 -34 64 -10 q40 -16 56 20 q30 4 26 34 h-206 q-24 -8 0 -20z"/>
+    <path d="M600 320 q16 -30 50 -18 q20 -26 52 -6 q34 -8 42 22 q22 6 16 26 h-170 q-14 -14 10 -24z"/></g>
   <!-- champignons lumineux -->
   <g id="shrooms">
     <g transform="translate(318 352)"><ellipse cx="0" cy="-16" rx="26" ry="12" fill="#ff5d7a" opacity=".35" filter="url(#blur)"/><rect x="-5" y="-16" width="10" height="18" rx="4" fill="#fff1e0"/><path d="M-18 -14 q18 -26 36 0z" fill="#ff5d7a"/><g fill="#fff"><circle cx="-7" cy="-20" r="3"/><circle cx="6" cy="-23" r="2.4"/><circle cx="12" cy="-16" r="2"/></g></g>
@@ -167,15 +189,15 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
       <path d="M42 104 C26 112 24 140 36 154 C34 134 42 122 50 118Z" fill="#7fd4ff"/>
       </g>
       <!-- pattes -->
-      <g fill="#f4ecff"><rect x="58" y="128" width="18" height="62" rx="9"/><rect x="88" y="132" width="18" height="58" rx="9"/><rect x="142" y="128" width="18" height="62" rx="9"/><rect x="168" y="132" width="18" height="58" rx="9"/></g>
+      <g class="skin-l" fill="#f4ecff"><rect x="58" y="128" width="18" height="62" rx="9"/><rect x="88" y="132" width="18" height="58" rx="9"/><rect x="142" y="128" width="18" height="62" rx="9"/><rect x="168" y="132" width="18" height="58" rx="9"/></g>
       <g fill="#ffd34d"><rect x="58" y="180" width="18" height="12" rx="5"/><rect x="88" y="180" width="18" height="12" rx="5"/><rect x="142" y="180" width="18" height="12" rx="5"/><rect x="168" y="180" width="18" height="12" rx="5"/></g>
       <!-- corps -->
-      <ellipse cx="122" cy="118" rx="80" ry="46" fill="#fff"/>
-      <g fill="#ffd6ee" opacity=".9"><path d="M96 104 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z"/><circle cx="130" cy="98" r="3"/><circle cx="116" cy="132" r="2.5"/></g>
+      <ellipse class="skin" cx="122" cy="118" rx="80" ry="46" fill="#fff"/>
+      <g class="spots" fill="#ffd6ee" opacity=".9"><path d="M96 104 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z"/><circle cx="130" cy="98" r="3"/><circle cx="116" cy="132" r="2.5"/></g>
       <!-- cou + tête -->
-      <path d="M160 100 C170 60 186 34 206 26 L232 56 C214 70 204 96 196 126Z" fill="#fff"/>
-      <ellipse cx="238" cy="58" rx="40" ry="28" fill="#fff" transform="rotate(18 238 58)"/>
-      <ellipse cx="266" cy="72" rx="16" ry="13" fill="#ffd6ee"/>
+      <path class="skin" d="M160 100 C170 60 186 34 206 26 L232 56 C214 70 204 96 196 126Z" fill="#fff"/>
+      <ellipse class="skin" cx="238" cy="58" rx="40" ry="28" fill="#fff" transform="rotate(18 238 58)"/>
+      <ellipse class="muz" cx="266" cy="72" rx="16" ry="13" fill="#ffd6ee"/>
       <circle cx="268" cy="70" r="2.6" fill="#c25b98"/>
       <path d="M252 80 q8 5 14 -1" stroke="#c25b98" stroke-width="2.2" fill="none" stroke-linecap="round"/>
       <!-- œil qui cligne -->
@@ -183,16 +205,24 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
       <path d="M225 41 l-6 -5 M229 39 l-3 -7 M234 38 l0 -7" stroke="#2a1b5c" stroke-width="2.2" stroke-linecap="round"/>
       <circle cx="248" cy="68" r="7" fill="#ffb3dc" opacity=".8"/>
       <!-- oreille -->
-      <path d="M210 30 l4 -26 l16 22z" fill="#fff"/><path d="M213 27 l3 -15 l9 13z" fill="#ffc6e6"/>
+      <path class="skin" d="M210 30 l4 -26 l16 22z" fill="#fff"/><path d="M213 27 l3 -15 l9 13z" fill="#ffc6e6"/>
       <!-- corne -->
       <g class="horn"><path d="M224 26 L246 -30 L240 30Z" fill="url(#horn)"/>
         <path d="M228 16 l14 -6 M231 4 l12 -5 M235 -8 l9 -4" stroke="#e09a00" stroke-width="2.2" stroke-linecap="round"/></g>
       <!-- crinière arc-en-ciel -->
-      <path d="M206 22 C180 18 166 44 168 70 C176 52 186 46 196 46 C180 62 176 86 182 104 C190 80 200 70 210 64Z" fill="#ff7fc8"/>
+      <g class="mane"><path d="M206 22 C180 18 166 44 168 70 C176 52 186 46 196 46 C180 62 176 86 182 104 C190 80 200 70 210 64Z" fill="#ff7fc8"/>
       <path d="M210 24 C192 30 184 50 186 72 C192 58 200 52 208 50Z" fill="#ffb36b"/>
       <path d="M214 26 C196 34 190 52 194 70 C200 56 208 48 218 44Z" fill="#b48cff"/>
       <path d="M200 20 C192 4 214 -2 222 18Z" fill="#7fd4ff"/>
-      <circle cx="212" cy="14" r="5" fill="#ffd34d"/><circle cx="212" cy="14" r="2" fill="#fff"/>
+      <circle cx="212" cy="14" r="5" fill="#ffd34d"/><circle cx="212" cy="14" r="2" fill="#fff"/></g>
+      <!-- dragon : petites cornes et pics sur le dos -->
+      <g class="dhorns" fill="#ffe08a"><path d="M214 30 l4 -30 l12 26z"/><path d="M228 32 l14 -24 l2 28z"/></g>
+      <g class="spikes" fill="#ff8a3d"><path d="M197 35 L204 19 L211 35Z"/><path d="M187 51 L194 35 L201 51Z"/><path d="M178 67 L185 51 L192 67Z"/><path d="M170 85 L177 69 L184 85Z"/><path d="M149 79 L156 63 L163 79Z"/><path d="M129 77 L136 61 L143 77Z"/><path d="M109 77 L116 61 L123 77Z"/><path d="M89 80 L96 64 L103 80Z"/><path d="M69 87 L76 71 L83 87Z"/></g>
+      <!-- ailes : plumes (pégase) ou membrane (dragon) -->
+      <g class="wing-f"><path d="M136 86 C128 30 92 2 44 8 C70 18 72 26 62 32 C86 34 92 44 82 52 C104 54 110 66 106 80Z" fill="#fff" stroke="#9fc8ff" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M120 74 C112 50 96 34 70 26 M112 80 C104 62 92 52 76 46" stroke="#cfe3ff" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <g class="wing-d"><path d="M140 86 L128 6 L104 36 L84 12 L72 52 L46 42 L66 84 Z" fill="#3f9e5a" stroke="#2c7442" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M128 10 L118 82 M104 38 L104 82 M84 16 L94 82" stroke="#2c7442" stroke-width="2.4" fill="none"/></g>
       </g>
     </g>
   </g>
@@ -264,6 +294,17 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #start{position:fixed;inset:0;background:#160d36e6;display:grid;place-items:center;z-index:5;text-align:center;padding:24px}
 #start h2{margin:0 0 6px;font-size:clamp(30px,7vw,50px);line-height:1.05}
 #start p{margin:0 auto 22px;max-width:30em;opacity:.85}
+.kids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:6px auto 20px;max-width:560px}
+.kid{display:grid;justify-items:center;gap:6px;color:#fff;font-weight:700;font-size:17px;background:none}
+.kid b{width:110px;height:110px;border-radius:50%;background:var(--c);color:#2a1b5c;display:grid;place-items:center;font-size:56px;box-shadow:0 7px 0 #0004}
+.kid:active b{transform:translateY(5px);box-shadow:0 2px 0 #0004}
+.kid.add b{background:transparent;border:3px dashed #ffffff88;color:#fff;box-shadow:none;width:80px;height:80px;font-size:40px;margin:15px}
+.kid.add span{font-size:13px;opacity:.7}
+#newkid{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+#newkid .rt{width:100%;font-size:13px;opacity:.75}
+#newkid input{font:inherit;font-size:20px;padding:10px 14px;border-radius:14px;border:none;width:12em}
+#newkid button{font:inherit;font-weight:700;font-size:20px;padding:10px 18px;border-radius:14px;background:var(--gold);color:#2a1b5c}
+@media(max-width:440px){.kid b{width:86px;height:86px;font-size:44px}}
 [hidden]{display:none!important}
 .ages{display:flex;gap:18px;justify-content:center;margin-bottom:26px}
 .age{width:124px;height:124px;border-radius:50%;background:var(--gold);color:#2a1b5c;box-shadow:0 8px 0 #c79a00;display:grid;place-content:center;line-height:1}
@@ -301,8 +342,18 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
   </div>
 </div>
 <div id="start">
-  <div>
-    <h2>La forêt est figée&nbsp;!</h2>
+  <div id="who" hidden>
+    <h2>Qui joue&nbsp;?</h2>
+    <p>Touche ton prénom.</p>
+    <div id="kids" class="kids"></div>
+    <form id="newkid" hidden><label class="rt">Prénom de l'enfant (pour l'adulte)</label><input id="kidname" maxlength="16" autocomplete="off" placeholder="Prénom"><button>OK</button></form>
+  </div>
+  <div id="heroes" hidden>
+    <h2>Choisis ton ami</h2>
+    <div id="herolist" class="heroes"></div>
+  </div>
+  <div id="menu">
+    <h2 id="hello">La forêt est figée&nbsp;!</h2>
     <p>Un sortilège a gelé les fleurs dans des bulles de glace. Aide Blanche la licorne&nbsp;: écoute les notes, puis tape le même rythme sur l'étoile magique.</p>
     <div id="ages" class="ages">
       <button class="age" data-a="4"><b>4</b><span>ans</span></button>
@@ -313,6 +364,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
       <button id="go">Jouer</button>
       <div id="replay" hidden><p class="rt">Rejouer un chapitre déjà gagné :</p><div id="replays"></div></div>
       <div class="adult">
+        <button id="whobtn" class="ghost">Changer d'enfant</button>
+        <button id="rename" class="ghost">Changer le prénom</button>
+        <button id="herobtn" class="ghost">Changer d'ami</button>
         <button id="reset" class="ghost">Recommencer depuis le début</button>
         <a class="ghost" href="studio.html">Studio voix (adulte)</a>
       </div>
@@ -330,7 +384,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.14.1 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.15.0 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
@@ -480,7 +534,7 @@ function paintWorld(){
   const f = Math.floor(state.step/PER), st = state.step%PER;
   CX.forEach((_,i)=>{ const c=$('c'+i); if(!c) return; c.classList.toggle('free', i < f); c.classList.toggle('crack', i===f && st>=1); c.classList.toggle('crack2', i===f && st>=2); });
   document.querySelectorAll('#rainbow path').forEach((p,i)=>p.classList.toggle('lit', i < f));
-  const pr=$('prog'); if(pr) pr.textContent = `${chap().name} · ${chap().title||''} · exercice ${Math.min(state.step+1,ROUNDS)} / ${ROUNDS}`;
+  const pr=$('prog'); if(pr) pr.textContent = heroize(`${chap().name} · ${chap().title||''}`) + ` · exercice ${Math.min(state.step+1,ROUNDS)} / ${ROUNDS}`;
 }
 
 const FLOWER_COLORS = ['#ff7fc8','#ffd34d','#7fd4ff','#b48cff','#ff9e6b'];
@@ -659,6 +713,8 @@ let TEXT2ID = {};
 function buildVoix(){
   const add = (id,t)=>{ VOIX[id]=t; };
   add('bonjour',"Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge.");
+  add('choix-heros',"Choisis ton ami : Blanche la licorne, Braise le dragon, ou Plume le pégase. Touche celui que tu préfères !");
+  add('qui-joue',"Qui joue aujourd'hui ? Touche ton prénom.");
   add('rebonjour',"Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune.");
   Object.entries(CHAPS).forEach(([k,c])=>add('intro-'+k, c.intro));
   Object.entries(NEW).forEach(([k,t])=>add('nouveau-'+slug(k), t));
@@ -680,6 +736,7 @@ function buildVoix(){
   add('fin-chapitre',"Bravo ! Tu as libéré toutes les fleurs ! Touche le gros bouton jaune pour continuer l'aventure.");
   add('fin-aventure',"Bravo ! Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien.");
   add('fin-rejoue',"Bravo ! Touche le gros bouton jaune pour reprendre l'aventure.");
+  Object.keys(HERO_RULES).forEach(h=>Object.entries({...VOIX}).forEach(([id,t])=>{ if (id.includes('--')) return; const t2 = heroize(t,h); if (t2 !== t) VOIX[id+'--'+h] = t2; }));
   TEXT2ID = Object.fromEntries(Object.entries(VOIX).map(([k,t])=>[t,k]));
 }
 // ordre de préférence : voix enregistrée sur cet appareil (studio), puis fichiers du dossier voix/ (mp3 ou wav)
@@ -697,7 +754,7 @@ function loadVoix(){
 let voiceSrc = null, voiceToken = 0;
 function stopVoice(){ voiceToken++; try{ voiceSrc && voiceSrc.stop(); }catch(e){} voiceSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
 function speak(text, then, onstart){
-  const parts = (Array.isArray(text) ? text : [text]).filter(Boolean);
+  const parts = (Array.isArray(text) ? text : [text]).filter(Boolean).map(t=>heroize(t));
   const e0 = epoch;   // une pause entre-temps : on ne continue pas
   let done=false; const go=()=>{ if(!done){ done=true; if (e0===epoch) then&&then(); } };
   stopVoice(); const tok = voiceToken;
@@ -724,7 +781,7 @@ function speak(text, then, onstart){
   }catch(e){ go(); }
 }
 function light(i, ms=220, raw=false){ const s=$(raw?i:'s'+i); if(!s) return; s.classList.add('on'); later(()=>s.classList.remove('on'),ms); }
-function say(t){ $('msg').textContent=t; }
+function say(t){ $('msg').textContent=heroize(t); }
 
 // son tour : étoile qui brille avec un anneau doré, main qui montre où taper, « À toi ! » en grand ;
 // pendant l'écoute : bouton grisé avec une oreille
@@ -754,8 +811,8 @@ const NEW = {
 };
 const NEW_W = {n:"Un mot court, comme chat : un pas.", cc:"Un mot en deux morceaux rapides, comme sou-ris : deux petits pas."};
 let seen = new Set();
-function loadSeen(){ try{ return new Set(JSON.parse(localStorage.getItem('blanche-vus')||'[]')); }catch(e){ return new Set(); } }
-function saveSeen(){ try{ localStorage.setItem('blanche-vus', JSON.stringify([...seen])); }catch(e){} }
+function loadSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(pk('vus'))||'[]')); }catch(e){ return new Set(); } }
+function saveSeen(){ try{ localStorage.setItem(pk('vus'), JSON.stringify([...seen])); }catch(e){} }
 // infos sur chaque frappe : la figure qu'elle commence, et s'il y a un soupir juste après
 function onsetInfo(tk){ const o=[]; tk.forEach(t=>{ const F=FIGS[t]; if (!F.on.length) { if (o.length) o[o.length-1].rest=true; } else F.on.forEach(()=>o.push({t})); }); return o; }
 const DIAG = {
@@ -1466,34 +1523,123 @@ function resumeGame(){
 }
 $('pausebtn').addEventListener('click', pauseGame);
 $('resume').addEventListener('click', resumeGame);
-$('home').addEventListener('click', ()=>{ $('pause').hidden = true; closeMic(); replaying=false; showStart(true); greet(); });
+$('home').addEventListener('click', ()=>{ $('pause').hidden = true; closeMic(); replaying=false; showWho(); greet(); });
+$('whobtn').addEventListener('click', ()=>{ showWho(); greet(); });
+$('rename').addEventListener('click', ()=>{ const me = curProf(); if (!me) return;
+  const n = prompt('Prénom de l\'enfant', me.name); if (n && n.trim()) { me.name = n.trim().slice(0,16); saveProfils(); showStart(true); } });
 // l'appli passe en arrière-plan (autre appli, écran éteint) : pause automatique
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) pauseGame(); });
+
+// ---- profils : un par enfant (« Qui joue ? »). Chaque enfant garde sa progression, ses notions vues et son héros.
+const PKEY = 'blanche-profils';
+const PCOL = ['#ffd34d','#ff9bd2','#9fd8ff','#a8f0b0','#d7b8ff','#ffb98a'];
+function loadProfils(){
+  let P = null; try{ P = JSON.parse(localStorage.getItem(PKEY)||'null'); }catch(e){}
+  if (!P || !Array.isArray(P.list)) P = {list:[], cur:null};
+  // ancienne sauvegarde sans profil : elle devient le premier enfant
+  try{ if (!P.list.length && (localStorage.getItem('blanche-prog') || localStorage.getItem('lumi-chap'))) {
+    P.list.push({id:'p1', name:'Enfant 1', col:0}); P.cur='p1';
+    const old = localStorage.getItem('blanche-prog'); if (old) localStorage.setItem('blanche-prog-p1', old);
+    const vus = localStorage.getItem('blanche-vus'); if (vus) localStorage.setItem('blanche-vus-p1', vus);
+    localStorage.removeItem('blanche-prog'); localStorage.removeItem('blanche-vus');
+    localStorage.setItem(PKEY, JSON.stringify(P));
+  } }catch(e){}
+  return P;
+}
+let PROF = loadProfils();
+const saveProfils = () => { try{ localStorage.setItem(PKEY, JSON.stringify(PROF)); }catch(e){} };
+const curProf = () => PROF.list.find(p=>p.id===PROF.cur) || null;
+const pk = k => 'blanche-'+k+'-'+(PROF.cur||'p1');
+function addProfil(name){
+  let n = 1; while (PROF.list.some(p=>p.id==='p'+n)) n++;
+  const p = {id:'p'+n, name:(name||'').trim().slice(0,16) || 'Enfant '+n, col:(n-1)%PCOL.length};
+  PROF.list.push(p); PROF.cur = p.id; saveProfils(); return p;
+}
+const esc = s => s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showWho(){
+  $('pausebtn').hidden = true; $('start').style.display='grid';
+  $('who').hidden = false; $('menu').hidden = true; $('heroes').hidden = true;
+  $('kids').innerHTML = PROF.list.map(p=>`<button class="kid" data-id="${p.id}" style="--c:${PCOL[p.col]}"><b>${esc(p.name.charAt(0).toUpperCase())}</b><span>${esc(p.name)}</span></button>`).join('')
+    + `<button class="kid add" id="addkid" aria-label="Ajouter un enfant"><b>+</b><span>un autre enfant</span></button>`;
+  $('newkid').hidden = true;
+}
+function pickProfil(id){
+  PROF.cur = id; saveProfils(); stopVoice(); setHero(curProf()?.hero);
+  if (!curProf()?.hero) return showHeroes();
+  $('who').hidden = true; $('menu').hidden = false;
+  showStart(!!loadProg()); speakNow(loadProg() ? VOIX.rebonjour : VOIX.bonjour);
+}
+$('kids').addEventListener('click', e=>{
+  const b = e.target.closest('.kid'); if (!b) return;
+  if (b.id === 'addkid') { $('newkid').hidden = false; $('kidname').value=''; $('kidname').focus(); return; }
+  pickProfil(b.dataset.id);
+});
+$('newkid').addEventListener('submit', e=>{ e.preventDefault(); const p = addProfil($('kidname').value); pickProfil(p.id); });
+$('herobtn').addEventListener('click', ()=>{ stopVoice(); showHeroes(); });
+
+// ---- les héros : même jeu, autre ami et autre décor. L'enfant le choisit (retenu dans son profil).
+const HEROES = {
+  licorne:{name:'Blanche', label:'la licorne', world:'la forêt enchantée'},
+  dragon: {name:'Braise',  label:'le dragon',  world:'la vallée des volcans'},
+  pegase: {name:'Plume',   label:'le pégase',  world:'le royaume des nuages'}
+};
+const HERO_RULES = {
+  dragon:[[/Blanche, la licorne musicienne/g,'Braise, le dragon musicien'],[/Blanche la licorne/g,'Braise le dragon'],[/\bLes licornes\b/g,'Les dragons'],[/\bles licornes\b/g,'les dragons'],[/\bdes licornes\b/g,'des dragons'],
+          [/\bBlanche\b(?! pointée)/g,'Braise'],[/La forêt est figée/g,'Les volcans sont gelés'],[/La forêt est libérée/g,'Les volcans sont libérés'],[/la forêt enchantée/g,'la vallée des volcans'],[/les fleurs/g,'les fleurs de feu']],
+  pegase:[[/Blanche, la licorne musicienne/g,'Plume, le pégase musicien'],[/Blanche la licorne/g,'Plume le pégase'],[/\bLes licornes\b/g,'Les pégases'],[/\bles licornes\b/g,'les pégases'],[/\bdes licornes\b/g,'des pégases'],
+          [/\bBlanche\b(?! pointée)/g,'Plume'],[/La forêt est figée/g,'Le ciel est figé'],[/La forêt est libérée/g,'Le ciel est libéré'],[/la forêt enchantée/g,'le royaume des nuages']]
+};
+let HERO = 'licorne';
+const heroize = (t, h=HERO) => typeof t !== 'string' || !HERO_RULES[h] || t.startsWith('Choisis ton ami') ? t : HERO_RULES[h].reduce((s,[a,b])=>s.replace(a,b), t);
+// les textes de l'écran gardent leur version d'origine pour pouvoir changer de héros
+const UI_TXT = ['h1','#hello','#menu > p','#pause p'];
+function setHero(h){
+  HERO = HEROES[h] ? h : 'licorne';
+  const w = $('world'); Object.keys(HEROES).forEach(k=>w.classList.toggle('hero-'+k, k===HERO));
+  document.title = heroize('Blanche et la forêt enchantée');
+  UI_TXT.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{ if (el.dataset.o===undefined) el.dataset.o = el.innerHTML; el.innerHTML = heroize(el.dataset.o); }));
+}
+// petit portrait du héros (copie du dessin du jeu) pour les boutons de choix
+function heroPortrait(h){
+  const g = $('uni').cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  return `<svg class="hero-${h} pv" viewBox="40 120 300 260">${g.outerHTML}</svg>`;
+}
+function showHeroes(){
+  $('who').hidden = true; $('menu').hidden = true; $('heroes').hidden = false; $('start').style.display='grid';
+  $('herolist').innerHTML = Object.entries(HEROES).map(([k,v])=>`<button class="hero" data-h="${k}">${heroPortrait(k)}<span>${v.name}<small>${v.label}</small></span></button>`).join('');
+  speakNow(VOIX['choix-heros']);
+}
+$('herolist').addEventListener('click', e=>{ const b = e.target.closest('.hero'); if (!b) return;
+  const me = curProf() || addProfil(''); me.hero = b.dataset.h; saveProfils(); setHero(me.hero);
+  $('heroes').hidden = true; $('menu').hidden = false; showStart(!!loadProg()); speakNow(heroize(loadProg() ? VOIX.rebonjour : VOIX.bonjour)); });
 
 // ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
 // On garde dans ce navigateur le chapitre, l'exercice en cours et les chapitres gagnés :
 // en revenant, l'enfant reprend exactement où il s'était arrêté.
 const AGE_START = {4:'4a', 5:'5a', 6:'6a'};
-const KEY = 'blanche-prog';
+
 let replaying = false;
 function loadProg(){
   try{
-    const p = JSON.parse(localStorage.getItem(KEY)||'null');
+    const p = JSON.parse(localStorage.getItem(pk('prog'))||'null');
     if (p && CHAPS[p.chap]) return p;
-    const old = localStorage.getItem('lumi-chap');          // ancienne sauvegarde (avant le renommage)
+    const old = PROF.cur==='p1' && localStorage.getItem('lumi-chap');   // très ancienne sauvegarde (avant le renommage)
     if (CHAPS[old]) return {chap:old, step:0, seq:newSeq(old), done:[]};
   }catch(e){}
   return null;
 }
-function writeProg(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
+function writeProg(p){ if (!PROF.cur) addProfil(''); try{ localStorage.setItem(pk('prog'), JSON.stringify(p)); }catch(e){} }
 function saveNow(){ if (replaying) return; const P = loadProg() || {done:[]}; P.chap=state.chap; P.step=state.step; P.seq=state.seq; writeProg(P); }
-function clearProg(){ try{ localStorage.removeItem('blanche-vus'); localStorage.removeItem(KEY); localStorage.removeItem('lumi-chap'); }catch(e){} }
+function clearProg(){ try{ localStorage.removeItem(pk('vus')); localStorage.removeItem(pk('prog')); if (PROF.cur==='p1') localStorage.removeItem('lumi-chap'); }catch(e){} }
 function resumeMain(){ const P = loadProg(); if (!P) return false;
   state.chap = P.chap; state.step = Math.min(P.step|0, ROUNDS);
   state.seq = Array.isArray(P.seq) && P.seq.length===ROUNDS ? P.seq : newSeq(P.chap); return true; }
 function showStart(cont){
   $('pausebtn').hidden = true;
   $('ages').hidden = !!cont; $('cont').hidden = !cont; $('start').style.display='grid';
+  $('who').hidden = true; $('heroes').hidden = true; $('menu').hidden = false;
+  const me = curProf(); $('hello').innerHTML = me && cont ? `Coucou ${esc(me.name)}&nbsp;!` : heroize('La forêt est figée&nbsp;!');
+  $('whobtn').hidden = $('rename').hidden = $('herobtn').hidden = PROF.list.length < 1;
   const done = (loadProg()?.done)||[];
   $('replay').hidden = !cont || !done.length;
   $('replays').innerHTML = ORDER.filter(c=>done.includes(c)).map(c=>`<button class="rp" data-c="${c}">${CHAPS[c].name}</button>`).join('');
@@ -1518,9 +1664,9 @@ $('reset').addEventListener('click', ()=>{
 // la voix d'accueil (certains navigateurs n'autorisent la voix qu'après un premier toucher)
 let greeted = false;
 function speakNow(text){ speak(text, null, ()=>{greeted=true;}); }
-function greet(){ audio(); speakNow(loadProg() ? VOIX.rebonjour : VOIX.bonjour); }
+function greet(){ audio(); speakNow(!$('heroes').hidden ? VOIX['choix-heros'] : !$('who').hidden ? VOIX['qui-joue'] : loadProg() ? VOIX.rebonjour : VOIX.bonjour); }
 $('start').addEventListener('pointerdown', e=>{ if(!greeted && !e.target.closest('button')) greet(); });
-if (loadProg()) showStart(true); else showStart(false);
+setHero(curProf()?.hero); if (PROF.list.length) showWho(); else showHeroes();
 later(greet, 700);
 $('tap').addEventListener('pointerdown', e=>{ e.preventDefault(); tap(); });
 $('again').addEventListener('click', ()=>{ if(phase==='play'){ stopVoice(); stopListening(); stopPulse(); epoch++; listen(); } });

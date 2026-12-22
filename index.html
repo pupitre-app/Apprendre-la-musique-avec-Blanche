@@ -73,6 +73,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .dots i{width:26px;height:26px;border-radius:50%;background:#e4dcfa;border:3px solid #8f7ad6;transition:transform .1s,background .1s}
 .dots i.now{transform:scale(1.25);border-color:#ffb800}
 .dots i.hit{background:#ff7fc8;border-color:#d93d93}
+.dots i.acc{width:32px;height:32px;margin:-3px 0}
+.dots i.stop{border-radius:6px;background:transparent;border-style:dashed;border-color:#b9aee0}
+.dots i.stop.now{border-color:#ff5a5a}.dots i.oops{background:#ffd0d0;border-color:#ff5a5a}
 @keyframes hop{30%{transform:translateY(-28px) rotate(-4deg)}60%{transform:translateY(0)}80%{transform:translateY(-8px)}}
 .cr{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .5s}
 .free .ice{opacity:0;transform:scale(1.5) translateY(-20px)}
@@ -232,6 +235,8 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .nt.on{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 6px #ffb800)}
 .nt.done{filter:drop-shadow(0 0 4px #ffb800)}
 .inkS{fill:none;stroke:#111;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.rd{fill:#7a5cd6}.rdh{fill:none;stroke:#7a5cd6;stroke-width:4;stroke-dasharray:6 6}
+.nt.done .rd{fill:#d93d93}
 .zz{fill:#8f7ad6;font:700 14px Fredoka,sans-serif}
 .st svg{transition:transform .12s,filter .12s}
 .st.on svg{transform:scale(1.28);filter:drop-shadow(0 0 12px var(--gold))}
@@ -325,76 +330,122 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.13.1 · 21 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.14.0 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
-// ================= LES CHAPITRES =================
-// Chaque chapitre = 15 exercices qui mélangent les activités. Une case = un exercice :
-//   'r:n cc n'  rythme à écouter puis refrapper (n noire, b blanche, cc deux croches, s soupir)
-//   'p:8'       pulsation : danser avec Blanche en tapant à chaque pas (8 pas ; 'v' = le tempo change)
-//   'v:monte'   voix : faire monter / descendre Blanche en chantant
-//   'e:solmi'   écho : rechanter les notes de Blanche
-// Une case avec plusieurs choix : l'un est tiré au hasard à chaque partie.
+// ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
+// 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
+//                   rythmes imités sans nom (de simples ronds).
+// 5 ans = Éveil 2 : les cinq étapes vocales, le petit train (pulsation marchée), motifs de 3 notes en écho,
+//                   noms d'animaux dits puis frappés (« chat », « sou-ris »).
+// 6 ans = Initiation : « noire » et « deux-croches » dites puis frappées, le silence d'un temps, motifs de 4 à 8 temps,
+//                   échos de 3-4 notes (sol-mi-la), la tierce et les petits sauts, pulsation 90-120.
+// Niveaux 1 à 5 = les lieux de l'année 1 : Village, Montagne, Forêt, Rivière, Château ; puis 6 à 8 : défis.
+// Une case = un exercice : 'r:n cc n' rythme · 'p:8' danse (pulsation) · 'v:monte' voix · 'e:solmi' écho.
+//   Danse : nombre de pas + options  s = la musique s'arrête (on s'arrête aussi) · L lent · R rapide ·
+//           v ça accélère · m2 / m3 / m4 = mesure à 2, 3 ou 4 temps (premier temps appuyé)
+// Une case avec plusieurs choix : l'un est tiré au hasard à chaque partie ; une fonction = rythme inventé par le jeu.
 const r = (...a) => a.map(x=>'r:'+x);
-const T1=r('n n n','n n n n','b n n','n n b','b b'), T2=r('n cc n','cc n n','n n cc','cc cc n','n cc cc'),
-      T3=r('b cc n','n cc b','cc n b','cc b','b n cc'), T4=r('n s n n','n n s n','cc s n','n s cc','b s n'),
-      T5=r('n n cc n','cc cc n n','cc n cc n','n cc s n','cc s cc n','n s n cc n');
-// rythme tiré au hasard pour les Niveaux (longueur donnée, soupirs permis ou non)
-function genRhythm(len, withRest){
-  for (let essai=0; essai<50; essai++){
-    const w = withRest ? ['n','n','n','cc','cc','cc','b','s'] : ['n','n','n','cc','cc','cc','b'];
-    const tk = Array.from({length:len}, ()=>pick(w));
-    if (tk[0]==='s' || tk[len-1]==='s' || tk.join(' ').includes('s s')) continue;
+// valeurs rythmiques : instants des frappes (en temps), durée totale, nom affiché, ce que dit la voix
+const FIGS = {
+  n:  {on:[0],            len:1, name:'noire',            say:'noire'},
+  cc: {on:[0,.5],         len:1, name:'deux-croches',     say:'deux-croches'},
+  dd: {on:[0,.25,.5,.75], len:1, name:'quatre doubles',   say:'qua-tre-dou-bles'},
+  b:  {on:[0],            len:2, name:'blanche',          say:'blan-che'},
+  bp: {on:[0],            len:3, name:'blanche pointée',  say:'blanche pointée'},
+  r:  {on:[0],            len:4, name:'ronde',            say:'ron-on-on-de'},
+  np: {on:[0,1.5],        len:2, name:'noire pointée, croche', say:'noire pointée, croche'},
+  dsc:{on:[.5],           len:1, name:'demi-soupir, croche',   say:'et-croche'},
+  s:  {on:[],             len:1, name:'soupir',           say:'soupir'},
+  dp: {on:[],             len:2, name:'demi-pause',       say:'demi-pause'},
+  p:  {on:[],             len:4, name:'pause',            say:'pause'}
+};
+const RESTS = new Set(['s','dp','p']);
+// rythme inventé par le jeu : exactement « beats » temps, avec les valeurs permises
+function genRhythm(beats, figs, rests=[]){
+  for (let essai=0; essai<200; essai++){
+    const tk = []; let left = beats;
+    while (left > 0) {
+      const ok = [...figs, ...rests].filter(f => FIGS[f].len <= left);
+      if (!ok.length) break;
+      const f = pick(ok.concat(figs.includes('n') && left>=1 ? ['n','n'] : []));   // la noire revient souvent
+      tk.push(f); left -= FIGS[f].len;
+    }
+    if (left !== 0 || RESTS.has(tk[0]) || RESTS.has(tk[tk.length-1]) || tk.some((t,i)=>RESTS.has(t)&&RESTS.has(tk[i+1]))) continue;
+    if (tk.filter(t=>!RESTS.has(t)).length < 2) continue;
     return 'r:'+tk.join(' ');
   }
-  return 'r:'+Array(len).fill('n').join(' ');
+  return 'r:'+Array(beats).fill('n').join(' ');
 }
+const G = (beats, figs, rests) => () => genRhythm(beats, figs, rests);
 const KIDS = {lo:[.35,.45], hi:[2.8,2.4], help:2, ptol:[.34,.26], preq:[.4,.55]};
 const CHAPS = {
-  '4a':{name:'4 ans · 1', beat:.8, ...KIDS, tol:[.6,.45], inst:'marimba', notes:['G4','E4','D4'],
-    intro:"Bonjour ! Aujourd'hui, Blanche apprend à marcher en musique. Écoute, tape et chante avec elle !",
-    slots:[r('n'),['p:8'],r('n n'),['v:son'],r('n n n'),['p:8'],['v:monte'],r('n n n n'),['v:descend'],r('n n','n n n'),['p:8'],r('n n n n'),['v:arc'],r('n n n n n'),['p:12']]},
-  '4b':{name:'4 ans · 2', beat:.8, ...KIDS, tol:[.6,.4], inst:'flute', notes:['G4','E4','D4'],
-    intro:"Aujourd'hui, Blanche la licorne découvre une note très longue, qui porte le même nom qu'elle : la blanche !",
-    slots:[r('n n n'),r('b'),['p:8'],r('b b'),['v:tenir'],r('b n'),r('n b'),['e:sol'],r('b n n','n n b'),['p:12'],r('n b n','b b'),['v:monte2'],r('b n n b','n n b b'),['e:mi'],r('b n n n n','n n n n b')]},
-  '4c':{name:'4 ans · 3', beat:.8, ...KIDS, tol:[.55,.4], inst:'violin', notes:['G4','E4','D4'],
-    intro:"Voici deux petites notes rapides qui se tiennent par la main : les deux croches !",
-    slots:[r('n n n n'),r('cc'),['p:8'],r('cc n','n cc'),['e:solmi'],r('cc cc'),['v:grave_aigu'],r('n cc n'),['p:12'],r('cc n n','n n cc'),['e:solmi2'],r('b cc','cc b'),['v:aigu_grave'],r('n cc n n','cc n cc'),r('n n cc n b','cc cc n n')]},
-  '5a':{name:'5 ans · 1', beat:.7, lo:[.5,.62], hi:[2,1.6], help:2, tol:[.38,.3], ptol:[.26,.2], preq:[.6,.7], inst:'clarinet', notes:['G4','E4','D4'],
-    intro:"On mélange les noires, les blanches et les croches. Écoute bien !",
-    slots:[r('n n n n'),['p:12'],r('b n n','n n b'),['e:misol'],r('n cc n','cc n n'),r('cc cc','n n cc'),['v:arc'],r('b cc','cc b'),['p:12'],['e:solmisol'],r('n cc n n','cc n cc'),r('b n cc','cc n b'),['e:solsolmi'],r('cc cc n n','n cc cc n'),r('n cc n cc b','b cc n cc n')]},
-  '5b':{name:'5 ans · 2', beat:.68, lo:[.55,.65], hi:[1.9,1.55], help:2, tol:[.34,.27], ptol:[.24,.19], preq:[.65,.72], inst:'marimba', notes:['G4','E4','D4'],
-    intro:"Les rythmes deviennent plus longs. Blanche compte sur toi !",
-    slots:[['p:16'],r('cc n cc n','n n cc cc'),['e:solmila'],r('b cc n n','cc cc b'),['v:arc2'],r('n cc n cc','cc n n cc'),['p:16'],['e:solmilasol'],r('b n cc cc','cc cc n b'),r('n cc cc n n','cc n cc n n'),['e:remisol','e:solmire'],r('cc cc cc n','n cc cc cc'),['p:16'],r('b cc n cc n','n cc b cc'),r('n cc n cc n n','cc n cc n b')]},
-  '6a':{name:'6 ans · 1', beat:.62, lo:[.5,.78], hi:[2,1.3], help:0, tol:[.30,.22], ptol:[.22,.17], preq:[.7,.78], inst:'orchestral_harp', notes:['G4','E4','D4'],
-    intro:"Nouveau : le soupir ! Au soupir, chut, on ne tape pas.",
-    slots:[T1,['p:16'],r('n s n n','n n s n'),r('cc s n','n s cc'),['e:solmisol'],T3,r('b s n','n s n cc'),['p:16'],T4,['e:solmila'],T5,['v:arc2'],T5,['e:solmilasol'],r('n cc s n cc n','cc n s cc n n')]},
-  '6b':{name:'6 ans · 2', beat:.6, lo:[.55,.8], hi:[1.9,1.28], help:0, tol:[.28,.2], ptol:[.2,.16], preq:[.72,.8], inst:'flute', notes:['G4','E4','D4'],
-    intro:"Des rythmes encore plus longs, et des chansons à rechanter !",
-    slots:[T5,['p:16v'],r('n cc s cc n n','cc n cc s n n'),['e:long5a'],r('b cc cc s n','n s cc cc b'),T5,['p:16'],['e:long5b'],r('cc cc n s cc n','n cc cc n s n'),['v:arc2'],r('n s cc n cc b','cc n s n cc n'),['e:long5c'],['p:16v'],r('n cc n s cc cc n','cc n cc n s n b'),r('cc cc n cc s n b','n cc s cc n cc n')]}
+  // ---------- 4 ans : Éveil 1 ----------
+  '4a':{name:'4 ans · 1', title:'Les licornes se réveillent', view:'dots', beat:.75, ...KIDS, tol:[.6,.45], inst:'marimba', notes:['G4','E4','D4'],
+    intro:"Bonjour ! Les licornes se réveillent. Avec Blanche, on va faire des sons, marcher en musique, et s'arrêter quand la musique s'arrête !",
+    slots:[['v:son'],['p:8'],r('n'),['v:monte'],r('n n'),['p:8s'],['v:descend'],r('n n n'),['v:tenir'],['p:8s'],r('n n','n n n'),['v:arc'],r('n n n n'),['p:12s'],['v:son']]},
+  '4b':{name:'4 ans · 2', title:'Le château dans les nuages', view:'dots', beat:.75, ...KIDS, tol:[.55,.42], inst:'flute', notes:['G4','E4','D4'],
+    intro:"Blanche s'envole vers le château dans les nuages. Une voix toute grave comme un gros ours, une voix toute aiguë comme un petit oiseau !",
+    slots:[['v:tenir'],r('n n n'),['p:8'],['v:grave_aigu'],r('n n n n'),['v:monte2'],['p:8s'],r('n n n'),['v:aigu_grave'],r('n n n n'),['p:12'],['v:descend2'],r('n n n n n'),['v:tenir'],['p:12s']]},
+  '4c':{name:'4 ans · 3', title:'Le bal des créatures', view:'dots', beat:.75, ...KIDS, tol:[.55,.4], inst:'violin', notes:['G4','E4','D4'],
+    intro:"C'est le bal des créatures ! Une musique lente, une musique rapide, et des petits rythmes à refaire tous ensemble.",
+    slots:[['p:8L'],r('n n n'),['p:8R'],r('cc n'),['v:arc'],r('n cc'),['p:8L'],r('cc cc'),['v:grave_aigu'],['p:8R'],r('n cc n'),['v:arc2'],r('cc n n','n n cc'),['p:12s'],r('n cc n n')]},
+  // ---------- 5 ans : Éveil 2 ----------
+  '5a':{name:'5 ans · 1', title:'Le retour des licornes', view:'words', beat:.67, lo:[.45,.6], hi:[2.2,1.7], help:2, tol:[.4,.32], ptol:[.28,.22], preq:[.55,.65], inst:'clarinet', notes:['G4','E4','D4'],
+    intro:"Les licornes sont de retour ! On chauffe la voix, on monte dans le petit train, et on frappe les noms des animaux : chat, sou-ris !",
+    slots:[['v:son'],['p:12'],r('n n n n'),['v:tenir'],r('cc n n','n n cc'),['p:12s'],['v:monte'],r('n cc n'),['v:descend'],r('cc cc n','n cc cc'),['p:16'],['v:arc'],r('n cc n cc','cc n n n'),['p:16s'],r('cc cc n n')]},
+  '5b':{name:'5 ans · 2', title:"La tour de l'oiseau", view:'words', beat:.67, lo:[.5,.62], hi:[2,1.6], help:2, tol:[.36,.3], ptol:[.26,.2], preq:[.6,.7], inst:'marimba', notes:['G4','E4','D4'],
+    intro:"Dans la tour de l'oiseau, Blanche chante trois notes, et tu fais l'écho !",
+    slots:[['e:solmi'],r('n n cc n','cc n n n'),['p:16'],['e:solmisol'],r('cc cc n n'),['v:grave_aigu'],['e:solsolmi'],r('n cc cc n'),['p:16L'],['e:misolmi'],r('cc n cc n'),['v:aigu_grave'],['e:solmisol','e:misolmi'],['p:16R'],r('n cc n cc n n cc n','cc n n n cc cc n n')]},
+  // ---------- 6 ans : Initiation ----------
+  '6a':{name:'6 ans · 1', title:"L'école des licornes", view:'notes', labels:{s:'silence'}, beat:.6, lo:[.55,.75], hi:[1.9,1.35], help:0, tol:[.32,.25], ptol:[.24,.18], preq:[.65,.75], inst:'orchestral_harp', notes:['G4','E4','D4'],
+    intro:"À l'école des licornes, on apprend le nom des rythmes : la noire, et les deux-croches. On le dit, puis on le frappe !",
+    slots:[r('n n n n'),['p:16'],r('n n cc n','cc n n n'),['e:solmisol'],r('cc cc n n','n cc cc n'),['p:16'],['e:solmila'],r('n cc n cc','cc n cc n'),['v:arc2'],r('cc cc cc n'),['e:solmilasol'],['p:16R'],r('n cc cc n','cc n n cc'),['e:solmila','e:lasolmi'],r('n cc n n cc cc n n','cc n cc n n n cc n')]},
+  '6b':{name:'6 ans · 2', title:'La grotte du dragon', view:'notes', labels:{s:'silence'}, beat:.57, lo:[.6,.78], hi:[1.8,1.3], help:0, tol:[.3,.23], ptol:[.22,.17], preq:[.7,.78], inst:'flute', notes:['G4','E4','D4'],
+    intro:"Dans la grotte du dragon, il y a un silence : chut ! Au silence, on ne frappe pas, on ouvre les mains.",
+    slots:[r('n n s n','n s n n'),['p:16'],r('cc s n n','n cc s n'),['e:solmi'],r('n n cc s'),['e:solmila'],['p:16s'],G(8,['n','cc'],['s']),['e:domisol'],G(8,['n','cc'],['s']),['v:arc2'],['p:20'],G(8,['n','cc'],['s']),['e:long5a'],G(8,['n','cc'],['s'])]},
+  // ---------- Niveaux : l'année 1 du Royaume du Silence ----------
+  'N1':{name:'Niveau 1', title:'Le Village', view:'notes', labels:{s:'silence'}, beat:.6, lo:[.72,.8], hi:[1.38,1.25], help:0, tol:[.26,.2], ptol:[.2,.16], preq:[.75,.82], inst:'marimba', notes:['G4','E4','D4'],
+    intro:"Niveau 1, le Village ! Les sons ont disparu du royaume. Nouveaux rythmes : la blanche, et les quatre doubles. Do, ré, mi, fa, sol : chante avec Blanche !",
+    slots:[G(4,['n','cc']),['p:16m4'],r('b n n','n n b'),['e:dore','e:doremi'],G(8,['n','cc','b']),['e:doremi','e:miredo'],r('dd n n n','n n dd n'),['p:16m2'],G(8,['n','cc','b','dd']),['e:doremifa'],G(8,['n','cc','b','dd']),['v:tenir'],['e:doremifasol','e:solfamiredo'],['p:20m4'],G(8,['n','cc','b','dd'])]},
+  'N2':{name:'Niveau 2', title:'La Montagne', view:'notes', labels:{s:'silence'}, beat:.58, lo:[.74,.82], hi:[1.35,1.24], help:0, tol:[.25,.19], ptol:[.19,.15], preq:[.76,.83], inst:'flute', notes:['G4','E4','D4'],
+    intro:"Niveau 2, la Montagne ! Voici la ronde : ron-on-on-de, elle dure quatre temps, comme l'écho qui résonne dans la montagne.",
+    slots:[G(8,['n','cc','b']),['p:16m4'],r('n n b r','r n n b'),['v:tenir'],r('b b r','n cc b r'),['e:doremifasol'],G(8,['n','cc','b','r']),['p:20m4'],G(8,['n','cc','b','dd','r']),['e:solmido','e:domisol'],['v:arc2'],G(8,['n','cc','b','dd','r']),['p:20s'],['e:long5b'],G(8,['n','cc','b','dd','r'])]},
+  'N3':{name:'Niveau 3', title:'La Forêt', view:'notes', beat:.57, lo:[.75,.82], hi:[1.33,1.23], help:0, tol:[.24,.19], ptol:[.19,.15], preq:[.77,.84], inst:'clarinet', notes:['G4','E4','D4'],
+    intro:"Niveau 3, la Forêt ! Le soupir, la demi-pause et la pause : dans la forêt, on écoute aussi les silences.",
+    slots:[G(8,['n','cc','b'],['s']),['p:20s'],r('n n dp','b dp'),['e:domi','e:misol'],G(8,['n','cc','b','dd'],['s','dp']),r('r p','n n b p'),['e:remifa','e:fami'],['p:20m4'],G(8,['n','cc','b','dd','r'],['s','dp','p']),['e:domisolmi'],G(8,['n','cc','b','dd'],['s','dp']),['v:arc2'],['e:long5c'],['p:24s'],G(8,['n','cc','b','dd','r'],['s','dp','p'])]},
+  'N4':{name:'Niveau 4', title:'La Rivière', view:'notes', beat:.55, lo:[.76,.83], hi:[1.32,1.22], help:0, tol:[.23,.18], ptol:[.18,.14], preq:[.78,.85], inst:'violin', notes:['G4','E4','D4'],
+    intro:"Niveau 4, la Rivière ! On rame à trois temps, comme une valse. Voici la blanche pointée, et la noire pointée-croche.",
+    slots:[['p:18m3'],r('bp n n n','n n n bp'),G(6,['n','cc','bp']),['e:doremifasol'],['p:18m3L'],r('np n n','n n np'),G(6,['n','cc','b','bp']),['e:solmido'],['p:18m3R'],G(6,['n','cc','b','bp','np']),['v:arc2'],G(6,['n','cc','dd','bp','np'],['s']),['p:24v'],['e:long5a','e:long5b'],G(6,['n','cc','dd','b','bp','np'],['s'])]},
+  'N5':{name:'Niveau 5', title:'Le Château', view:'notes', beat:.54, lo:[.78,.84], hi:[1.3,1.21], help:0, tol:[.22,.17], ptol:[.17,.14], preq:[.8,.86], inst:'orchestral_harp', notes:['G4','E4','D4'],
+    intro:"Niveau 5, le Château ! Le demi-soupir : et-croche. Toutes les valeurs du royaume se retrouvent pour le grand combat contre le sorcier Chut !",
+    slots:[G(8,['n','cc','b','dd']),['p:20m4'],r('dsc n n','n dsc n'),['e:domisol','e:solmido'],G(8,['n','cc','dsc','b']),['p:20m2'],G(8,['n','cc','dd','dsc','b','np'],['s']),['e:long5a'],G(8,['n','cc','dd','dsc','b','np','r'],['s','dp']),['p:24v'],['e:long5b','e:long5c'],G(8,['n','cc','dd','dsc','b','np','r'],['s','dp']),['v:arc2'],['p:24s'],G(8,['n','cc','dd','dsc','b','np','r'],['s','dp','p'])]}
 };
-// Niveaux 1 à 8 (après les âges) : plus vite, plus long, plus précis
-const NIVEAUX = 8, INSTS = ['marimba','flute','violin','clarinet','orchestral_harp'];
-for (let n=1; n<=NIVEAUX; n++){
-  const L = Math.min(5+n, 10), rest = true, k = (n-1)/(NIVEAUX-1);
-  const R = () => [()=>genRhythm(L, rest)], Rs = () => [()=>genRhythm(Math.max(4,L-2), rest)];
-  CHAPS['N'+n] = {name:'Niveau '+n, beat:+(.58-.12*k).toFixed(2), lo:[.75,.82], hi:[1.33,1.22], help:0,
-    tol:[.24-.06*k,.18-.04*k], ptol:[.18-.04*k,.15-.04*k], preq:[.75,.85], inst:INSTS[n%5], notes:['G4','E4','D4'],
-    intro:`Niveau ${n} ! Plus vite, plus long : montre à Blanche ce que tu sais faire !`,
-    slots:[Rs(),[n>=3?'p:16v':'p:16'],R(),['e:long5a','e:long5b','e:long5c','e:solmilasol'],R(),Rs(),[n>=3?'p:20v':'p:20'],R(),['e:long5a','e:long5b','e:long5c'],R(),['v:arc2'],R(),[n>=2?'p:24v':'p:24'],R(),R()]};
+// Niveaux 6 à 8 : défis (tout mélangé, plus vite, plus long)
+for (let n=6; n<=8; n++){
+  const k = (n-6)/2, all = ['n','cc','dd','dsc','b','bp','np','r'], rs = ['s','dp'];
+  const R = () => [G(n===8?12:8, all, rs)];
+  CHAPS['N'+n] = {name:'Niveau '+n, title:'Défi '+(n-5), view:'notes', beat:+(.52-.04*k).toFixed(2), lo:[.8,.85], hi:[1.25,1.2], help:0,
+    tol:[.2,.16], ptol:[.16,.13], preq:[.82,.88], inst:['marimba','flute','violin'][n-6], notes:['G4','E4','D4'],
+    intro:`Niveau ${n}, défi ! Plus vite, plus long : montre à Blanche ce que tu sais faire !`,
+    slots:[R(),['p:24v'],R(),['e:long5a','e:long5b','e:long5c'],R(),R(),['p:24s'],R(),['e:long5a','e:long5c'],R(),['v:arc2'],R(),['p:24m3v'],R(),R()]};
 }
+const NIVEAUX = 8;
 const ORDER = ['4a','4b','4c','5a','5b','6a','6b', ...Array.from({length:NIVEAUX},(_,i)=>'N'+(i+1))];
 const ROUNDS = 15;
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const chap = () => CHAPS[state.chap] || CHAPS['4a'];
-const newSeq = c => (CHAPS[c]||CHAPS['4a']).slots.map(o => { const x = pick(o); return typeof x === 'function' ? x() : x; });
+const newSeq = c => (CHAPS[c]||CHAPS['4a']).slots.map(o => { const x = typeof o === 'function' ? o : pick(o); return typeof x === 'function' ? x() : x; });
 const slot = () => state.seq?.[state.step] || 'r:n';
 const slotType = () => slot().split(':')[0];
 const slotArg = () => slot().slice(slot().indexOf(':')+1);
-const pat = () => slotType()==='r' ? slotArg().split(' ').filter(Boolean) : [];
-// durées entre les frappes, en temps (un soupir allonge la note d'avant)
-function durs(tk){ const d=[]; tk.forEach(t=>{ if(t==='n')d.push(1); else if(t==='b')d.push(2); else if(t==='cc')d.push(.5,.5); else if(t==='s'&&d.length)d[d.length-1]+=1; }); return d; }
+const pat = () => slotType()==='r' ? slotArg().split(' ').filter(t=>FIGS[t]) : [];
+// instants de toutes les frappes du rythme (en temps) et durée de chaque son
+function onsetsOf(tk){ const on=[], dur=[]; let t=0; tk.forEach(f=>{ const F=FIGS[f]; F.on.forEach((o,k)=>{ on.push(t+o); dur.push((F.on[k+1]??F.len)-o); }); t+=F.len; }); return {on, dur, total:t}; }
+// durées entre les frappes, en temps (les silences allongent la note d'avant)
+function durs(tk){ const {on, total} = onsetsOf(tk); return on.map((t,i)=> (on[i+1] ?? total) - t); }
 const cur = () => durs(pat());
 let BEAT = .75; // secondes par temps (dépend du chapitre)
+
 
 let state = {chap:'4a', step:0, seq:newSeq('4a')};
 let phase = 'intro', taps = [], timer = null, misses = 0;
@@ -429,7 +480,7 @@ function paintWorld(){
   const f = Math.floor(state.step/PER), st = state.step%PER;
   CX.forEach((_,i)=>{ const c=$('c'+i); if(!c) return; c.classList.toggle('free', i < f); c.classList.toggle('crack', i===f && st>=1); c.classList.toggle('crack2', i===f && st>=2); });
   document.querySelectorAll('#rainbow path').forEach((p,i)=>p.classList.toggle('lit', i < f));
-  const pr=$('prog'); if(pr) pr.textContent = `${chap().name} · exercice ${Math.min(state.step+1,ROUNDS)} / ${ROUNDS}`;
+  const pr=$('prog'); if(pr) pr.textContent = `${chap().name} · ${chap().title||''} · exercice ${Math.min(state.step+1,ROUNDS)} / ${ROUNDS}`;
 }
 
 const FLOWER_COLORS = ['#ff7fc8','#ffd34d','#7fd4ff','#b48cff','#ff9e6b'];
@@ -491,14 +542,6 @@ function play(name, t=0, vol=.9, dur=0){
   if (dur) { g.gain.setValueAtTime(vol, t0 + Math.max(.05, dur-.09)); g.gain.linearRampToValueAtTime(0, t0 + dur); src.stop(t0 + dur + .05); }
   return src;
 }
-// chaque chapitre a son instrument ; chaque figure sonne avec sa vraie durée
-// (blanche = longue, noire = un temps, deux croches = deux notes courtes identiques)
-function figAt(i){ for(const g of groups(pat())){ if(g.idx.includes(i)) return {t:g.t, second:g.t==='cc'&&g.idx[1]===i}; } return {t:'n'}; }
-function figSound(i){
-  const f = figAt(i), C = chap();
-  const beats = f.t==='b' ? 2 : f.t==='cc' ? .5 : 1;
-  play(C.inst+'-'+C.notes[state.step % C.notes.length], 0, .95, beats*BEAT*.94);
-}
 function win(){ ['celesta-C5','celesta-E5','celesta-G5','celesta-C6'].forEach((n,i)=>play(n,i*.11,.8)); }
 function chimes(){ ['glockenspiel-C6','glockenspiel-E6','glockenspiel-G6','glockenspiel-C7'].forEach((n,i)=>play(n,i*.07,.55)); }
 function oops(){ play('orchestral_harp-E4',0,.55); play('orchestral_harp-C4',.25,.55); }
@@ -510,51 +553,85 @@ function finale(){
 
 // ---- étoiles du rythme
 // regroupe le rythme en figures : noire, blanche, deux croches
+// ---- les valeurs rythmiques à l'écran : trois façons de les montrer selon l'âge
+//   'dots'  (4 ans)  : de simples ronds, gros = un pas, deux petits = deux pas rapides, sans nom
+//   'words' (5 ans)  : les mêmes ronds avec un nom d'animal dit puis frappé (chat, sou-ris)
+//   'notes' (6 ans+) : les vraies notes-personnages, avec leur nom
+const WORDS = {n:['chat','loup','ours'], cc:['sou-ris','la-pin','pou-let'], s:['chut']};
+const word = t => (WORDS[t]||['?'])[state.step % (WORDS[t]||['?']).length];
+const label = t => (chap().labels && chap().labels[t]) || FIGS[t].name;
+const slug = k => k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();
 function groups(tk){
   let i=0, k=0;
-  return tk.map(t=>{
-    if(t==='cc'){ const g={t,name:'deux croches',idx:[i,i+1]}; i+=2; return g; }
-    if(t==='s') return {t,name:'soupir',idx:[],rid:k++};
-    return {t,name:t==='b'?'blanche':'noire',idx:[i++]};
-  });
+  return tk.map(t=>{ const F = FIGS[t] || FIGS.n, g = {t, name: label(t), idx: F.on.map(()=>i++)}; if (!F.on.length) g.rid = k++; return g; });
 }
 // une note-personnage : vraie forme (tête + hampe), avec des yeux et un sourire
-function note(i, x, kind){
-  const full = kind !== 'blanche';
+function note(i, x, o={}){
+  const full = !o.hollow, stem = o.stem !== false;
   const eyes = full
     ? `<circle cx="${x-7}" cy="86" r="4.2" fill="#fff"/><circle cx="${x+4}" cy="82" r="4.2" fill="#fff"/><circle cx="${x-6}" cy="87" r="2.1" fill="#2a1b5c"/><circle cx="${x+5}" cy="83" r="2.1" fill="#2a1b5c"/>`
     : `<circle cx="${x-7}" cy="86" r="2.6" fill="#2a1b5c"/><circle cx="${x+4}" cy="82" r="2.6" fill="#2a1b5c"/>`;
   return `<g class="nt" id="s${i}">
-    <rect x="${x+12}" y="14" width="5.5" height="72" rx="2.7" class="ink"/>
-    <ellipse cx="${x}" cy="88" rx="18" ry="13" transform="rotate(-20 ${x} 88)" class="${full?'ink':'hol'}"/>
+    ${stem ? `<rect x="${x+12}" y="14" width="5.5" height="72" rx="2.7" class="ink"/>` : ''}
+    ${o.flag ? `<path d="M${x+17} 16 c3 14 19 16 13 38" class="inkS" stroke-width="5"/>` : ''}
+    <ellipse cx="${x}" cy="88" rx="${stem?18:22}" ry="13" transform="rotate(-20 ${x} 88)" class="${full?'ink':'hol'}"/>
+    ${o.dot ? `<circle cx="${x+30}" cy="84" r="5" class="ink"/>` : ''}
     ${eyes}
     <circle cx="${x-12}" cy="93" r="3" fill="#ff8fcf" opacity=".85"/>
     <path d="M${x-6} 94 q5 4 10 -2" stroke="${full?'#fff':'#2a1b5c'}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   </g>`;
 }
+const zz = `<text x="26" y="24" class="zz">z</text><text x="34" y="12" class="zz" font-size="10">z</text>`;
+const SV = (w, inner) => `<svg width="${Math.round(w*1.07)}" height="118" viewBox="0 0 ${w} 110">${inner}</svg>`;
+function figSVG(g){
+  const [a,b,c,d] = g.idx;
+  switch (g.t) {
+    case 'n':  return SV(62, note(a,26));
+    case 'b':  return SV(62, note(a,26,{hollow:true}));
+    case 'bp': return SV(76, note(a,26,{hollow:true, dot:true}));
+    case 'r':  return SV(64, note(a,30,{hollow:true, stem:false}));
+    case 'cc': return SV(112, `<rect x="38" y="12" width="57" height="10" rx="3" class="ink beam"/>${note(a,26)}${note(b,77)}`);
+    case 'dd': return SV(140, `<rect x="34" y="12" width="89" height="9" rx="3" class="ink beam"/><rect x="34" y="27" width="89" height="9" rx="3" class="ink beam"/>${note(a,22)}${note(b,50)}${note(c,78)}${note(d,106)}`);
+    case 'np': return SV(112, `${note(a,26,{dot:true})}${note(b,82,{flag:true})}`);
+    case 'dsc':return SV(100, `<g class="nt" id="r${g.rid??'x'+a}"><path d="M14 44 q10 6 20 -8 L22 78" class="inkS"/><circle cx="16" cy="42" r="5" class="ink"/></g>${note(a,64,{flag:true})}`);
+    case 's':  return SV(44, `<g class="nt" id="r${g.rid}"><path d="M12 30 L27 48 L15 62 L29 78 C16 72 9 82 19 96" class="inkS"/>${zz}</g>`);
+    case 'dp': return SV(60, `<g class="nt" id="r${g.rid}"><path d="M6 72 H54" class="inkS" stroke-width="3"/><rect x="16" y="58" width="28" height="14" class="ink"/>${zz}</g>`);
+    case 'p':  return SV(60, `<g class="nt" id="r${g.rid}"><path d="M6 50 H54" class="inkS" stroke-width="3"/><rect x="16" y="50" width="28" height="14" class="ink"/>${zz}</g>`);
+  }
+  return SV(62, note(a,26));
+}
+// ronds (4-5 ans) : gros rond = un pas, deux petits ronds = deux pas rapides, rond vide = silence
+function dotSVG(g){
+  const face = (x,y,r) => `<circle cx="${x-r*.3}" cy="${y-r*.15}" r="${r*.16}" fill="#fff"/><circle cx="${x+r*.3}" cy="${y-r*.15}" r="${r*.16}" fill="#fff"/><path d="M${x-r*.3} ${y+r*.3} q${r*.3} ${r*.25} ${r*.6} 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if (g.t==='cc') return SV(96, `<g class="nt" id="s${g.idx[0]}"><circle cx="26" cy="70" r="17" class="rd"/>${face(26,70,17)}</g><g class="nt" id="s${g.idx[1]}"><circle cx="70" cy="70" r="17" class="rd"/>${face(70,70,17)}</g>`);
+  if (g.t==='s')  return SV(64, `<g class="nt" id="r${g.rid}"><circle cx="32" cy="64" r="24" class="rdh"/>${zz}</g>`);
+  return SV(64, `<g class="nt" id="s${g.idx[0]}"><circle cx="32" cy="64" r="27" class="rd"/>${face(32,64,27)}</g>`);
+}
 function drawStars(){
+  const v = chap().view || 'notes';
   $('stars').innerHTML = groups(pat()).map(g=>{
-    let svg;
-    if (g.t==='s') {
-      // le soupir : il dort, c'est le silence
-      svg = `<svg width="48" height="118" viewBox="0 0 44 110"><g class="nt" id="r${g.rid}">
-        <path d="M12 30 L27 48 L15 62 L29 78 C16 72 9 82 19 96" class="inkS"/>
-        <text x="26" y="24" class="zz">z</text><text x="34" y="12" class="zz" font-size="10">z</text></g></svg>`;
-    } else if (g.idx.length > 1) {
-      // deux croches qui se tiennent par la main : la barre qui les relie
-      svg = `<svg width="120" height="118" viewBox="0 0 112 110"><rect x="38" y="12" width="57" height="10" rx="3" class="ink beam"/>${note(g.idx[0],26,'croche')}${note(g.idx[1],77,'croche')}</svg>`;
-    } else {
-      svg = `<svg width="67" height="118" viewBox="0 0 62 110">${note(g.idx[0],26,g.name)}</svg>`;
-    }
-    return `<div class="grp">${svg}<span>${g.name}</span></div>`;
+    const svg = v === 'notes' ? figSVG(g) : dotSVG(g);
+    const lab = v === 'notes' ? g.name : v === 'words' ? word(g.t) : '';
+    return `<div class="grp">${svg}<span>${lab}</span></div>`;
   }).join('');
   fitStars();
+}
+// chaque chapitre a son instrument ; chaque note sonne avec sa vraie durée (deux-croches : deux sons identiques)
+function figSound(i){
+  const {dur} = onsetsOf(pat()), C = chap();
+  play(C.inst+'-'+C.notes[state.step % C.notes.length], 0, .95, (dur[i]||1)*BEAT*.94);
 }
 // la rangée de notes rétrécit d'un bloc pour toujours tenir sur une ligne, sans déborder
 function fitStars(){
   const s=$('stars'); if(!s) return;
-  s.style.zoom=1;
+  s.style.zoom=1; s.style.flexWrap=''; s.style.width=''; s.style.rowGap='';
   const nat=s.offsetWidth, av=$('pad').clientWidth-40;
+  if (nat > av*1.45) {          // rythme long : sur plusieurs lignes plutôt qu'en tout petit, sans dépasser la hauteur
+    const avH = $('pad').clientHeight - 150;
+    s.style.flexWrap='wrap'; s.style.rowGap='6px';
+    for (const z of [.85,.75,.66,.58,.5,.44]) { s.style.zoom=1; s.style.width=Math.floor(av/z)+'px'; if (s.offsetHeight*z <= avH || z===.44) { s.style.zoom=z; break; } }
+    return;
+  }
   s.style.zoom = nat>av ? (av/nat).toFixed(3) : 1;
 }
 addEventListener('resize', fitStars);
@@ -570,7 +647,10 @@ function pickVoice(){ try{
 try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){}
 // ---- la voix : fichiers enregistrés dans voix/ (voix IA naturelle) s'ils existent,
 // sinon la voix de synthèse de l'appareil. Chaque phrase a un identifiant = nom du fichier.
-const FIG = {n:'Noire', b:'Blanche', cc:'Deux croches', s:'Soupir'};
+const cap1 = w => w.charAt(0).toUpperCase()+w.slice(1);
+const FIG = Object.fromEntries(Object.entries(FIGS).map(([k,F])=>[k, cap1(F.say)]));
+FIG.sil = 'Silence';
+const figSay = t => t==='s' && label('s')==='silence' ? FIG.sil : FIG[t];
 const NUM = {2:'deux',3:'trois',4:'quatre',5:'cinq',6:'six'};
 const fewText = n => `Il manque des notes ! Il fallait taper ${NUM[n]||n} fois. Compte bien les notes !`;
 const VOIX = {};   // identifiant -> texte (rempli plus bas, une fois toutes les phrases connues)
@@ -581,7 +661,9 @@ function buildVoix(){
   add('bonjour',"Bonjour ! Je suis Blanche, la licorne musicienne. Quel âge as-tu ? Touche le chiffre de ton âge.");
   add('rebonjour',"Re-bonjour ! C'est Blanche. On reprend l'aventure là où on s'était arrêtés ? Touche le gros bouton jaune.");
   Object.entries(CHAPS).forEach(([k,c])=>add('intro-'+k, c.intro));
-  Object.entries(NEW).forEach(([k,t])=>add('nouveau-'+k, t));
+  Object.entries(NEW).forEach(([k,t])=>add('nouveau-'+slug(k), t));
+  Object.entries(NEW_W).forEach(([k,t])=>add('nouveau-mot-'+k, t));
+  Object.values(WORDS).flat().forEach(w=>add('mot-'+slug(w), cap1(w)));
   add('ecoute','Écoute :');
   Object.entries(FIG).forEach(([k,t])=>add('figure-'+k, t));
   add('a-toi','À toi !');
@@ -630,7 +712,7 @@ function speak(text, then, onstart){
     next(); return;
   }
   // 2) sinon la voix de synthèse
-  const figs = new Set(Object.values(FIG));
+  const figs = new Set([...Object.values(FIG), ...Object.values(WORDS).flat().map(cap1)]);
   const line = parts.map((p,i)=> figs.has(p) ? p + (figs.has(parts[i+1]) ? ',' : '.') : p).join(' ');
   try{
     if(!window.speechSynthesis) return go();
@@ -657,23 +739,40 @@ function setTap(active){
 // ---- la voix qui guide l'enfant (il ne sait pas encore lire)
 const PRAISE = ['Bravo !','Super !','Génial !','Magnifique !','Bien joué !','Trop fort !'];
 const NEW = {
-  n:"Voici la noire. Une noire, c'est un pas de Blanche.",
-  b:"Voici la blanche. Elle est longue : elle dure deux pas. Attends bien avant la note suivante.",
-  cc:"Voici les deux croches. Elles vont vite, deux fois plus vite que la noire : ti-ti !",
-  s:"Voici le soupir. Chut ! Au soupir, on ne tape pas, on attend un pas en silence."
+  'noire':"Voici la noire. Une noire, c'est un pas de Blanche. On dit : noire.",
+  'deux-croches':"Voici les deux-croches : deux notes rapides, dans un seul pas. On dit : deux-croches.",
+  'silence':"Voici le silence. Chut ! Au silence, on ne frappe pas : on ouvre les mains et on attend un pas.",
+  'soupir':"Le silence d'un temps s'appelle le soupir. Chut, on ne frappe pas.",
+  'blanche':"Voici la blanche. Elle est longue : elle dure deux temps. On dit : blan-che.",
+  'quatre doubles':"Voici les quatre doubles : quatre notes très rapides dans un seul pas. On dit : qua-tre-dou-bles.",
+  'ronde':"Voici la ronde. Elle dure quatre temps. On dit : ron-on-on-de.",
+  'blanche pointée':"Voici la blanche pointée : le point ajoute un temps. Elle dure trois temps.",
+  'noire pointée, croche':"Voici la noire pointée et sa croche : une note longue, puis une toute petite.",
+  'demi-soupir, croche':"Voici le demi-soupir : un petit silence, puis une croche. On dit : et-croche.",
+  'demi-pause':"Voici la demi-pause : un silence de deux temps. Elle est posée sur la ligne.",
+  'pause':"Voici la pause : un silence de quatre temps. Elle est accrochée sous la ligne."
 };
+const NEW_W = {n:"Un mot court, comme chat : un pas.", cc:"Un mot en deux morceaux rapides, comme sou-ris : deux petits pas."};
 let seen = new Set();
+function loadSeen(){ try{ return new Set(JSON.parse(localStorage.getItem('blanche-vus')||'[]')); }catch(e){ return new Set(); } }
+function saveSeen(){ try{ localStorage.setItem('blanche-vus', JSON.stringify([...seen])); }catch(e){} }
 // infos sur chaque frappe : la figure qu'elle commence, et s'il y a un soupir juste après
-function onsetInfo(tk){ const o=[]; tk.forEach(t=>{ if(t==='n')o.push({t:'n'}); else if(t==='b')o.push({t:'b'}); else if(t==='cc')o.push({t:'c'},{t:'c'}); else if(t==='s'&&o.length)o[o.length-1].rest=true; }); return o; }
+function onsetInfo(tk){ const o=[]; tk.forEach(t=>{ const F=FIGS[t]; if (!F.on.length) { if (o.length) o[o.length-1].rest=true; } else F.on.forEach(()=>o.push({t})); }); return o; }
 const DIAG = {
   'a-toi-tape':"C'est à toi ! Tape sur la grosse étoile.",
   'trop-vite':"Trop vite ! Écoute bien, et tape aussi lentement que la fée.",
   'trop-lent':"Un peu trop lent ! Suis bien la musique de la fée.",
-  'soupir':"Attention au soupir ! Au soupir, on ne tape pas : on attend un pas, chut.",
+  'soupir':"Attention au silence ! Là, on ne tape pas : on attend, chut.",
   'blanche':"La blanche est longue ! Attends plus longtemps avant de taper la note d'après.",
   'croches':"Les deux croches vont vite : ti-ti ! Tape-les plus vite, comme deux petites gouttes.",
   'noire':"La noire est plus longue que les croches. Prends ton temps sur la noire.",
   'regulier':"Tape bien régulièrement, comme les pas de Blanche : un, deux, trois, quatre.",
+  'longue':"Cette note est longue ! Attends plus longtemps avant de taper la suivante.",
+  'doubles':"Les quatre doubles vont très vite : qua-tre-dou-bles ! Tape-les plus vite.",
+  'pointee':"Écoute bien la noire pointée : longue, puis toute petite. Noire pointée, croche.",
+  'demisoupir':"Au demi-soupir, on attend un tout petit peu avant la croche : et-croche !",
+  'vite':"Les deux petits ronds vont vite, dans un seul pas. Tape-les plus vite !",
+  'lent':"Le gros rond est plus long que les petits. Prends ton temps.",
   'attendu':"Tu as attendu un peu trop longtemps entre deux notes. Tape plus régulièrement.",
   'rapide':"C'était trop rapide entre deux notes. Tape plus régulièrement.",
   'encore':'Encore une fois !'
@@ -687,10 +786,15 @@ function diagnose(kind, data){
   if (kind==='slow') return DIAG['trop-lent'];
   if (kind==='shape') {
     const {i, ratio} = data, f = onsetInfo(tk)[i] || {t:'n'};
+    const names = (chap().view||'notes') === 'notes';
     if (f.rest && ratio < 1) return DIAG.soupir;
     if (f.t==='b' && ratio < 1) return DIAG.blanche;
-    if (f.t==='c' && ratio > 1) return DIAG.croches;
-    if (f.t==='n' && ratio < 1 && tk.includes('cc')) return DIAG.noire;
+    if ((f.t==='r' || f.t==='bp') && ratio < 1) return DIAG.longue;
+    if (f.t==='cc' && ratio > 1) return names ? DIAG.croches : DIAG.vite;
+    if (f.t==='dd' && ratio > 1) return DIAG.doubles;
+    if (f.t==='np') return DIAG.pointee;
+    if (f.t==='dsc') return DIAG.demisoupir;
+    if (f.t==='n' && ratio < 1 && tk.some(x=>x==='cc'||x==='dd')) return names ? DIAG.noire : DIAG.lent;
     if (tk.every(t=>t==='n')) return DIAG.regulier;
     return ratio > 1 ? DIAG.attendu : DIAG.rapide;
   }
@@ -710,25 +814,31 @@ function listen(){
   phase='listen'; taps=[]; setTap(false); drawStars(); say('Écoute…');
   const tk = pat();
   // une figure jamais vue : on la présente d'abord
-  const fresh = [...new Set(tk)].filter(t=>NEW[t] && !seen.has(t)); fresh.forEach(t=>seen.add(t));
-  const parts = [...fresh.map(t=>NEW[t]), ...(fresh.length ? ['Écoute :'] : []), ...groups(tk).map(g=>FIG[g.t])];
+  const v = chap().view || 'notes';
+  let parts = [];
+  if (v === 'notes') {          // une notion jamais vue : on la présente d'abord (une seule fois)
+    const fresh = [...new Set(tk.map(label))].filter(l=>NEW[l] && !seen.has(l)); fresh.forEach(l=>seen.add(l)); saveSeen();
+    parts = [...fresh.map(l=>NEW[l]), ...(fresh.length ? ['Écoute :'] : []), ...tk.map(figSay)];
+  } else if (v === 'words') {   // 5 ans : les noms d'animaux, dits puis frappés
+    const fresh = [...new Set(tk)].filter(t=>NEW_W[t] && !seen.has('w-'+t)); fresh.forEach(t=>seen.add('w-'+t)); saveSeen();
+    parts = [...fresh.map(t=>NEW_W[t]), ...tk.map(t=>cap1(word(t)))];
+  }
+  if (!parts.length) return later(()=>{ if(phase==='listen') demo(tk); }, 400);
   speak(parts, ()=>{ if(phase==='listen') demo(tk); });
 }
 function demo(tk){
   $('world').classList.add('glow');
-  let t = .4;
-  groups(tk).forEach(g=>{
-    if (g.t==='s') { const at=t; later(()=>light('r'+g.rid, BEAT*900, true), at*1000); t += BEAT; return; }
-    const d = g.t==='b' ? 2 : g.t==='cc' ? .5 : 1;
-    g.idx.forEach(i=>{ const at=t; later(()=>{ figSound(i); light(i, Math.min(d*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, at*1000); t += d*BEAT; });
-  });
+  const t0 = .4, {on, dur, total} = onsetsOf(tk);
+  on.forEach((t,i)=> later(()=>{ figSound(i); light(i, Math.min(dur[i]*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, (t0+t*BEAT)*1000));
+  let t = 0;
+  groups(tk).forEach(g=>{ const F = FIGS[g.t]; if (g.rid !== undefined) { const at = t; later(()=>light('r'+g.rid, F.len*BEAT*900, true), (t0+at*BEAT)*1000); } t += F.len; });
   later(()=>{
     $('world').classList.remove('glow');
     phase='play'; say('À toi !'); setTap(true);
     play('glockenspiel-G6',0,.45); play('glockenspiel-C7',.14,.45);
     if (/^4/.test(state.chap)) later(()=>{ if(phase==='play' && !taps.length) speak('À toi !'); }, 350);
     armIdle();
-  }, (t+.15)*1000);
+  }, (t0+total*BEAT+.15)*1000);
 }
 
 function tap(){
@@ -852,7 +962,7 @@ function begin(){
   if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); saveNow(); }
   BEAT = chap().beat;
   paintWorld();
-  misses = 0; seen = new Set({'4a':[], '4b':['n'], '4c':['n','b']}[state.chap] || ['n','b','cc']);
+  misses = 0; seen = loadSeen();
   $('start').style.display='none'; $('pausebtn').hidden = false;
   phase='intro';
   const go = () => { if (state.step===0) speak(chap().intro, ()=>listen()); else listen(); };
@@ -1073,9 +1183,9 @@ function vsuccess(helped, loud){
 // ================= CHAPITRE « L'ÉCHO » : rechanter les notes de Blanche =================
 // Une note : on compare la hauteur (à l'octave près : un enfant chante souvent plus haut).
 // Plusieurs notes : on compare les écarts entre les notes (on peut partir de n'importe quelle hauteur).
-const NOTE_HZ = {D4:293.66, E4:329.63, G4:392.00, A4:440.00};
-const NOTE_FR = {D4:'ré', E4:'mi', G4:'sol', A4:'la'};
-const NOTE_Y  = {D4:76, E4:70, G4:58, A4:52};          // position sur la portée
+const NOTE_HZ = {C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00};
+const NOTE_FR = {C4:'do', D4:'ré', E4:'mi', F4:'fa', G4:'sol', A4:'la'};
+const NOTE_Y  = {C4:82, D4:76, E4:70, F4:64, G4:58, A4:52};          // position sur la portée
 const EEX = {
   sol:       {n:['G4'],             say:"Écoute la note de Blanche, puis chante la même : paa."},
   mi:        {n:['E4'],             say:"Une autre note. Chante-la comme Blanche : paa."},
@@ -1091,7 +1201,21 @@ const EEX = {
   solmire:   {n:['G4','E4','D4'],   say:"Trois notes qui descendent l'escalier."},
   long5a:    {n:['G4','E4','A4','G4','E4'], say:"Un écho de cinq notes. Écoute bien jusqu'au bout !"},
   long5b:    {n:['D4','E4','G4','A4','G4'], say:"Cinq notes qui montent, puis redescendent un peu."},
-  long5c:    {n:['G4','A4','G4','E4','D4'], say:"Cinq notes : on monte un peu, puis on descend jusqu'en bas."}
+  long5c:    {n:['G4','A4','G4','E4','D4'], say:"Cinq notes : on monte un peu, puis on descend jusqu'en bas."},
+  misolmi:   {n:['E4','G4','E4'],   say:"Trois notes : le coucou monte, puis redescend."},
+  lasolmi:   {n:['A4','G4','E4'],   say:"Trois notes qui descendent : pa, pa, pa."},
+  dore:      {n:['C4','D4'],        say:"Deux notes du Village : do, ré. Chante-les avec Blanche."},
+  doremi:    {n:['C4','D4','E4'],   say:"Do, ré, mi : trois notes qui montent l'escalier."},
+  miredo:    {n:['E4','D4','C4'],   say:"Mi, ré, do : on redescend l'escalier."},
+  doremifa:  {n:['C4','D4','E4','F4'], say:"Do, ré, mi, fa : quatre marches !"},
+  doremifasol:{n:['C4','D4','E4','F4','G4'], say:"Do, ré, mi, fa, sol : tout l'escalier du Village !"},
+  solfamiredo:{n:['G4','F4','E4','D4','C4'], say:"Sol, fa, mi, ré, do : on redescend tout l'escalier."},
+  domisol:   {n:['C4','E4','G4'],   say:"Do, mi, sol : trois notes qui sautent, comme un cabri dans la montagne."},
+  solmido:   {n:['G4','E4','C4'],   say:"Sol, mi, do : on saute vers le bas."},
+  domi:      {n:['C4','E4'],        say:"Une tierce : do, mi. On saute une marche."},
+  remifa:    {n:['D4','E4','F4'],   say:"Ré, mi, fa : trois notes voisines, des secondes."},
+  fami:      {n:['F4','E4','D4','F4'], say:"Fa, mi, ré, puis on remonte à fa."},
+  domisolmi: {n:['C4','E4','G4','E4'], say:"Do, mi, sol, mi : des tierces, on saute les marches."}
 };
 const NB = {2:'deux',3:'trois',4:'quatre'};
 const EDIAG = {
@@ -1112,7 +1236,7 @@ function drawStaff(){
   const ns = eex().n, W = 40 + ns.length*48;
   const lines = [70,58,46,34,22].map(y=>`<path d="M6 ${y} H${W-6}" stroke="#111" stroke-width="1.6"/>`).join('');
   const heads = ns.map((k,i)=>{ const x = 36 + i*48, y = NOTE_Y[k];
-    return `<g class="nt" id="s${i}"><rect x="${x+8}" y="${y-36}" width="3.2" height="36" rx="1.5" fill="#111"/><ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" transform="rotate(-20 ${x} ${y})" fill="#111"/></g>`; }).join('');
+    return `<g class="nt" id="s${i}">${k==='C4'?`<path d="M${x-16} 82 H${x+16}" stroke="#111" stroke-width="1.6"/>`:''}<rect x="${x+8}" y="${y-36}" width="3.2" height="36" rx="1.5" fill="#111"/><ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" transform="rotate(-20 ${x} ${y})" fill="#111"/></g>`; }).join('');
   const names = ns.map((k,i)=>`<text x="${36+i*48}" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#5a4a99">${NOTE_FR[k]}</text>`).join('');
   $('stars').innerHTML = `<div class="grp"><svg width="${W*1.3}" height="${112*1.3}" viewBox="0 0 ${W} 112">${lines}${heads}${names}</svg></div>`;
   fitStars();
@@ -1197,49 +1321,78 @@ function ejudge(fr, peak){
 // en pardonnant un retard ou une avance réguliers (seule la régularité avec la musique compte).
 const PDIAG = {
   consigne:"Danse avec Blanche ! Regarde l'étoile : elle saute à chaque pas. Tape sur l'étoile en même temps qu'elle, jusqu'à la fin de la musique.",
+  arret:"Attention : quand la musique s'arrête, on s'arrête aussi, comme une statue ! Et on repart avec la musique.",
+  lent:"Cette musique est lente : Blanche marche tout doucement.",
+  rapide:"Cette musique est rapide : Blanche court !",
+  accel:"Écoute bien : la musique va accélérer !",
+  valse:"On danse à trois temps, comme une valse : le premier pas est plus fort. Un, deux, trois.",
+  deux:"On marche à deux temps : un, deux. Le premier pas est plus fort.",
+  quatre:"On compte quatre pas : un, deux, trois, quatre. Le premier pas est plus fort.",
   trop:"Tape seulement sur les pas de Blanche, pas plus vite !",
   peu:"Tape à chaque pas, sans t'arrêter, jusqu'à la fin de la musique !",
+  statue:"Quand la musique s'arrête, on ne tape plus : on fait la statue !",
   decale:"Écoute bien la musique, et tape pile avec elle."
 };
 const MELO = ['G4','E4','G4','E4','A4','G4','E4','D4','E4','G4','A4','G4','E4','D4','E4','G4'];
-let pSrcs = [], pBeats = [], pTaps = [], pEnd = 0;
+const MELO3 = ['G4','E4','E4','A4','G4','G4','E4','D4','D4','E4','G4','G4'];
+let pSrcs = [], pSlots = [], pBeats = [], pTaps = [], pEnd = 0, pB = 750;
 function stopPulse(){ pSrcs.forEach(s=>{ try{ s.stop(); }catch(e){} }); pSrcs = []; $('uni')?.classList.remove('dance'); }
-function drawPulse(n){
-  $('stars').innerHTML = `<div class="grp"><div class="dots">${Array.from({length:n},(_,i)=>`<i id="pd${i}"></i>`).join('')}</div><span>${n} pas</span></div>`;
+// 'p:16m3L' → 16 pas, mesure à 3 temps, lent.  s = arrêts, L = lent, R = rapide, v = accélère, m2/m3/m4 = mesure
+function popts(){
+  const a = slotArg(), n = parseInt(a) || 8, m = (a.match(/m(\d)/)||[])[1];
+  const o = {n, stop:/s/.test(a), mult: /L/.test(a) ? 1.3 : /R/.test(a) ? .78 : 1, vary:/v/.test(a), meter: m ? +m : 0};
+  // marcher et s'arrêter : 4 pas, 2 temps de statue, 4 pas… (on finit toujours en marchant)
+  o.stops = Array.from({length:n}, (_,i)=> o.stop && i%6 >= 4 && i < n-2);
+  return o;
+}
+function drawPulse(o){
+  const lab = o.stop ? 'marche… et statue !' : o.meter ? `${o.n} pas, à ${o.meter} temps` : `${o.n} pas`;
+  $('stars').innerHTML = `<div class="grp"><div class="dots">${Array.from({length:o.n},(_,i)=>
+    `<i id="pd${i}" class="${o.stops[i]?'stop':''} ${o.meter && i%o.meter===0 ? 'acc':''}"></i>`).join('')}</div><span>${lab}</span></div>`;
   fitStars();
 }
 function plisten(){
   clearTimeout(timer); stopListening(); stopPulse();
   phase='listen'; taps=[]; pTaps=[]; setTap(false);
-  const n = parseInt(slotArg()) || 8;
-  drawPulse(n); say('Danse avec Blanche !');
-  speak(PDIAG.consigne, ()=>{ if(phase==='listen') pplay(n, /v/.test(slotArg())); });
+  const o = popts();
+  drawPulse(o); say('Danse avec Blanche !');
+  const extra = [o.stop && PDIAG.arret, o.mult>1 && PDIAG.lent, o.mult<1 && PDIAG.rapide, o.vary && PDIAG.accel,
+                 o.meter===3 && PDIAG.valse, o.meter===2 && PDIAG.deux, o.meter===4 && PDIAG.quatre].filter(Boolean);
+  if (misses) return later(()=>{ if(phase==='listen') pplay(o); }, 300);   // après un raté : la musique repart tout de suite
+  speak([PDIAG.consigne, ...extra], ()=>{ if(phase==='listen') pplay(o); });
 }
-function pplay(n, vary){
-  const a = audio(), intro = 4, total = intro + n;
+function pplay(o){
+  const a = audio(), intro = o.meter===3 ? 3 : 4, total = intro + o.n, beat = BEAT * o.mult;
   const lat = (a.outputLatency || 0) + (a.baseLatency || 0);
   const times = []; let t = a.currentTime + .35;
-  for (let i=0;i<total;i++){ times.push(t); t += BEAT * (vary && i >= intro + n/2 ? .86 : 1); }  // « v » : ça accélère à mi-chemin
-  const a0 = a.currentTime, p0 = performance.now();
+  for (let i=0;i<total;i++){ times.push(t); t += beat * (o.vary && i >= intro + o.n/2 ? .86 : 1); }  // « v » : ça accélère à mi-chemin
+  const a0 = a.currentTime, p0 = performance.now(), mel = o.meter===3 ? MELO3 : MELO;
   times.forEach((tt,i)=>{
-    const dt = tt - a0, b = (times[i+1]||tt+BEAT) - tt;
-    if (i < intro) pSrcs.push(play(i===intro-1 ? 'glockenspiel-C7' : 'glockenspiel-G6', dt, .45));      // décompte 1-2-3-4
-    pSrcs.push(play(i%2 ? 'orchestral_harp-E3' : 'orchestral_harp-C3', dt, .8, b*.9));                  // la basse, sur chaque pas
-    if (i >= intro) pSrcs.push(play('flute-'+MELO[(i-intro)%MELO.length], dt, .65, b*.85));            // la mélodie
-    later(()=>beatFx(i-intro, i < intro ? intro-i : 0), dt*1000);
+    const dt = tt - a0, b = (times[i+1]||tt+beat) - tt, j = i - intro, stop = j >= 0 && o.stops[j];
+    if (i < intro) pSrcs.push(play(i===intro-1 ? 'glockenspiel-C7' : 'glockenspiel-G6', dt, .45));      // décompte
+    if (!stop) {
+      const acc = o.meter ? (j<0 ? i : j) % o.meter === 0 : i%2 === 0;
+      pSrcs.push(play(acc ? 'orchestral_harp-C3' : 'orchestral_harp-E3', dt, o.meter ? (acc ? 1 : .5) : .8, b*.9));  // la basse
+      if (j >= 0) pSrcs.push(play('flute-'+mel[j%mel.length], dt, .65, b*.85));                                      // la mélodie
+    }
+    later(()=>beatFx(j, i < intro ? intro-i : 0, stop), dt*1000);
   });
-  pBeats = times.slice(intro).map(tt => p0 + (tt - a0 + lat)*1000);
-  pEnd = p0 + (t - a0)*1000;
+  pSlots = times.slice(intro).map((tt,j) => ({t: p0 + (tt - a0 + lat)*1000, j, stop: o.stops[j]}));
+  pBeats = pSlots.filter(s=>!s.stop).map(s=>s.t);
+  pB = beat*1000; pEnd = p0 + (t - a0)*1000;
   phase = 'play'; setTap(true); say('Regarde l\'étoile…');
-  const u = $('uni'); u.style.setProperty('--bd', (BEAT*2)+'s'); u.classList.remove('hop','twirl','wiggle'); u.classList.add('dance');
+  const u = $('uni'); u.style.setProperty('--bd', (beat*2)+'s'); u.classList.remove('hop','twirl','wiggle'); u.classList.add('dance');
   later(pend, (t - a0 + .5)*1000);
 }
-function beatFx(j, count){
-  const t = $('tap'); t.classList.remove('beat'); void t.offsetWidth; t.classList.add('beat');
-  if (count) { say(count===1 ? 'À toi !' : 'Regarde l\'étoile… ' + (5-count)); return; }
-  if (j === 0) say('Tape avec l\'étoile !');
+function beatFx(j, count, stop){
+  const t = $('tap'), u = $('uni');
+  if (count) { t.classList.remove('beat'); void t.offsetWidth; t.classList.add('beat'); say(count===1 ? 'À toi !' : 'Regarde l\'étoile… ' + (5-count)); return; }
   document.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));
   $('pd'+j)?.classList.add('now');
+  if (stop) { u.classList.remove('dance'); t.classList.remove('beat'); say('Chut… statue !'); return; }
+  if (!u.classList.contains('dance') && phase==='play') { u.classList.add('dance'); say('Et ça repart !'); }
+  else if (j === 0) say('Tape avec l\'étoile !');
+  t.classList.remove('beat'); void t.offsetWidth; t.classList.add('beat');
   sparkle(150+Math.random()*160, 348, '#fff6c2', 3, 22);
 }
 function pulseTap(){
@@ -1248,20 +1401,25 @@ function pulseTap(){
   const now = performance.now(); pTaps.push(now);
   $('tapwrap').classList.remove('turn');
   $('tap').classList.add('hit'); later(()=>$('tap').classList.remove('hit'),90);
-  let j = -1, best = 1e9;
-  pBeats.forEach((b,i)=>{ const d = Math.abs(now-b); if (d < best) { best = d; j = i; } });
-  if (j >= 0 && best < BEAT*1000*.3) { $('pd'+j)?.classList.add('hit'); sparkle(316,128,'#ffd34d',5,36); }
+  let s = null, best = 1e9;
+  pSlots.forEach(x=>{ const d = Math.abs(now-x.t); if (d < best) { best = d; s = x; } });
+  if (s && best < pB*.3) { $('pd'+s.j)?.classList.add(s.stop ? 'oops' : 'hit'); if (!s.stop) sparkle(316,128,'#ffd34d',5,36); }
 }
 function pend(){
   if (phase !== 'play') return;
   phase = 'judge'; setTap(false); stopPulse();
   document.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));
-  const C = chap(), B = BEAT*1000, n = pBeats.length;
+  const C = chap(), B = pB, n = pBeats.length;
   const k = Math.max(0, Math.min(1, state.step/(ROUNDS-1)));
   const L = ([x,y]) => x + (y-x)*k;
-  const inside = pTaps.filter(t => t >= pBeats[0]-B/2 && t <= pBeats[n-1]+B/2);
+  const first = pSlots[0].t, last = pSlots[pSlots.length-1].t;
+  const all = pTaps.filter(t => t >= first-B/2 && t <= last+B/2);
+  const stops = pSlots.filter(s=>s.stop);
+  const inStop = t => stops.some(s => t >= s.t - .25*B && t <= s.t + .6*B);
+  const inside = all.filter(t => !inStop(t)), stopTaps = all.length - inside.length;
   if (C.help && misses >= C.help && inside.length >= n*.4) return success(true);
   if (inside.length < n*.5) return fail(PDIAG.peu);
+  if (stops.length && stopTaps > stops.length*.5) return fail(PDIAG.statue);
   if (inside.length > n*1.6) return fail(PDIAG.trop);
   const offs = [];
   pBeats.forEach(b=>{ let o = null; inside.forEach(t=>{ const d = t-b; if (Math.abs(d) < B/2 && (o===null || Math.abs(d) < Math.abs(o))) o = d; }); if (o !== null) offs.push(o); });
@@ -1329,7 +1487,7 @@ function loadProg(){
 }
 function writeProg(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
 function saveNow(){ if (replaying) return; const P = loadProg() || {done:[]}; P.chap=state.chap; P.step=state.step; P.seq=state.seq; writeProg(P); }
-function clearProg(){ try{ localStorage.removeItem(KEY); localStorage.removeItem('lumi-chap'); }catch(e){} }
+function clearProg(){ try{ localStorage.removeItem('blanche-vus'); localStorage.removeItem(KEY); localStorage.removeItem('lumi-chap'); }catch(e){} }
 function resumeMain(){ const P = loadProg(); if (!P) return false;
   state.chap = P.chap; state.step = Math.min(P.step|0, ROUNDS);
   state.seq = Array.isArray(P.seq) && P.seq.length===ROUNDS ? P.seq : newSeq(P.chap); return true; }

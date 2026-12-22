@@ -1,5 +1,17 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.14.0 — 22 décembre 2026
+- Progression alignée sur la méthode de formation musicale « Le Royaume du Silence » :
+  - 4 ans (Éveil 1) : voix mobile, son tenu, aigu et grave, marcher et s'arrêter (statue), lent et rapide, rythmes imités en ronds, sans nom de figure.
+  - 5 ans (Éveil 2) : petit train, échos de 3 notes, noms d'animaux dits puis frappés (chat, sou-ris).
+  - 6 ans (Initiation) : « noire » et « deux-croches », le silence d'un temps, motifs de 4 puis 8 temps, échos sol-mi-la et do-mi-sol.
+  - Niveaux 1 à 5 = les lieux de l'année 1 : Village (blanche, quatre doubles, do-ré-mi-fa-sol), Montagne (ronde), Forêt (soupir, demi-pause, pause), Rivière (3 temps, blanche pointée, noire pointée), Château (demi-soupir). Niveaux 6 à 8 : défis.
+- Nouvelles figures dessinées : ronde, quatre doubles, blanche pointée, noire pointée-croche, demi-soupir-croche, demi-pause, pause.
+- Danse : arrêts « statue », musique lente ou rapide, mesures à 2, 3 et 4 temps (premier temps appuyé) ; après un raté, la musique repart sans répéter la consigne.
+- Échos avec do et fa (ligne supplémentaire pour le do).
+- Rythmes tirés au hasard par nombre de temps ; rythmes longs affichés sur deux lignes.
+- Chaque nouvelle notion n'est présentée qu'une fois (retenu sur l'appareil).
+
 ## 0.13.1 — 21 décembre 2026
 - Danse avec Blanche plus claire : l'étoile saute toute seule à chaque pas (pendant le décompte elle montre l'exemple), consigne « tape sur l'étoile en même temps qu'elle », plus indulgent à 4 ans.
 

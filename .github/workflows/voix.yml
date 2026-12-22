@@ -8,7 +8,9 @@ on:
     paths: ['voix/phrases.csv', 'tools/gen_voix.py', '.github/workflows/voix.yml']
 permissions:
   contents: write
-concurrency: voix
+concurrency:
+  group: voix
+  cancel-in-progress: true
 jobs:
   voix:
     runs-on: ubuntu-latest
@@ -16,10 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - name: Piper et ffmpeg
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q piper-tts==1.9.2
+      - name: Piper
+        run: pip install -q piper-tts==1.9.2 lameenc numpy
       - name: Voix française Siwis (CC BY 4.0)
         run: |
           mkdir -p /tmp/m && cd /tmp/m

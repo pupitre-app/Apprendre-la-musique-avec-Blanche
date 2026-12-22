@@ -1,5 +1,9 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.14.1 — 22 décembre 2026
+- Voix naturelle gratuite : toutes les phrases sont générées par Piper (voix « Siwis », CC BY 4.0) sur GitHub, automatiquement quand la liste des phrases change. Les mots de la méthode sont dits syllabe par syllabe (qua-tre-dou-bles, ron-on-on-de).
+- Crédits affichés sur l'écran d'accueil.
+
 ## 0.14.0 — 22 décembre 2026
 - Progression alignée sur la méthode de formation musicale « Le Royaume du Silence » :
   - 4 ans (Éveil 1) : voix mobile, son tenu, aigu et grave, marcher et s'arrêter (statue), lent et rapide, rythmes imités en ronds, sans nom de figure.

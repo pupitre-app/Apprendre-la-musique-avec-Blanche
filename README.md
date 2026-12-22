@@ -28,3 +28,9 @@ L'enfant choisit son âge à la première visite, puis les chapitres s'enchaîne
 Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence Creative Commons Attribution 3.0,
 via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) (Benjamin Gleitzman).
 Export zip : [JSZip](https://stuk.github.io/jszip/) (licence MIT).
+
+## Voix
+Les phrases dites par Blanche sont générées par [Piper](https://github.com/rhasspy/piper) (logiciel libre) avec la voix
+**fr_FR-siwis-medium**, entraînée sur la *SIWIS French Speech Synthesis Database* (Honnet, Lazaridis, Garner, Yamagishi),
+sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La génération se fait automatiquement sur GitHub
+(onglet Actions, « Voix de Blanche ») dès que `voix/phrases.csv` change.

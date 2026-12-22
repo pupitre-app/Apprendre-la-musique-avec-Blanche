@@ -317,7 +317,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
         <a class="ghost" href="studio.html">Studio voix (adulte)</a>
       </div>
     </div>
-    <p class="note">Version <span id="ver"></span></p>
+    <p class="note">Version <span id="ver"></span> · Voix : Piper « Siwis » (CC BY 4.0) · Sons : FluidR3 (CC BY 3.0)</p>
     <p class="note">Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence CC BY 3.0, via midi-js-soundfonts.</p>
     <p class="note">Pour l'adulte : monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls : 4 ans (3 chapitres), 5 ans (2), 6 ans (2), puis les Niveaux 1 à 8. Chaque chapitre compte 15 exercices qui mélangent rythme, danse sur la pulsation, voix et écho ; trois réussites libèrent une fleur. Une voix présente chaque nouvelle note et explique à l'enfant ce qui n'allait pas. Les rythmes changent à chaque partie et l'exigence monte doucement d'un exercice à l'autre.</p>
   </div>
@@ -330,7 +330,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.14.0 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.14.1 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,

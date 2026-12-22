@@ -384,7 +384,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.15.0 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.15.1 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
@@ -671,10 +671,40 @@ function drawStars(){
   fitStars();
 }
 // chaque chapitre a son instrument ; chaque note sonne avec sa vraie durée (deux-croches : deux sons identiques)
-function figSound(i){
+function figSound(i, at=0){
   const {dur} = onsetsOf(pat()), C = chap();
-  play(C.inst+'-'+C.notes[state.step % C.notes.length], 0, .95, (dur[i]||1)*BEAT*.94);
+  const src = play(C.inst+'-'+C.notes[state.step % C.notes.length], at, .95, (dur[i]||1)*BEAT*.94);
+  if (src && at) demoSrcs.push(src);
 }
+// ---- le rythme dit EN MESURE, syllabe par syllabe, avec l'instrument (comme en cours : on dit, puis on frappe)
+// [moment dans la figure (en temps), syllabe]. Les silences : un petit « chut » tout doux.
+const SYL = {
+  n:[[0,'noire']], cc:[[0,'deux'],[.5,'croches']], dd:[[0,'qua'],[.25,'treu'],[.5,'dou'],[.75,'bleu']],
+  b:[[0,'blan'],[1,'cheu']], bp:[[0,'blan'],[1,'cheu'],[2,'point']], r:[[0,'ron'],[1,'on'],[2,'on'],[3,'deu']],
+  np:[[0,'noire'],[1,'point'],[1.5,'croche']], dsc:[[0,'et'],[.5,'croche']], s:[[0,'chut']], dp:[[0,'chut']], p:[[0,'chut']]
+};
+function sylOf(t){
+  if ((chap().view||'notes') === 'words' && WORDS[t]) { const w = word(t).split('-'); return w.length > 1 ? [[0,w[0]],[.5,w[1]]] : [[0,w[0]]]; }
+  return SYL[t] || [];
+}
+function sylPlan(tk){ const out = []; let t = 0; tk.forEach(f=>{ sylOf(f).forEach(([o,x])=>out.push({t:t+o, x, rest:RESTS.has(f)})); t += FIGS[f].len; }); return out; }
+const sylId = x => 'syl-'+slug(x);
+const sylReady = tk => (chap().view||'notes') !== 'dots' && ac && ac.state==='running' && sylPlan(tk).every(s=>VBUF[sylId(s.x)]);
+let demoSrcs = [];
+function stopDemo(){ demoSrcs.forEach(s=>{ try{ s.stop(); }catch(e){} }); demoSrcs = []; }
+function speakRhythm(tk, base){        // base : heure audio du premier temps
+  const plan = sylPlan(tk), a = audio();
+  plan.forEach((s,i)=>{
+    const buf = VBUF[sylId(s.x)], at = base + s.t*BEAT, next = plan[i+1] ? base + plan[i+1].t*BEAT : at + 1.2*BEAT;
+    const slot = Math.max(.12, next - at - .02);
+    const src = a.createBufferSource(), g = a.createGain();
+    src.buffer = buf; src.playbackRate.value = Math.min(1.25, Math.max(1, buf.duration / slot));   // un peu plus vite si la syllabe est longue
+    const end = at + Math.min(buf.duration / src.playbackRate.value, slot);
+    g.gain.setValueAtTime(s.rest ? .45 : 1, at); g.gain.setValueAtTime(s.rest ? .45 : 1, Math.max(at, end-.04)); g.gain.linearRampToValueAtTime(0, end);
+    src.connect(g).connect(master()); src.start(at); src.stop(end + .02); demoSrcs.push(src);
+  });
+}
+
 // la rangée de notes rétrécit d'un bloc pour toujours tenir sur une ligne, sans déborder
 function fitStars(){
   const s=$('stars'); if(!s) return;
@@ -721,6 +751,7 @@ function buildVoix(){
   Object.entries(NEW_W).forEach(([k,t])=>add('nouveau-mot-'+k, t));
   Object.values(WORDS).flat().forEach(w=>add('mot-'+slug(w), cap1(w)));
   add('ecoute','Écoute :');
+  new Set([...Object.values(SYL).flat().map(x=>x[1]), ...Object.values(WORDS).flat().flatMap(w=>w.split('-'))]).forEach(x=>add(sylId(x), x));
   Object.entries(FIG).forEach(([k,t])=>add('figure-'+k, t));
   add('a-toi','À toi !');
   [2,3,4,5,6].forEach(n=>add('manque-'+n, fewText(n)));
@@ -752,7 +783,7 @@ function loadVoix(){
   }catch(e){}
 }
 let voiceSrc = null, voiceToken = 0;
-function stopVoice(){ voiceToken++; try{ voiceSrc && voiceSrc.stop(); }catch(e){} voiceSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
+function stopVoice(){ stopDemo(); voiceToken++; try{ voiceSrc && voiceSrc.stop(); }catch(e){} voiceSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
 function speak(text, then, onstart){
   const parts = (Array.isArray(text) ? text : [text]).filter(Boolean).map(t=>heroize(t));
   const e0 = epoch;   // une pause entre-temps : on ne continue pas
@@ -875,18 +906,22 @@ function listen(){
   let parts = [];
   if (v === 'notes') {          // une notion jamais vue : on la présente d'abord (une seule fois)
     const fresh = [...new Set(tk.map(label))].filter(l=>NEW[l] && !seen.has(l)); fresh.forEach(l=>seen.add(l)); saveSeen();
-    parts = [...fresh.map(l=>NEW[l]), ...(fresh.length ? ['Écoute :'] : []), ...tk.map(figSay)];
+    parts = [...fresh.map(l=>NEW[l]), ...(fresh.length ? ['Écoute :'] : []), ...(sylReady(tk) ? [] : tk.map(figSay))];
   } else if (v === 'words') {   // 5 ans : les noms d'animaux, dits puis frappés
     const fresh = [...new Set(tk)].filter(t=>NEW_W[t] && !seen.has('w-'+t)); fresh.forEach(t=>seen.add('w-'+t)); saveSeen();
-    parts = [...fresh.map(t=>NEW_W[t]), ...tk.map(t=>cap1(word(t)))];
+    parts = [...fresh.map(t=>NEW_W[t]), ...(sylReady(tk) ? [] : tk.map(t=>cap1(word(t))))];
   }
-  if (!parts.length) return later(()=>{ if(phase==='listen') demo(tk); }, 400);
-  speak(parts, ()=>{ if(phase==='listen') demo(tk); });
+  const sv = sylReady(tk);           // la voix dit le rythme en mesure, avec l'instrument
+  if (!parts.length) return later(()=>{ if(phase==='listen') demo(tk, sv); }, 400);
+  speak(parts, ()=>{ if(phase==='listen') demo(tk, sv); });
 }
-function demo(tk){
+function demo(tk, voice){
   $('world').classList.add('glow');
-  const t0 = .4, {on, dur, total} = onsetsOf(tk);
-  on.forEach((t,i)=> later(()=>{ figSound(i); light(i, Math.min(dur[i]*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, (t0+t*BEAT)*1000));
+  const t0 = .4, {on, dur, total} = onsetsOf(tk), a = audio(), base = a.currentTime + t0;
+  stopDemo();
+  on.forEach((t,i)=> figSound(i, t0 + t*BEAT));                 // tous les sons programmés d'un coup, réguliers
+  if (voice) speakRhythm(tk, base);
+  on.forEach((t,i)=> later(()=>{ light(i, Math.min(dur[i]*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, (t0+t*BEAT)*1000));
   let t = 0;
   groups(tk).forEach(g=>{ const F = FIGS[g.t]; if (g.rid !== undefined) { const at = t; later(()=>light('r'+g.rid, F.len*BEAT*900, true), (t0+at*BEAT)*1000); } t += F.len; });
   later(()=>{

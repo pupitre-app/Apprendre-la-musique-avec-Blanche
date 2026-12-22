@@ -1,5 +1,9 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.15.1 — 22 décembre 2026
+- Correction : les notes de l'exemple sont calées sur l'horloge audio (les deux-croches étaient irrégulières sur tablette).
+- La voix dit le rythme en mesure, syllabe par syllabe, en même temps que l'instrument (« noire, noire, deux-croches, noire », « sou-ris »), au lieu d'énumérer les noms avant l'exemple.
+
 ## 0.15.0 — 22 décembre 2026
 - Un profil par enfant : écran « Qui joue ? » avec les prénoms ; chaque enfant garde sa progression, ses notions vues et son ami. L'ancienne partie devient « Enfant 1 » (prénom modifiable).
 - Choix de l'ami : Blanche la licorne (forêt enchantée), Braise le dragon (vallée des volcans) ou Plume le pégase (royaume des nuages). Même jeu, autre décor ; la voix dit le bon nom.

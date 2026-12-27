@@ -1,5 +1,10 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.15.2 — 27 décembre 2026
+- Accueil refait pour les enfants : quatre grosses tuiles « 4 ans », « 5 ans », « 6 ans », « Adulte » (Adulte commence au Niveau 1).
+- Écran de reprise : prénom et ami en haut (touchables pour changer), un seul gros bouton « Continuer » avec le chapitre en cours et sa barre d'avancement, puis les chapitres gagnés à rejouer. Les réglages (prénom, tout recommencer, studio voix, crédits) sont rangés dans « Réglages parents ».
+- Retour à de vraies notes, à tous les âges : noires, blanches, croches, rondes et silences dessinés comme sur une partition, sans visage ni personnage. À 4 ans plus de ronds : les vraies notes, sans leur nom ; à 5 ans les vraies notes avec le mot dit (chat, sou-ris).
+
 ## 0.15.1 — 22 décembre 2026
 - Correction : les notes de l'exemple sont calées sur l'horloge audio (les deux-croches étaient irrégulières sur tablette).
 - La voix dit le rythme en mesure, syllabe par syllabe, en même temps que l'instrument (« noire, noire, deux-croches, noire », « sou-ris »), au lieu d'énumérer les noms avant l'exemple.

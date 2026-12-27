@@ -291,7 +291,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #pause{position:fixed;inset:0;background:#160d36f0;display:grid;place-items:center;z-index:6;text-align:center;padding:24px}
 #pause h2{margin:0 0 6px;font-size:clamp(34px,8vw,56px)}#pause p{margin:0 0 22px;opacity:.85}
 #resume{background:var(--gold);color:#2a1b5c;font-size:32px;font-weight:700;padding:20px 60px;border-radius:999px;box-shadow:0 8px 0 #c79a00}
-#start{position:fixed;inset:0;background:#160d36e6;display:grid;place-items:center;z-index:5;text-align:center;padding:24px}
+#start{position:fixed;inset:0;background:#160d36e6;display:grid;place-items:center;z-index:5;text-align:center;padding:20px 16px;overflow-y:auto}
 #start h2{margin:0 0 6px;font-size:clamp(30px,7vw,50px);line-height:1.05}
 #start p{margin:0 auto 22px;max-width:30em;opacity:.85}
 .kids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:6px auto 20px;max-width:560px}
@@ -306,13 +306,25 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #newkid button{font:inherit;font-weight:700;font-size:20px;padding:10px 18px;border-radius:14px;background:var(--gold);color:#2a1b5c}
 @media(max-width:440px){.kid b{width:86px;height:86px;font-size:44px}}
 [hidden]{display:none!important}
-.ages{display:flex;gap:18px;justify-content:center;margin-bottom:26px}
-.age{width:124px;height:124px;border-radius:50%;background:var(--gold);color:#2a1b5c;box-shadow:0 8px 0 #c79a00;display:grid;place-content:center;line-height:1}
-.age b{font-size:64px}.age span{font-size:15px;font-weight:700}
-.age:nth-child(2){background:#ff9bd2;box-shadow:0 8px 0 #c25b98}.age:nth-child(3){background:#9fd8ff;box-shadow:0 8px 0 #4f8fc0}
+.ask{font-size:clamp(24px,6vw,34px)!important;font-weight:700;opacity:1!important;margin:4px auto 12px!important}
+.ages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(92vw,460px);margin:0 auto}
+.age{width:100%;aspect-ratio:1/1;border-radius:34px;background:var(--gold);color:#2a1b5c;box-shadow:0 9px 0 #c79a00;display:grid;place-content:center;line-height:1;gap:4px}
+.age.a5{background:#ff9bd2;box-shadow:0 9px 0 #c9609c}.age.a6{background:#8fe3a0;box-shadow:0 9px 0 #4fa864}.age.aA{background:#9fd8ff;box-shadow:0 9px 0 #5d9ccc}
+.me{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:2px 0 18px}
+.chip{display:flex;align-items:center;gap:10px;background:#ffffff1c;color:#fff;border-radius:999px;padding:6px 18px 6px 6px;font-size:20px;font-weight:700;min-height:64px}
+.chip i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:26px;color:#2a1b5c;overflow:hidden;background:#ffffff26}
+.chip i svg{width:62px;height:54px}
+.where{margin:16px auto 6px;max-width:360px;font-size:17px;font-weight:600}
+.where .bar{height:12px;border-radius:99px;background:#ffffff26;margin-top:8px;overflow:hidden}.where .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.parents{margin:26px auto 0;max-width:520px}
+.parents summary{display:inline-block;cursor:pointer;opacity:.7;font-size:15px;font-weight:600;border:2px solid #fff6fd66;border-radius:999px;padding:8px 16px;list-style:none}
+.parents summary::-webkit-details-marker{display:none}
+.age b{font-size:clamp(76px,24vw,128px)}.age span{font-size:clamp(20px,5.5vw,30px);font-weight:700}
+.age.aA b{font-size:clamp(34px,10vw,52px)}
+
 .age:active,#go:active{transform:translateY(6px);box-shadow:0 2px 0 #0003}
-@media(max-width:440px){.ages{gap:10px}.age{width:96px;height:96px}.age b{font-size:48px}}
-#go{background:var(--gold);color:#2a1b5c;font-size:32px;font-weight:700;padding:20px 60px;border-radius:999px;box-shadow:0 8px 0 #c79a00;margin-bottom:8px}
+@media(max-width:440px){.ages{gap:12px}}
+#go{background:var(--gold);color:#2a1b5c;font-size:26px;font-weight:700;width:clamp(170px,50vw,220px);aspect-ratio:1/1;border-radius:50%;box-shadow:0 10px 0 #c79a00;display:grid;place-content:center;justify-items:center;gap:2px;margin:0 auto}
 .rt{font-size:15px;margin:14px 0 8px!important}
 #replays{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .rp{background:#3a2a78;color:#fff6fd;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;min-height:44px}
@@ -355,25 +367,31 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
   <div id="menu">
     <h2 id="hello">La forêt est figée&nbsp;!</h2>
     <p>Un sortilège a gelé les fleurs dans des bulles de glace. Aide Blanche la licorne&nbsp;: écoute les notes, puis tape le même rythme sur l'étoile magique.</p>
+    <p id="askage" class="ask">Quel âge as-tu&nbsp;?</p>
     <div id="ages" class="ages">
-      <button class="age" data-a="4"><b>4</b><span>ans</span></button>
-      <button class="age" data-a="5"><b>5</b><span>ans</span></button>
-      <button class="age" data-a="6"><b>6</b><span>ans et +</span></button>
+      <button class="age a4" data-a="4"><b>4</b><span>ans</span></button>
+      <button class="age a5" data-a="5"><b>5</b><span>ans</span></button>
+      <button class="age a6" data-a="6"><b>6</b><span>ans</span></button>
+      <button class="age aA" data-a="A"><b>Adulte</b><span>Niveau 1</span></button>
     </div>
     <div id="cont" hidden>
-      <button id="go">Jouer</button>
-      <div id="replay" hidden><p class="rt">Rejouer un chapitre déjà gagné :</p><div id="replays"></div></div>
-      <div class="adult">
-        <button id="whobtn" class="ghost">Changer d'enfant</button>
-        <button id="rename" class="ghost">Changer le prénom</button>
-        <button id="herobtn" class="ghost">Changer d'ami</button>
-        <button id="reset" class="ghost">Recommencer depuis le début</button>
-        <a class="ghost" href="studio.html">Studio voix (adulte)</a>
+      <div class="me">
+        <button id="whobtn" class="chip" aria-label="Changer d'enfant"><i id="meav"></i><span id="mename"></span></button>
+        <button id="herobtn" class="chip" aria-label="Changer d'ami"><i id="heroav"></i><span id="heroname"></span></button>
       </div>
+      <button id="go" aria-label="Continuer"><svg viewBox="0 0 24 24" width="74" height="74"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>Continuer</span></button>
+      <div id="where" class="where"><span id="wherename"></span><div class="bar"><i id="wherebar"></i></div></div>
+      <div id="replay" hidden><p class="rt">Rejouer un chapitre gagné</p><div id="replays"></div></div>
     </div>
-    <p class="note">Version <span id="ver"></span> · Voix : Piper « Siwis » (CC BY 4.0) · Sons : FluidR3 (CC BY 3.0)</p>
-    <p class="note">Sons d'instruments : FluidR3 GM SoundFont (Frank Wen), licence CC BY 3.0, via midi-js-soundfonts.</p>
-    <p class="note">Pour l'adulte : monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls : 4 ans (3 chapitres), 5 ans (2), 6 ans (2), puis les Niveaux 1 à 8. Chaque chapitre compte 15 exercices qui mélangent rythme, danse sur la pulsation, voix et écho ; trois réussites libèrent une fleur. Une voix présente chaque nouvelle note et explique à l'enfant ce qui n'allait pas. Les rythmes changent à chaque partie et l'exigence monte doucement d'un exercice à l'autre.</p>
+    <details class="parents"><summary>Réglages parents</summary>
+      <div class="adult">
+        <button id="rename" class="ghost">Changer le prénom</button>
+        <button id="reset" class="ghost">Recommencer depuis le début</button>
+        <a class="ghost" href="studio.html">Studio voix</a>
+      </div>
+      <p class="note">Monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls : 4 ans (3 chapitres), 5 ans (2), 6 ans (2), puis les Niveaux 1 à 8 (Adulte commence au Niveau 1). Chaque chapitre compte 15 exercices qui mélangent rythme, danse sur la pulsation, voix et écho ; la progression suit la méthode « Le Royaume du Silence ».</p>
+      <p class="note">Version <span id="ver"></span> · Voix : Piper « Siwis » (CC BY 4.0) · Sons : FluidR3 GM SoundFont, Frank Wen (CC BY 3.0)</p>
+    </details>
   </div>
 </div>
 
@@ -384,7 +402,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.15.1 · 22 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.15.2 · 27 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
@@ -620,22 +638,16 @@ function groups(tk){
   return tk.map(t=>{ const F = FIGS[t] || FIGS.n, g = {t, name: label(t), idx: F.on.map(()=>i++)}; if (!F.on.length) g.rid = k++; return g; });
 }
 // une note-personnage : vraie forme (tête + hampe), avec des yeux et un sourire
-function note(i, x, o={}){
+function note(i, x, o={}){        // une vraie note : tête penchée, hampe à droite, crochet, point
   const full = !o.hollow, stem = o.stem !== false;
-  const eyes = full
-    ? `<circle cx="${x-7}" cy="86" r="4.2" fill="#fff"/><circle cx="${x+4}" cy="82" r="4.2" fill="#fff"/><circle cx="${x-6}" cy="87" r="2.1" fill="#2a1b5c"/><circle cx="${x+5}" cy="83" r="2.1" fill="#2a1b5c"/>`
-    : `<circle cx="${x-7}" cy="86" r="2.6" fill="#2a1b5c"/><circle cx="${x+4}" cy="82" r="2.6" fill="#2a1b5c"/>`;
   return `<g class="nt" id="s${i}">
-    ${stem ? `<rect x="${x+12}" y="14" width="5.5" height="72" rx="2.7" class="ink"/>` : ''}
-    ${o.flag ? `<path d="M${x+17} 16 c3 14 19 16 13 38" class="inkS" stroke-width="5"/>` : ''}
-    <ellipse cx="${x}" cy="88" rx="${stem?18:22}" ry="13" transform="rotate(-20 ${x} 88)" class="${full?'ink':'hol'}"/>
-    ${o.dot ? `<circle cx="${x+30}" cy="84" r="5" class="ink"/>` : ''}
-    ${eyes}
-    <circle cx="${x-12}" cy="93" r="3" fill="#ff8fcf" opacity=".85"/>
-    <path d="M${x-6} 94 q5 4 10 -2" stroke="${full?'#fff':'#2a1b5c'}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    ${stem ? `<rect x="${x+12}" y="14" width="4.5" height="72" class="ink"/>` : ''}
+    ${o.flag ? `<path d="M${x+16} 14 c2 16 20 20 14 44 c4 -18 -6 -24 -14 -28z" class="ink"/>` : ''}
+    <ellipse cx="${x}" cy="88" rx="${stem?16:20}" ry="11" transform="rotate(-22 ${x} 88)" class="${full?'ink':'hol'}"/>
+    ${o.dot ? `<circle cx="${x+30}" cy="84" r="4.5" class="ink"/>` : ''}
   </g>`;
 }
-const zz = `<text x="26" y="24" class="zz">z</text><text x="34" y="12" class="zz" font-size="10">z</text>`;
+const zz = '';
 const SV = (w, inner) => `<svg width="${Math.round(w*1.07)}" height="118" viewBox="0 0 ${w} 110">${inner}</svg>`;
 function figSVG(g){
   const [a,b,c,d] = g.idx;
@@ -644,11 +656,11 @@ function figSVG(g){
     case 'b':  return SV(62, note(a,26,{hollow:true}));
     case 'bp': return SV(76, note(a,26,{hollow:true, dot:true}));
     case 'r':  return SV(64, note(a,30,{hollow:true, stem:false}));
-    case 'cc': return SV(112, `<rect x="38" y="12" width="57" height="10" rx="3" class="ink beam"/>${note(a,26)}${note(b,77)}`);
-    case 'dd': return SV(140, `<rect x="34" y="12" width="89" height="9" rx="3" class="ink beam"/><rect x="34" y="27" width="89" height="9" rx="3" class="ink beam"/>${note(a,22)}${note(b,50)}${note(c,78)}${note(d,106)}`);
+    case 'cc': return SV(112, `<rect x="38" y="12" width="55" height="9" class="ink beam"/>${note(a,26)}${note(b,77)}`);
+    case 'dd': return SV(160, `<rect x="36" y="12" width="106" height="8" class="ink beam"/><rect x="36" y="26" width="106" height="8" class="ink beam"/>${note(a,24)}${note(b,58)}${note(c,92)}${note(d,126)}`);
     case 'np': return SV(112, `${note(a,26,{dot:true})}${note(b,82,{flag:true})}`);
     case 'dsc':return SV(100, `<g class="nt" id="r${g.rid??'x'+a}"><path d="M14 44 q10 6 20 -8 L22 78" class="inkS"/><circle cx="16" cy="42" r="5" class="ink"/></g>${note(a,64,{flag:true})}`);
-    case 's':  return SV(44, `<g class="nt" id="r${g.rid}"><path d="M12 30 L27 48 L15 62 L29 78 C16 72 9 82 19 96" class="inkS"/>${zz}</g>`);
+    case 's':  return SV(44, `<g class="nt" id="r${g.rid}"><path d="M14 26 L30 46 Q20 54 22 62 L32 76 Q18 72 17 82 Q16 92 26 98 Q8 94 9 80 Q10 68 23 68 L12 52 Q21 44 19 36Z" class="ink"/></g>`);
     case 'dp': return SV(60, `<g class="nt" id="r${g.rid}"><path d="M6 72 H54" class="inkS" stroke-width="3"/><rect x="16" y="58" width="28" height="14" class="ink"/>${zz}</g>`);
     case 'p':  return SV(60, `<g class="nt" id="r${g.rid}"><path d="M6 50 H54" class="inkS" stroke-width="3"/><rect x="16" y="50" width="28" height="14" class="ink"/>${zz}</g>`);
   }
@@ -664,7 +676,7 @@ function dotSVG(g){
 function drawStars(){
   const v = chap().view || 'notes';
   $('stars').innerHTML = groups(pat()).map(g=>{
-    const svg = v === 'notes' ? figSVG(g) : dotSVG(g);
+    const svg = figSVG(g);
     const lab = v === 'notes' ? g.name : v === 'words' ? word(g.t) : '';
     return `<div class="grp">${svg}<span>${lab}</span></div>`;
   }).join('');
@@ -1651,7 +1663,7 @@ $('herolist').addEventListener('click', e=>{ const b = e.target.closest('.hero')
 // ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
 // On garde dans ce navigateur le chapitre, l'exercice en cours et les chapitres gagnés :
 // en revenant, l'enfant reprend exactement où il s'était arrêté.
-const AGE_START = {4:'4a', 5:'5a', 6:'6a'};
+const AGE_START = {4:'4a', 5:'5a', 6:'6a', A:'N1'};
 
 let replaying = false;
 function loadProg(){
@@ -1674,7 +1686,17 @@ function showStart(cont){
   $('ages').hidden = !!cont; $('cont').hidden = !cont; $('start').style.display='grid';
   $('who').hidden = true; $('heroes').hidden = true; $('menu').hidden = false;
   const me = curProf(); $('hello').innerHTML = me && cont ? `Coucou ${esc(me.name)}&nbsp;!` : heroize('La forêt est figée&nbsp;!');
-  $('whobtn').hidden = $('rename').hidden = $('herobtn').hidden = PROF.list.length < 1;
+  $('askage').hidden = !!cont; $('menu').querySelector(':scope > p:not(.ask)').hidden = !!cont;   // l'histoire : seulement au premier choix
+  $('rename').hidden = !me;
+  if (me) {
+    $('meav').textContent = me.name.charAt(0).toUpperCase(); $('meav').style.background = PCOL[me.col]; $('mename').textContent = me.name;
+    $('heroav').innerHTML = heroPortrait(HERO); $('heroname').textContent = HEROES[HERO].name;
+  }
+  const pr = loadProg();
+  if (cont && pr && CHAPS[pr.chap]) {
+    $('wherename').textContent = heroize(`${CHAPS[pr.chap].name} · ${CHAPS[pr.chap].title}`);
+    $('wherebar').style.width = Math.round(100*(pr.step||0)/ROUNDS)+'%';
+  }
   const done = (loadProg()?.done)||[];
   $('replay').hidden = !cont || !done.length;
   $('replays').innerHTML = ORDER.filter(c=>done.includes(c)).map(c=>`<button class="rp" data-c="${c}">${CHAPS[c].name}</button>`).join('');
@@ -1716,7 +1738,7 @@ function start(d){
   paintWorld();
   drawCurrent();
 }
-function drawCurrent(){ const ty = slotType(); if (ty==='p') drawPulse(parseInt(slotArg())||8); else if (ty==='v'||ty==='e') drawGesture(); else drawStars(); }
+function drawCurrent(){ const ty = slotType(); if (ty==='p') drawPulse(popts()); else if (ty==='v'||ty==='e') drawGesture(); else drawStars(); }
 loadSamples();
 buildVoix(); loadVoix();
 // appli installable et jouable hors ligne (ignoré là où ce n'est pas permis)

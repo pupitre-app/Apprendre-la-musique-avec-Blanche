@@ -326,6 +326,9 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .where{margin:16px auto 6px;max-width:360px;font-size:17px;font-weight:600}
 .where .bar{height:12px;border-radius:99px;background:#ffffff26;margin-top:8px;overflow:hidden}.where .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .parents{margin:26px auto 0;max-width:520px}
+.notions{margin-top:14px;text-align:left}.notions summary{cursor:pointer;font-weight:700;font-size:16px;text-align:center;list-style:none}
+.nch{background:#ffffff10;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}.nch b{font-size:15px}.nch.ok{background:#3fc27a26}
+.nch ul{margin:4px 0 0;padding-left:18px}.nch li{margin:2px 0;opacity:.9}
 .parents summary{display:inline-block;cursor:pointer;opacity:.7;font-size:15px;font-weight:600;border:2px solid #fff6fd66;border-radius:999px;padding:8px 16px;list-style:none}
 .parents summary::-webkit-details-marker{display:none}
 .age b{font-size:clamp(76px,24vw,128px)}.age span{font-size:clamp(20px,5.5vw,30px);font-weight:700}
@@ -399,6 +402,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
         <button id="reset" class="ghost">Recommencer depuis le début</button>
         <a class="ghost" href="studio.html">Studio voix</a>
       </div>
+      <details class="notions"><summary>Ce que l'enfant apprend, chapitre par chapitre</summary><div id="notions"></div></details>
       <p class="note">Monte le son. L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls : 4 ans (3 chapitres), 5 ans (2), 6 ans (2), puis les Niveaux 1 à 8 (Adulte commence au Niveau 1). Chaque chapitre compte 15 exercices qui mélangent rythme, danse sur la pulsation, voix et écho ; la progression suit la méthode « Le Royaume du Silence ».</p>
       <p class="note">Version <span id="ver"></span> · Voix : Piper « Siwis » (CC BY 4.0) · Sons : FluidR3 GM SoundFont, Frank Wen (CC BY 3.0)</p>
     </details>
@@ -412,7 +416,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.16.2 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.16.3 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
@@ -604,11 +608,9 @@ function bell(freq, t=0, dur=.9, vol=.35, type='sine'){
   });
 }
 // vrais instruments enregistrés (FluidR3 GM SoundFont, CC BY 3.0), dans le dossier sons/
-const FILES = ['flute-A4','marimba-D4','marimba-E4','marimba-G4','flute-D4','flute-E4','flute-G4','violin-D4','violin-E4','violin-G4','clarinet-D4','clarinet-E4','clarinet-G4','orchestral_harp-D4','celesta-C5','celesta-E5','celesta-G5','celesta-C6','celesta-E6','celesta-G6',
-  'orchestral_harp-C3','orchestral_harp-E3','orchestral_harp-C4','orchestral_harp-E4','orchestral_harp-G4','orchestral_harp-C5',
-  'glockenspiel-C6','glockenspiel-E6','glockenspiel-G6','glockenspiel-C7'];
+const FILES = ['celesta-C5','celesta-C6','celesta-E5','celesta-E6','celesta-G5','celesta-G6','clarinet-C5','clarinet-D4','clarinet-E4','clarinet-G4','flute-A4','flute-C4','flute-C5','flute-D4','flute-E4','flute-E5','flute-F4','flute-G4','flute-G5','glockenspiel-C6','glockenspiel-C7','glockenspiel-E6','glockenspiel-G6','marimba-C5','marimba-D4','marimba-E4','marimba-E5','marimba-G4','marimba-G5','orchestral_harp-C3','orchestral_harp-C4','orchestral_harp-C5','orchestral_harp-D4','orchestral_harp-E3','orchestral_harp-E4','orchestral_harp-G4','violin-C5','violin-D4','violin-E4','violin-E5','violin-G4'];   // tous les sons du dossier sons/
 const BUF = {};
-const HZ = {C3:130.8,E3:164.8,A4:440,D4:293.7,G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
+const HZ = {F4:349.2,C3:130.8,E3:164.8,A4:440,D4:293.7,G4:392,E3:164.8,G4:392,C4:261.6,E4:329.6,C5:523.3,E5:659.3,G5:784,C6:1046.5,E6:1318.5,G6:1568,C7:2093};
 function loadSamples(){
   try{ const a = audio(true);
     FILES.forEach(f=>fetch('sons/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).then(d=>{BUF[f]=d;}).catch(()=>{}));
@@ -687,9 +689,12 @@ function drawStars(){
   fitStars();
 }
 // chaque chapitre a son instrument ; chaque note sonne avec sa vraie durée (deux-croches : deux sons identiques)
+// les rythmes sont joués par un instrument qui « frappe » (cloches, marimba, harpe) : l'attaque nette fait entendre le rythme
+const RHY = {marimba:{i:'marimba', n:['G4','E4','D4']}, orchestral_harp:{i:'orchestral_harp', n:['G4','E4','D4']},
+             flute:{i:'celesta', n:['G5','E5','C5']}, violin:{i:'glockenspiel', n:['G6','E6','C6']}, clarinet:{i:'marimba', n:['G5','E5','C5']}};
 function figSound(i, at=0){
-  const {dur} = onsetsOf(pat()), C = chap();
-  const src = play(C.inst+'-'+C.notes[state.step % C.notes.length], at, .95, (dur[i]||1)*BEAT*.94);
+  const {dur} = onsetsOf(pat()), C = chap(), R = RHY[C.inst] || RHY.marimba;
+  const src = play(R.i+'-'+R.n[state.step % R.n.length], at, .95, (dur[i]||1)*BEAT*.94);
   if (src && at) demoSrcs.push(src);
 }
 // ---- le rythme dit EN MESURE, syllabe par syllabe, avec l'instrument (comme en cours : on dit, puis on frappe)
@@ -974,7 +979,7 @@ function listen(){
     parts = [...fresh.map(l=>NEW[l]), ...(fresh.length ? ['Écoute :'] : [])];
   } else if (v === 'words') {   // 5 ans : les noms d'animaux, dits puis frappés
     const fresh = [...new Set(tk)].filter(t=>NEW_W[t] && !seen.has('w-'+t)); fresh.forEach(t=>seen.add('w-'+t)); saveSeen();
-    parts = [...fresh.map(t=>NEW_W[t]), ...(sylReady(tk) ? [] : tk.map(t=>cap1(word(t))))];
+    parts = [...fresh.map(t=>NEW_W[t])];
   }
   const sv = sylReady(tk);           // la voix dit le rythme en mesure, avec l'instrument
   if (!parts.length) return later(()=>{ if(phase==='listen') demo(tk, sv); }, 400);
@@ -1766,6 +1771,28 @@ $('herolist').addEventListener('click', e=>{ const b = e.target.closest('.hero')
 // ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
 // On garde dans ce navigateur le chapitre, l'exercice en cours et les chapitres gagnés :
 // en revenant, l'enfant reprend exactement où il s'était arrêté.
+// ---- ce que l'enfant apprend dans chaque chapitre (affiché aux parents)
+const NOTIONS = {
+  '4a':['Faire un son avec sa voix, le faire monter, descendre, le tenir','Marcher sur la pulsation ; s\'arrêter quand la musique s\'arrête (statue)','Imiter de courts rythmes en noires'],
+  '4b':['Voix grave et voix aiguë ; tenir un son droit','Pulsation avec arrêts, sur 8 et 12 pas','Rythmes de 3 à 5 noires'],
+  '4c':['Musique lente et musique rapide','Premiers rythmes avec deux-croches (sans leur nom)','Voix en arc : monter puis redescendre'],
+  '5a':['Échauffement vocal : son tenu, monter, descendre, arc','Le petit train : pulsation sur 12 et 16 pas, avec arrêts','Rythmes noire / deux-croches associés à des mots (chat, sou-ris)'],
+  '5b':['Échos de 3 notes : sol-mi, sol-mi-sol, mi-sol-mi','Rythmes de 4 à 8 temps avec les mots','Grave et aigu ; lent et rapide'],
+  '6a':['Le nom des rythmes : noire, deux-croches','Motifs de 4 puis 8 temps','Échos sol-mi-la, la-sol-mi ; pulsation rapide'],
+  '6b':['Le silence d\'un temps : on ne frappe pas','Rythmes inventés de 8 temps avec silences','Échos sol-mi, sol-mi-la, do-mi-sol, puis 5 notes'],
+  'N1':['Le Village : la blanche, les quatre doubles','Mesures à 2 et 4 temps (premier temps appuyé)','Do-ré-mi-fa-sol en écho, en montant et en descendant'],
+  'N2':['La Montagne : la ronde (4 temps)','Combinaisons noire, deux-croches, blanche, doubles, ronde','Échos en sauts : do-mi-sol, sol-mi-do'],
+  'N3':['La Forêt : le soupir, la demi-pause, la pause','Secondes et tierces en écho (do-mi, ré-mi-fa…)','Pulsation avec arrêts sur 20 et 24 pas'],
+  'N4':['La Rivière : la mesure à 3 temps (valse)','La blanche pointée, la noire pointée-croche','Lent, rapide, et une musique qui accélère'],
+  'N5':['Le Château : le demi-soupir (et-croche)','Toutes les valeurs du royaume combinées','Mesures à 2 et 4 temps, accélération, arrêts'],
+  'N6':['Défi : toutes les valeurs, plus vite et plus long','Échos de 5 notes','Valse qui accélère'],
+  'N7':['Défi : tempo plus rapide','Rythmes de 8 temps avec silences','Échos de 5 notes'],
+  'N8':['Défi final : rythmes de 12 temps, le plus rapide','Échos de 5 notes','Pulsation à 3 temps qui accélère']
+};
+function drawNotions(){
+  const done = (loadProg()?.done)||[], me = curProf();
+  $('notions').innerHTML = (me ? `<p class="rt">✓ = chapitre gagné par ${esc(me.name)}</p>` : '') + ORDER.map(c=>`<div class="nch${done.includes(c)?' ok':''}"><b>${done.includes(c)?'✓ ':''}${CHAPS[c].name} · ${heroize(CHAPS[c].title)}</b><ul>${(NOTIONS[c]||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+}
 const AGE_START = {4:'4a', 5:'5a', 6:'6a', A:'N1'};
 
 let replaying = false;
@@ -1800,6 +1827,7 @@ function showStart(cont){
     $('wherename').textContent = heroize(`${CHAPS[pr.chap].name} · ${CHAPS[pr.chap].title}`);
     $('wherebar').style.width = Math.round(100*(pr.step||0)/ROUNDS)+'%';
   }
+  drawNotions();
   const done = (loadProg()?.done)||[];
   $('replay').hidden = !cont || !done.length;
   $('replays').innerHTML = ORDER.filter(c=>done.includes(c)).map(c=>`<button class="rp" data-c="${c}">${CHAPS[c].name}</button>`).join('');

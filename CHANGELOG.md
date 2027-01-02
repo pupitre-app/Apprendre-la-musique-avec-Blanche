@@ -1,5 +1,11 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.16.3 — 2 janvier 2027
+- Plus aucune voix ne récite le rythme : l'exemple est joué par un instrument à attaque nette (célesta, glockenspiel, marimba, harpe) à la place de la flûte, du violon et de la clarinette, pour bien entendre chaque note en rythme. Les noms restent écrits sous les notes (à partir de 6 ans, l'enfant apprend à lire).
+- « Réglages parents » → « Ce que l'enfant apprend » : les notions de chaque chapitre, avec une coche sur ceux que l'enfant a gagnés.
+- La danse garde sa petite musique (harpe et flûte).
+- Correction : certains sons n'étaient jamais chargés (do et fa de la flûte pour les échos du Village, marimba aigu) et étaient remplacés par une clochette de secours. Tous les sons sont maintenant chargés.
+
 ## 0.16.2 — 2 janvier 2027
 Vérification de cohérence :
 - Correction : le fichier du mode hors ligne (sw.js) était vide depuis la 0.15.1 (erreur de script) : le jeu ne se gardait plus sur la tablette hors connexion. Restauré.

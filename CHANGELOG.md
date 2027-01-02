@@ -1,5 +1,11 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.17.0 — 2 janvier 2027
+- Carte du monde féerique : un chemin de lieux (prairie des licornes, lac de l'écho, bois de l'école, Royaume du Silence, ciel des défis). L'enfant et son ami se tiennent sur le lieu en cours ; les lieux gagnés se rejouent d'un toucher ; les suivants restent fermés (cadenas), l'aventure garde son ordre. À la fin d'un chapitre, l'ami marche jusqu'au lieu suivant.
+- Soleils : 1 à 3 soleils par lieu selon le nombre d'erreurs ; rejouer peut en gagner plus.
+- Un décor par chapitre : couleurs du paysage (aube, nuit, automne, coucher de soleil…) et éléments propres au lieu (soleil, château, nuages, lanternes, rivière, tour, maisons, grotte, montagnes enneigées).
+- « La grotte du dragon » devient « La grotte du silence ».
+
 ## 0.16.3 — 2 janvier 2027
 - Plus aucune voix ne récite le rythme : l'exemple est joué par un instrument à attaque nette (célesta, glockenspiel, marimba, harpe) à la place de la flûte, du violon et de la clarinette, pour bien entendre chaque note en rythme. Les noms restent écrits sous les notes (à partir de 6 ans, l'enfant apprend à lire).
 - « Réglages parents » → « Ce que l'enfant apprend » : les notions de chaque chapitre, avec une coche sur ceux que l'enfant a gagnés.

@@ -129,12 +129,13 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
   </defs>
+  <g id="bg">
   <rect x="-900" y="-900" width="2600" height="1330" fill="url(#skyG)"/>
   <!-- aurore -->
   <path class="aurora" d="M-400 140 C-200 90 -100 150 -40 120 C120 60 260 150 420 90 S700 60 860 110 S1100 140 1200 110 L1200 150 C1100 170 950 120 860 150 C700 110 560 160 420 130 S120 110 -40 160 S-200 170 -400 180Z" fill="url(#aur)"/>
   <g id="sky" fill="#fff6fd"></g>
   <!-- lune endormie -->
-  <g transform="translate(700 66)">
+  <g class="moon" transform="translate(700 66)">
     <circle r="56" fill="#fff6c2" opacity=".18" filter="url(#blur)"/>
     <circle r="40" fill="url(#moonG)"/>
     <path d="M-18 -4 q7 6 14 0 M6 -4 q7 6 14 0" stroke="#c9a23a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
@@ -160,6 +161,13 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <path d="M55 -36 v-16 l14 5 l-14 5" stroke="#ffd34d" stroke-width="2" fill="#ffd34d"/>
     <g fill="#ffd34d" class="win"><rect x="-4" y="60" width="9" height="13" rx="4.5"/><rect x="104" y="60" width="9" height="13" rx="4.5"/><rect x="50" y="36" width="10" height="15" rx="5"/><rect x="47" y="120" width="16" height="50" rx="8" fill="#1b1046"/></g>
   </g>
+  <!-- éléments des lieux (montrés selon le chapitre) -->
+  <g class="dec sun norc" transform="translate(700 70)"><circle r="60" fill="#fff3b0" opacity=".25" filter="url(#blur)"/><circle r="38" fill="#ffe27a"/><g stroke="#ffe27a" stroke-width="5" stroke-linecap="round"><path d="M0 -50 V-62 M0 50 V62 M-50 0 H-62 M50 0 H62 M-36 -36 l-8 -8 M36 36 l8 8 M-36 36 l-8 8 M36 -36 l8 -8"/></g></g>
+  <g class="dec snow"><path d="M-40 290 L90 120 L170 210 L250 90 L370 240 L420 190 L520 290Z" fill="#5a4aa0"/><path d="M70 146 L90 120 L110 146 L98 140 L90 150 L82 140Z M228 118 L250 90 L272 120 L260 114 L250 126 L240 114Z M404 208 L420 190 L436 210 L426 206 L420 214 L413 206Z" fill="#fff"/></g>
+  <g class="dec tower"><rect x="610" y="120" width="44" height="170" fill="#2e1c6e"/><path d="M600 122 L632 70 L664 122Z" fill="#7fc8ff"/><rect x="624" y="150" width="14" height="20" rx="7" fill="#ffd34d" class="norc"/><path d="M640 66 q10 -12 22 -4" stroke="#fff" stroke-width="3" fill="none"/></g>
+  <g class="dec houses"><g transform="translate(300 236)"><rect x="0" y="14" width="40" height="30" fill="#2e1c6e"/><path d="M-6 16 L20 -6 L46 16Z" fill="#ff9e6b"/><rect x="15" y="24" width="10" height="11" fill="#ffd34d" class="norc"/></g>
+    <g transform="translate(360 246)"><rect x="0" y="12" width="34" height="26" fill="#2e1c6e"/><path d="M-5 14 L17 -4 L39 14Z" fill="#ff7fa8"/><rect x="12" y="20" width="9" height="10" fill="#ffd34d" class="norc"/></g>
+    <g transform="translate(420 232)"><rect x="0" y="16" width="44" height="32" fill="#2e1c6e"/><path d="M-6 18 L22 -6 L50 18Z" fill="#ffd34d"/><rect x="6" y="26" width="9" height="10" fill="#ffd34d" class="norc"/><rect x="28" y="26" width="9" height="10" fill="#ffd34d" class="norc"/></g></g>
   <!-- collines -->
   <g class="volc"><path d="M470 300 L560 150 Q575 140 590 150 L690 300Z" fill="#3a1414"/><path d="M552 162 Q575 150 598 162 L590 150 Q575 140 560 150Z" fill="#ff7a2a"/><path d="M566 160 q6 30 -4 60 q14 -20 12 -58z M584 160 q-4 26 8 50 q-2 -26 -2 -50z" fill="#ff9a3a" opacity=".9"/><ellipse cx="575" cy="140" rx="40" ry="14" fill="#ff7a2a" opacity=".5" filter="url(#blur)"/><path d="M640 300 L700 200 Q710 194 720 200 L790 300Z" fill="#4a1a1a"/><path d="M696 206 Q710 196 724 206 L720 200 Q710 194 700 200Z" fill="#ff7a2a"/></g>
   <path class="h1" d="M-900 300 L-300 270 Q-150 250 0 290 Q120 225 260 275 T540 268 T800 248 Q1000 230 1200 270 L1700 280 V1400 H-900Z" fill="#33236e"/>
@@ -170,8 +178,13 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <g fill="#ffd9f0" opacity=".9"><circle cx="20" cy="210" r="3"/><circle cx="38" cy="222" r="2.5"/><circle cx="8" cy="230" r="2.5"/><circle cx="748" cy="200" r="3"/><circle cx="768" cy="222" r="2.5"/></g>
   </g>
   <path class="h2" d="M-900 330 Q-400 300 0 342 Q160 298 330 332 T640 322 T800 318 Q1100 300 1700 330 V1400 H-900Z" fill="#3f2c86"/>
+  <g class="dec cave"><path d="M560 330 Q560 240 640 236 Q720 240 720 330Z" fill="#1c1240"/><path d="M586 330 Q588 268 640 264 Q692 268 694 330Z" fill="#0a0620" class="norc"/></g>
+  <g class="dec river norc"><path d="M-900 372 Q-200 350 80 368 Q300 386 480 360 T900 366 Q1200 360 1700 372 L1700 396 Q1200 386 900 392 T480 386 Q300 410 80 392 Q-200 376 -900 398Z" fill="#7fc8ff" opacity=".85"/>
+    <path d="M120 380 h30 M300 384 h24 M520 372 h30 M700 378 h22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>
+  <g class="dec lanterns norc"><g class="lant" style="animation-delay:-1.0s"><circle cx="80" cy="150" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="80" cy="150" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-2.2s"><circle cx="170" cy="110" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="170" cy="110" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-1.5s"><circle cx="260" cy="170" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="260" cy="170" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-2.4s"><circle cx="380" cy="130" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="380" cy="130" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-2.5s"><circle cx="470" cy="180" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="470" cy="180" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-0.3s"><circle cx="560" cy="120" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="560" cy="120" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-0.1s"><circle cx="650" cy="160" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="650" cy="160" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-3.3s"><circle cx="740" cy="130" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="740" cy="130" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-1.0s"><circle cx="330" cy="210" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="330" cy="210" r="4" fill="#ffd9a0"/></g><g class="lant" style="animation-delay:-0.9s"><circle cx="120" cy="220" r="9" fill="#ffb36b" opacity=".3" filter="url(#blur)"/><circle cx="120" cy="220" r="4" fill="#ffd9a0"/></g></g>
   <g class="clouds" fill="#fff" opacity=".85"><path d="M-60 330 q20 -40 60 -24 q24 -34 64 -10 q40 -16 56 20 q30 4 26 34 h-206 q-24 -8 0 -20z"/>
     <path d="M600 320 q16 -30 50 -18 q20 -26 52 -6 q34 -8 42 22 q22 6 16 26 h-170 q-14 -14 10 -24z"/></g>
+  </g>
   <!-- champignons lumineux -->
   <g id="shrooms">
     <g transform="translate(318 352)"><ellipse cx="0" cy="-16" rx="26" ry="12" fill="#ff5d7a" opacity=".35" filter="url(#blur)"/><rect x="-5" y="-16" width="10" height="18" rx="4" fill="#fff1e0"/><path d="M-18 -14 q18 -26 36 0z" fill="#ff5d7a"/><g fill="#fff"><circle cx="-7" cy="-20" r="3"/><circle cx="6" cy="-23" r="2.4"/><circle cx="12" cy="-16" r="2"/></g></g>
@@ -288,7 +301,29 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 @keyframes beat{0%{transform:scale(1.14);box-shadow:0 10px 0 #a52a6f,0 0 0 14px #ffd34daa}100%{transform:scale(1)}}
 #tap[aria-disabled=true]{opacity:.4;filter:grayscale(.7)}
 #tap .ear,#tap .mic{display:none}.voice #tap:not([aria-disabled=true]) .mic{display:block}.voice #tap:not([aria-disabled=true]) .star{display:none}.voice #hand{display:none}
-#unifly{transform-box:view-box}#tap[aria-disabled=true] .ear{display:block}#tap[aria-disabled=true] .star{display:none}
+#unifly{transform-box:view-box}
+.dec{display:none}.castle{display:none}
+#world.d-sun .sun,#world.d-snow .snow,#world.d-tower .tower,#world.d-houses .houses,#world.d-cave .cave,#world.d-river .river,#world.d-lanterns .lanterns,#world.d-castle .castle,#world.d-clouds .clouds{display:inline}
+#world.d-sun .moon{display:none}
+.lant{animation:lant 4s ease-in-out infinite}@keyframes lant{50%{transform:translateY(-10px)}}
+#map{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;background:#140c33}
+#map[hidden]{display:none}
+#mapbar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px 10px;background:#160d36ee}
+#mapbar .chip{min-height:52px;font-size:17px;padding:4px 14px 4px 4px}#mapbar .chip i{width:44px;height:44px}
+#mapwrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#mapsvg{display:block;width:100%}
+#mapfoot{padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#160d36ee;text-align:center}
+#mapgo{background:var(--gold);color:#2a1b5c;font-size:28px;font-weight:800;padding:14px 64px;border-radius:999px;box-shadow:0 8px 0 #c79a00}
+#mapgo:active{transform:translateY(6px);box-shadow:0 2px 0 #c79a00}
+#mapparents .parents{margin-top:8px}
+.mz{font-size:18px;font-weight:800;fill:#fff;opacity:.8;paint-order:stroke;stroke:#0005;stroke-width:4}
+.mt{font-size:15px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#160d36;stroke-width:5}
+.mn{cursor:pointer}.mn .mc{fill:#ffd34d;stroke:#fff;stroke-width:5}.mn.now .mc{fill:#ff5fb5;animation:mpulse 1.2s ease-in-out infinite}
+.mn.lock .mc{fill:#4a4173;stroke:#6b6394}.mn.lock .mt{opacity:.55}
+.mn.shake{animation:mshake .4s}@keyframes mshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes mpulse{50%{stroke-width:12;stroke:#ffd9f0}}
+.sun{fill:#ffffff33;stroke:#ffd34d;stroke-width:2}.sun.on{fill:#ffd34d}
+.bob{animation:bob 1.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}#tap[aria-disabled=true] .ear{display:block}#tap[aria-disabled=true] .star{display:none}
 #tap.wait{animation:pulse 1s ease-in-out infinite,ring 1s ease-out infinite}
 @keyframes ring{0%{box-shadow:0 10px 0 #a52a6f,0 0 0 0 #ffd34dcc}100%{box-shadow:0 10px 0 #a52a6f,0 0 0 26px #ffd34d00}}
 #hand{position:absolute;width:min(20vw,84px);right:-14%;bottom:-8%;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 6px #0008);transition:opacity .25s}
@@ -366,6 +401,14 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
   </div>
 </div>
 <div id="head" hidden></div>
+<div id="map" hidden>
+  <div id="mapbar">
+    <button id="mwho" class="chip" aria-label="Changer d'enfant"><i id="mmeav"></i><span id="mmename"></span></button>
+    <button id="mhero" class="chip" aria-label="Changer d'ami"><i id="mheroav"></i><span id="mheroname"></span></button>
+  </div>
+  <div id="mapwrap"><svg id="mapsvg" viewBox="0 0 400 2000" preserveAspectRatio="xMidYMin meet"></svg></div>
+  <div id="mapfoot"><button id="mapgo">Jouer</button><div id="mapparents"></div></div>
+</div>
 <div id="start">
   <div id="who" hidden>
     <h2>Qui joue&nbsp;?</h2>
@@ -416,7 +459,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.16.3 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.17.0 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
@@ -486,7 +529,7 @@ const CHAPS = {
   '6a':{name:'6 ans · 1', title:"L'école des licornes", view:'notes', labels:{s:'silence'}, beat:.6, lo:[.55,.75], hi:[1.9,1.35], help:0, tol:[.32,.25], ptol:[.24,.18], preq:[.65,.75], inst:'orchestral_harp', notes:['G4','E4','D4'],
     intro:"À l'école des licornes, on apprend le nom des rythmes : la noire, et les deux-croches. On le dit, puis on le frappe !",
     slots:[r('n n n n'),['p:16'],r('n n cc n','cc n n n'),['e:solmisol'],r('cc cc n n','n cc cc n'),['p:16'],['e:solmila'],r('n cc n cc','cc n cc n'),['v:arc2'],r('cc cc cc n'),['e:solmilasol'],['p:16R'],r('n cc cc n','cc n n cc'),['e:solmila','e:lasolmi'],r('n cc n n cc cc n n','cc n cc n n n cc n')]},
-  '6b':{name:'6 ans · 2', title:'La grotte du dragon', view:'notes', labels:{s:'silence'}, beat:.57, lo:[.6,.78], hi:[1.8,1.3], help:0, tol:[.3,.23], ptol:[.22,.17], preq:[.7,.78], inst:'flute', notes:['G4','E4','D4'],
+  '6b':{name:'6 ans · 2', title:'La grotte du silence', view:'notes', labels:{s:'silence'}, beat:.57, lo:[.6,.78], hi:[1.8,1.3], help:0, tol:[.3,.23], ptol:[.22,.17], preq:[.7,.78], inst:'flute', notes:['G4','E4','D4'],
     intro:"Dans la grotte du silence, il y a un silence : chut ! Au silence, on ne frappe pas, on ouvre les mains.",
     slots:[r('n n s n','n s n n'),['p:16'],r('cc s n n','n cc s n'),['e:solmi'],r('n n cc s'),['e:solmila'],['p:16s'],G(8,['n','cc'],['s']),['e:domisol'],G(8,['n','cc'],['s']),['v:arc2'],['p:20'],G(8,['n','cc'],['s']),['e:long5a'],G(8,['n','cc'],['s'])]},
   // ---------- Niveaux : l'année 1 du Royaume du Silence ----------
@@ -1071,7 +1114,7 @@ function armIdle(){
 // raté : le conseil, puis on réessaie TOUT DE SUITE (sans réécouter) ; l'extrait n'est rejoué
 // qu'un essai sur deux, ou si l'enfant touche « réécouter ». Il peut taper pendant le conseil pour le couper.
 function fail(hint){
-  misses++; oops();
+  misses++; state.cm = (state.cm||0) + 1; oops();
   const replay = misses % 2 === 0;
   if (slotType()==='p') {          // la pulsation a besoin de sa musique : on relance la danse
     say('On redanse !');
@@ -1106,11 +1149,13 @@ function done(){
   later(()=>{
     $('start').querySelector('h2').textContent='Toutes les fleurs sont libres !';
     const i = ORDER.indexOf(state.chap), last = i >= ORDER.length-1;
+    const sunsNow = (state.cm||0) <= 2 ? 3 : (state.cm||0) <= 6 ? 2 : 1;
+    { const Q = loadProg() || {}; Q.suns = Q.suns || {}; Q.suns[state.chap] = Math.max(Q.suns[state.chap]||0, sunsNow); writeProg(Q); }
     if (replaying) {            // chapitre rejoué : la progression ne bouge pas
       replaying = false;
       $('start').querySelector('p').textContent = "Bravo ! On reprend l'aventure ?";
       $('go').textContent = 'Continuer';
-      showStart(true);
+      showMap();
       speakNow(VOIX['fin-rejoue']);
       return;
     }
@@ -1121,7 +1166,7 @@ function done(){
     writeProg(P);
     $('start').querySelector('p').textContent = last ? "Tu as fini toute l'aventure de Blanche ! Tu es un vrai musicien." : "Bravo ! Un nouveau sortilège attend Blanche un peu plus loin.";
     $('go').textContent = last ? 'Rejouer' : 'Continuer';
-    showStart(true);
+    showMap(state.chap);
     speakNow(last ? VOIX['fin-aventure'] : VOIX['fin-chapitre']);
   }, 2600);
 }
@@ -1131,7 +1176,8 @@ function begin(){
   audio(); play('glockenspiel-G6',0,.5);
   if (state.step >= ROUNDS) { state.step = 0; state.seq = newSeq(state.chap); saveNow(); }
   BEAT = chap().beat;
-  paintWorld();
+  applyLieu(state.chap); paintWorld();
+  if (state.step === 0) state.cm = 0;
   misses = 0; seen = loadSeen();
   $('start').style.display='none'; $('pausebtn').hidden = false;
   phase='intro';
@@ -1712,6 +1758,7 @@ function addProfil(name){
 }
 const esc = s => s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function showWho(){
+  if (!$('map').hidden) hideMap();
   $('pausebtn').hidden = true; $('start').style.display='grid';
   $('who').hidden = false; $('menu').hidden = true; $('heroes').hidden = true;
   $('kids').innerHTML = PROF.list.map(p=>`<button class="kid" data-id="${p.id}" style="--c:${PCOL[p.col]}"><b>${esc(p.name.charAt(0).toUpperCase())}</b><span>${esc(p.name)}</span></button>`).join('')
@@ -1750,6 +1797,7 @@ const heroize = (t, h=HERO) => typeof t !== 'string' || !HERO_RULES[h] || t.star
 const UI_TXT = ['h1','#hello','#menu > p','#pause p'];
 function setHero(h){
   HERO = HEROES[h] ? h : 'licorne';
+  later(()=>applyLieu(state.chap), 0);
   const w = $('world'); Object.keys(HEROES).forEach(k=>w.classList.toggle('hero-'+k, k===HERO));
   document.title = heroize('Blanche et la forêt enchantée');
   UI_TXT.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{ if (el.dataset.o===undefined) el.dataset.o = el.innerHTML; el.innerHTML = heroize(el.dataset.o); }));
@@ -1760,6 +1808,7 @@ function heroPortrait(h){
   return `<svg class="hero-${h} pv" viewBox="40 120 300 260">${g.outerHTML}</svg>`;
 }
 function showHeroes(){
+  if (!$('map').hidden) hideMap();
   $('who').hidden = true; $('menu').hidden = true; $('heroes').hidden = false; $('start').style.display='grid';
   $('herolist').innerHTML = Object.entries(HEROES).map(([k,v])=>`<button class="hero" data-h="${k}">${heroPortrait(k)}<span>${v.name}<small>${v.label}</small></span></button>`).join('');
   speakNow(VOIX['choix-heros']);
@@ -1767,6 +1816,109 @@ function showHeroes(){
 $('herolist').addEventListener('click', e=>{ const b = e.target.closest('.hero'); if (!b) return;
   const me = curProf() || addProfil(''); me.hero = b.dataset.h; saveProfils(); setHero(me.hero);
   $('heroes').hidden = true; $('menu').hidden = false; showStart(!!loadProg()); speakNow(heroize(loadProg() ? VOIX.rebonjour : VOIX.bonjour)); });
+
+// ---- un décor par chapitre : couleurs du paysage (teinte, lumière) et éléments propres au lieu
+// H = décalage de teinte (degrés), B = lumière, S = couleurs plus ou moins vives ; d = éléments montrés
+const LIEUX = {
+  '4a':{H:220,B:1.2,S:.85,d:['sun']},            // la prairie à l'aube
+  '4b':{H:-40,B:1.15,S:.9,d:['castle','clouds']},// le château dans les nuages
+  '4c':{H:60,B:.95,S:1,d:['lanterns']},          // le bal, la nuit, aux lanternes
+  '5a':{H:200,B:1.1,S:.9,d:['river','sun']},     // le retour, au bord de l'eau
+  '5b':{H:-70,B:1.2,S:.9,d:['tower','clouds']},  // la tour de l'oiseau
+  '6a':{H:150,B:1.15,S:.85,d:['houses','sun']},  // l'école, au village d'automne
+  '6b':{H:0,B:.6,S:.8,d:['cave']},               // la grotte du silence
+  'N1':{H:180,B:1.15,S:.9,d:['houses','sun']},   // le Village
+  'N2':{H:-30,B:1.1,S:.8,d:['snow']},            // la Montagne
+  'N3':{H:230,B:.85,S:1,d:['lanterns']},         // la Forêt et ses lucioles
+  'N4':{H:-60,B:1.1,S:.9,d:['river','sun']},     // la Rivière
+  'N5':{H:90,B:1,S:1,d:['castle']},              // le Château, au coucher du soleil
+  'N6':{H:30,B:.8,S:1,d:['lanterns']},
+  'N7':{H:-20,B:.85,S:.9,d:['snow','lanterns']},
+  'N8':{H:0,B:.8,S:1,d:['castle','lanterns']}
+};
+const DEC = ['sun','castle','clouds','lanterns','river','tower','houses','cave','snow'];
+function hsl(r,g,b){ r/=255; g/=255; b/=255; const M=Math.max(r,g,b), m=Math.min(r,g,b), l=(M+m)/2; let h=0, s=0;
+  if (M!==m){ const d=M-m; s = l>.5 ? d/(2-M-m) : d/(M+m); h = M===r ? (g-b)/d+(g<b?6:0) : M===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; } return [h,s,l]; }
+function rgb(h,s,l){ h=((h%360)+360)%360/360; const f=(p,q,t)=>{ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; };
+  if (!s) return `rgb(${l*255|0},${l*255|0},${l*255|0})`; const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q;
+  return `rgb(${Math.round(f(p,q,h+1/3)*255)},${Math.round(f(p,q,h)*255)},${Math.round(f(p,q,h-1/3)*255)})`; }
+function shift(c, L){ const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(c||''); if (!m) return null;
+  const [h,s,l] = hsl(+m[1],+m[2],+m[3]); return rgb(h+L.H, Math.min(1,s*L.S), Math.max(0,Math.min(.97,l*L.B))); }
+function applyLieu(c){
+  const w = $('world'), L = LIEUX[c] || {H:0,B:1,S:1,d:[]};
+  DEC.forEach(d=>w.classList.toggle('d-'+d, L.d.includes(d)));
+  const bg = $('bg'); if (!bg) return;
+  const els = [...bg.querySelectorAll('path,rect,circle,ellipse,polygon')].filter(e=>!e.closest('.norc')), stops = [...document.querySelectorAll('#skyG stop')];
+  els.forEach(e=>{ e.style.fill=''; e.style.stroke=''; }); stops.forEach(s=>s.style.stopColor='');
+  if (!L.H && L.B===1 && L.S===1) return;
+  els.forEach(e=>{ const cs = getComputedStyle(e);
+    if (cs.fill && cs.fill.startsWith('rgb')) { const n = shift(cs.fill, L); if (n) e.style.fill = n; }
+    if (cs.stroke && cs.stroke.startsWith('rgb')) { const n = shift(cs.stroke, L); if (n) e.style.stroke = n; } });
+  stops.forEach(s=>{ const n = shift(getComputedStyle(s).stopColor, L); if (n) s.style.stopColor = n; });
+}
+
+// ---- la carte du monde : un chemin de lieux, l'enfant et son ami sur le lieu en cours ;
+// les lieux gagnés se rejouent d'un toucher, les suivants sont fermés (l'aventure reste dans l'ordre)
+const ZONES = [{from:0,to:2,name:'La prairie des licornes',c:'#5fb86d'},{from:3,to:4,name:"Le lac de l'écho",c:'#4f9fd6'},{from:5,to:6,name:'Le bois de l\'école',c:'#c96fb0'},
+               {from:7,to:11,name:'Le Royaume du Silence',c:'#7b62c9'},{from:12,to:14,name:'Le ciel des défis',c:'#3b2f7a'}];
+const ICONS = {
+  '4a':'<circle r="9" fill="#ffd34d"/>', '4b':'<path d="M-10 6 V-6 H10 V6Z M-12 -6 l4 -8 l4 8 M8 -6 l4 -8 l4 8" fill="#fff"/>',
+  '4c':'<circle cx="-6" r="5" fill="#ffb36b"/><circle cx="6" cy="-4" r="5" fill="#ff7fc8"/>', '5a':'<path d="M-12 2 q6 -6 12 0 t12 0" stroke="#bfe6ff" stroke-width="4" fill="none"/>',
+  '5b':'<path d="M-5 10 V-8 L0 -14 L5 -8 V10Z" fill="#fff"/>', '6a':'<path d="M-9 8 V-2 L0 -10 L9 -2 V8Z" fill="#fff"/>', '6b':'<path d="M-11 8 Q-11 -10 0 -10 Q11 -10 11 8Z" fill="#2a1b5c"/>',
+  'N1':'<path d="M-9 8 V-2 L0 -10 L9 -2 V8Z" fill="#fff"/>', 'N2':'<path d="M-13 8 L-3 -10 L3 -2 L7 -8 L13 8Z" fill="#fff"/>', 'N3':'<circle cy="-3" r="8" fill="#a8f0b0"/><rect x="-1.5" y="3" width="3" height="7" fill="#fff"/>',
+  'N4':'<path d="M-12 2 q6 -6 12 0 t12 0" stroke="#bfe6ff" stroke-width="4" fill="none"/>', 'N5':'<path d="M-10 8 V-4 H-6 V-9 H-2 V-4 H2 V-9 H6 V-4 H10 V8Z" fill="#fff"/>',
+  'N6':'<path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3Z" fill="#ffd34d"/>', 'N7':'<path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3Z" fill="#ffd34d"/>', 'N8':'<path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3Z" fill="#ffd34d"/>'
+};
+function mapXY(i, H){ return [200 + 105*Math.sin(i*1.05), H - 150 - i*140]; }
+function drawMap(){
+  const P = loadProg() || {}, cur = Math.max(0, ORDER.indexOf(P.chap||'4a')), done = P.done||[], suns = P.suns||{}, N = ORDER.length, H = 220 + N*140;
+  const pts = ORDER.map((_,i)=>mapXY(i,H));
+  let path = `M${pts[0][0]} ${pts[0][1]}`; for (let i=1;i<N;i++){ const [x0,y0]=pts[i-1], [x1,y1]=pts[i]; path += ` C${x0} ${y0-70} ${x1} ${y1+70} ${x1} ${y1}`; }
+  const zones = ZONES.map(z=>{ const y1 = pts[z.from][1] + 90, y0 = pts[z.to][1] - 60;
+    const left = pts[z.from][0] > 200;   // le nom du lieu du côté opposé au premier rond
+    return `<rect x="-20" y="${y0}" width="440" height="${y1-y0}" fill="${z.c}" opacity=".55"/><text x="${left?14:386}" y="${y1-14}" text-anchor="${left?'start':'end'}" class="mz">${z.name}</text>`; }).join('');
+  const deco = Array.from({length:N*3},(_,k)=>{ const i = k/3|0, [x,y] = pts[i], side = x>200 ? -1 : 1, dx = side*(70+ (k%3)*40), dy = -30 + (k%3)*32;
+    return i<3 ? `<circle cx="${x+dx}" cy="${y+dy}" r="${10+(k%2)*5}" fill="#ffffff22"/>` : `<circle cx="${x+dx}" cy="${y+dy}" r="2.2" fill="#fff9"/>`; }).join('');
+  const nodes = ORDER.map((c,i)=>{ const [x,y] = pts[i], st = i < cur || done.includes(c) ? 'ok' : i===cur ? 'now' : 'lock', n = suns[c]||0;
+    const sun = st==='ok' ? [0,1,2].map(k=>`<circle cx="${x-18+k*18}" cy="${y-42}" r="7" class="${k<n?'sun on':'sun'}"/>`).join('') : '';
+    return `<g class="mn ${st}" data-c="${c}" data-i="${i}">
+      <circle cx="${x}" cy="${y}" r="34" class="mc"/><g transform="translate(${x} ${y})">${st==='lock' ? '<path d="M-7 -2 V-7 a7 7 0 0 1 14 0 V-2 M-10 -2 H10 V10 H-10Z" fill="#c9c0e6" stroke="#c9c0e6" stroke-width="3"/>' : ICONS[c]||''}</g>
+      ${sun}<text x="${x}" y="${y+54}" text-anchor="middle" class="mt">${heroize(CHAPS[c].title)}</text></g>`; }).join('');
+  const [hx,hy] = pts[cur]; const side = ([x,y]) => `translate(${x > 200 ? x-122 : x+38} ${y-48})`;
+  $('mapsvg').setAttribute('viewBox', `0 0 400 ${H}`); $('mapsvg').style.height = (H*($('mapwrap').clientWidth/400))+'px';
+  $('mapsvg').innerHTML = `<defs><linearGradient id="mapG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2e6b48"/><stop offset=".35" stop-color="#2b4f8a"/><stop offset=".55" stop-color="#5a2f7a"/><stop offset="1" stop-color="#140c33"/></linearGradient></defs>
+    <rect x="-20" y="0" width="440" height="${H}" fill="url(#mapG)"/>${zones}${deco}
+    <path d="${path}" stroke="#fff6fd" stroke-width="10" stroke-dasharray="2 18" stroke-linecap="round" fill="none" opacity=".8"/>${nodes}
+    <g id="mapme" transform="${side([hx,hy])}"><g class="bob">${heroPortrait(HERO).replace('<svg','<svg width="84" height="73"')}</g></g>`;
+  return {pts, cur, H};
+}
+function showMap(from){
+  $('start').style.display = 'none'; $('pausebtn').hidden = true; $('map').hidden = false;
+  const me = curProf();
+  if (me) { $('mmeav').textContent = me.name.charAt(0).toUpperCase(); $('mmeav').style.background = PCOL[me.col]; $('mmename').textContent = me.name; }
+  $('mheroav').innerHTML = heroPortrait(HERO); $('mheroname').textContent = HEROES[HERO].name;
+  $('mapparents').appendChild(document.querySelector('.parents')); drawNotions();
+  const {pts, cur, H} = drawMap(), k = $('mapwrap').clientWidth/400, wrap = $('mapwrap');
+  const scrollTo = i => wrap.scrollTo({top: Math.max(0, pts[i][1]*k - wrap.clientHeight*.55), behavior:'smooth'});
+  const fi = from ? ORDER.indexOf(from) : -1;
+  if (fi >= 0 && fi < cur) {             // fin de chapitre : l'ami marche jusqu'au lieu suivant
+    const me = $('mapme'), [x0,y0] = pts[fi], [x1,y1] = pts[cur];
+    me.setAttribute('transform', `translate(${x0 > 200 ? x0-122 : x0+38} ${y0-48})`); wrap.scrollTop = Math.max(0, y0*k - wrap.clientHeight*.55);
+    later(()=>{ me.style.transition = 'transform 1.6s ease-in-out'; me.setAttribute('transform', `translate(${x1 > 200 ? x1-122 : x1+38} ${y1-48})`); scrollTo(cur); }, 700);
+  } else { wrap.scrollTop = Math.max(0, pts[cur][1]*k - wrap.clientHeight*.55); }
+}
+function hideMap(){ $('map').hidden = true; $('menu').appendChild(document.querySelector('.parents')); }
+$('mapsvg').addEventListener('click', e=>{
+  const g = e.target.closest('.mn'); if (!g) return;
+  const c = g.dataset.c, P = loadProg() || {}, cur = ORDER.indexOf(P.chap||'4a'), i = +g.dataset.i;
+  if (g.classList.contains('lock')) { g.classList.remove('shake'); void g.getBBox(); g.classList.add('shake'); play('orchestral_harp-C4',0,.4); return; }
+  hideMap(); audio();
+  if (i === cur && !(P.step >= ROUNDS)) { replaying = false; resumeMain(); begin(); }
+  else { replaying = true; state.chap = c; state.step = 0; state.cm = 0; state.seq = newSeq(c); begin(); }
+});
+$('mapgo').addEventListener('click', ()=>{ if (testVoix()) return; hideMap(); replaying=false; resumeMain(); begin(); });
+$('mwho').addEventListener('click', ()=>{ hideMap(); showWho(); greet(); });
+$('mhero').addEventListener('click', ()=>{ hideMap(); stopVoice(); showHeroes(); });
 
 // ---- progression : l'enfant choisit son âge une fois, puis les chapitres s'enchaînent.
 // On garde dans ce navigateur le chapitre, l'exercice en cours et les chapitres gagnés :
@@ -1806,12 +1958,14 @@ function loadProg(){
   return null;
 }
 function writeProg(p){ if (!PROF.cur) addProfil(''); try{ localStorage.setItem(pk('prog'), JSON.stringify(p)); }catch(e){} }
-function saveNow(){ if (replaying) return; const P = loadProg() || {done:[]}; P.chap=state.chap; P.step=state.step; P.seq=state.seq; writeProg(P); }
+function saveNow(){ if (replaying) return; const P = loadProg() || {done:[]}; P.chap=state.chap; P.step=state.step; P.seq=state.seq; P.cm=state.cm||0; writeProg(P); }
 function clearProg(){ try{ localStorage.removeItem(pk('vus')); localStorage.removeItem(pk('prog')); if (PROF.cur==='p1') localStorage.removeItem('lumi-chap'); }catch(e){} }
 function resumeMain(){ const P = loadProg(); if (!P) return false;
-  state.chap = P.chap; state.step = Math.min(P.step|0, ROUNDS);
+  state.chap = P.chap; state.step = Math.min(P.step|0, ROUNDS); state.cm = P.cm||0;
   state.seq = Array.isArray(P.seq) && P.seq.length===ROUNDS ? P.seq : newSeq(P.chap); return true; }
 function showStart(cont){
+  if (cont && loadProg()) return showMap();
+  $('map').hidden = true; $('menu').appendChild(document.querySelector('.parents'));
   $('pausebtn').hidden = true;
   $('ages').hidden = !!cont; $('cont').hidden = !cont; $('start').style.display='grid';
   $('who').hidden = true; $('heroes').hidden = true; $('menu').hidden = false;

@@ -1,5 +1,12 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.16.0 — 2 janvier 2027
+- Les notes s'affichent en pâle et se remplissent de couleur (violet) à chaque frappe de l'enfant ; la barre des croches se colore quand la figure est complète ; un silence bien attendu se colore aussi.
+- Une barre dorée avance en tempo sur la ligne de notes : pendant l'exemple, pendant la danse, et pendant le tour de l'enfant (elle part à sa première frappe, à la bonne vitesse).
+
+## 0.15.3 — 2 janvier 2027
+- Danse écrite en vraie notation : une noire par pas, un soupir à chaque arrêt « statue », barres de mesure, accent sur le premier temps (mesures à 2, 3, 4 temps), double barre finale. Plus aucun rond ni carré.
+
 ## 0.15.2 — 27 décembre 2026
 - Accueil refait pour les enfants : quatre grosses tuiles « 4 ans », « 5 ans », « 6 ans », « Adulte » (Adulte commence au Niveau 1).
 - Écran de reprise : prénom et ami en haut (touchables pour changer), un seul gros bouton « Continuer » avec le chapitre en cours et sa barre d'avancement, puis les chapitres gagnés à rejouer. Les réglages (prénom, tout recommencer, studio voix, crédits) sont rangés dans « Réglages parents ».

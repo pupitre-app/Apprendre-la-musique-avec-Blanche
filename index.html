@@ -261,6 +261,11 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .grp:has(.on) span{color:#c27a00}
 .ink{fill:#111}
 .hol{fill:#fff;stroke:#111;stroke-width:5}
+#stars .ink{fill:#c9c0e6;transition:fill .12s}#stars .hol{stroke:#c9c0e6;fill:#fff}#stars .inkS{stroke:#c9c0e6}
+#stars .nt.done .ink{fill:#7b3fe0}#stars .nt.done .hol{stroke:#7b3fe0;fill:#f1e8ff}#stars .grp.full .beam{fill:#7b3fe0}
+#stars .pn.hit .ink{fill:#7b3fe0}#stars .pn.oops .ink{fill:#ff3b3b}#stars .pn.now .ink{fill:#b9a6ee}
+#stars .nt.on .ink{fill:#6b5a9e}
+#head{position:fixed;width:6px;border-radius:3px;background:#ffb300;box-shadow:0 0 10px 2px #ffd34d;pointer-events:none;z-index:4}
 .nt{transform-box:fill-box;transform-origin:50% 100%;transition:transform .12s,filter .12s}
 .nt.on{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 6px #ffb800)}
 .nt.done{filter:drop-shadow(0 0 4px #ffb800)}
@@ -353,6 +358,7 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
     <div class="adult"><button id="home" class="ghost">Retour à l'accueil</button></div>
   </div>
 </div>
+<div id="head" hidden></div>
 <div id="start">
   <div id="who" hidden>
     <h2>Qui joue&nbsp;?</h2>
@@ -402,7 +408,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.15.2 · 27 décembre 2026';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.16.0 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
@@ -667,12 +673,6 @@ function figSVG(g){
   return SV(62, note(a,26));
 }
 // ronds (4-5 ans) : gros rond = un pas, deux petits ronds = deux pas rapides, rond vide = silence
-function dotSVG(g){
-  const face = (x,y,r) => `<circle cx="${x-r*.3}" cy="${y-r*.15}" r="${r*.16}" fill="#fff"/><circle cx="${x+r*.3}" cy="${y-r*.15}" r="${r*.16}" fill="#fff"/><path d="M${x-r*.3} ${y+r*.3} q${r*.3} ${r*.25} ${r*.6} 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  if (g.t==='cc') return SV(96, `<g class="nt" id="s${g.idx[0]}"><circle cx="26" cy="70" r="17" class="rd"/>${face(26,70,17)}</g><g class="nt" id="s${g.idx[1]}"><circle cx="70" cy="70" r="17" class="rd"/>${face(70,70,17)}</g>`);
-  if (g.t==='s')  return SV(64, `<g class="nt" id="r${g.rid}"><circle cx="32" cy="64" r="24" class="rdh"/>${zz}</g>`);
-  return SV(64, `<g class="nt" id="s${g.idx[0]}"><circle cx="32" cy="64" r="27" class="rd"/>${face(32,64,27)}</g>`);
-}
 function drawStars(){
   const v = chap().view || 'notes';
   $('stars').innerHTML = groups(pat()).map(g=>{
@@ -795,7 +795,7 @@ function loadVoix(){
   }catch(e){}
 }
 let voiceSrc = null, voiceToken = 0;
-function stopVoice(){ stopDemo(); voiceToken++; try{ voiceSrc && voiceSrc.stop(); }catch(e){} voiceSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
+function stopVoice(){ stopDemo(); stopHead(); voiceToken++; try{ voiceSrc && voiceSrc.stop(); }catch(e){} voiceSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
 function speak(text, then, onstart){
   const parts = (Array.isArray(text) ? text : [text]).filter(Boolean).map(t=>heroize(t));
   const e0 = epoch;   // une pause entre-temps : on ne continue pas
@@ -822,6 +822,53 @@ function speak(text, then, onstart){
     speechSynthesis.speak(u);
     later(go, 900 + line.split(/\s+/).length*550); // si la voix ne répond pas
   }catch(e){ go(); }
+}
+// ---- la barre qui avance en tempo sur la ligne de notes (pendant l'exemple, la danse, et le tour de l'enfant)
+// Points d'ancrage {t: heure en ms (horloge performance), x, y, h, end: bord droit de la figure} ; entre deux points, la barre glisse.
+let headRaf = 0;
+function stopHead(){ cancelAnimationFrame(headRaf); headRaf = 0; const h = $('head'); if (h) h.hidden = true; }
+function startHead(anchors){
+  stopHead(); if (!anchors.length) return;
+  const h = $('head'), e0 = epoch;
+  const step = () => {
+    if (epoch !== e0) return stopHead();
+    const now = performance.now(), last = anchors[anchors.length-1];
+    if (now > last.t + 250) return stopHead();
+    let k = 0; while (k < anchors.length-1 && anchors[k+1].t <= now) k++;
+    const a = anchors[k], b = anchors[k+1];
+    let x = a.x;
+    if (b && now >= a.t) { const f = (now - a.t)/(b.t - a.t); x = b.y === a.y ? a.x + (b.x - a.x)*f : a.x + (a.end - a.x)*f; }
+    h.hidden = false; h.style.left = (x-3)+'px'; h.style.top = a.y+'px'; h.style.height = a.h+'px';
+    headRaf = requestAnimationFrame(step);
+  };
+  step();
+}
+const rowOf = el => { const g = el.closest('.grp') || el, r = g.getBoundingClientRect(); return {y: r.top + 6, h: r.height - 22, end: r.right - 4}; };
+function rhythmAnchors(tk, t0, beatMs){
+  const out = []; let t = 0, gi = 0; const grps = [...$('stars').children];
+  groups(tk).forEach(g=>{
+    const F = FIGS[g.t], el = grps[gi++]; if (!el) return;
+    if (!F.on.length) { const r = el.getBoundingClientRect(); out.push({t: t0 + t*beatMs, x: r.left + r.width/2, ...rowOf(el)}); }
+    else F.on.forEach((o,k)=>{ const n = $('s'+g.idx[k]); if (!n) return; const r = n.getBoundingClientRect(); out.push({t: t0 + (t+o)*beatMs, x: r.left + r.width*.38, ...rowOf(n)}); });
+    t += F.len;
+  });
+  const lastEl = grps[grps.length-1];
+  if (lastEl) { const rw = rowOf(lastEl); out.push({t: t0 + t*beatMs, x: rw.end, ...rw}); }
+  return out;
+}
+function pulseAnchors(){
+  const out = pSlots.map(s=>{ const el = $('pd'+s.j); if (!el) return null; const r = el.getBoundingClientRect(); return {t: s.t, x: r.left + r.width*.45, ...rowOf(el)}; }).filter(Boolean);
+  if (out.length) { const l = out[out.length-1]; out.push({...l, t: l.t + pB, x: l.end}); }
+  return out;
+}
+// une note réussie se remplit de couleur ; quand toutes les notes d'une figure sont remplies, la barre des croches aussi
+function fillNote(i){
+  const n = $('s'+i); if (!n) return;
+  n.classList.add('done'); $('rx'+i)?.classList.add('done');
+  // les silences avant cette note sont « joués » aussi (on les a bien attendus)
+  let k = 0, t = 0; const on = onsetsOf(pat()).on[i];
+  groups(pat()).forEach(g=>{ if (g.rid !== undefined && t < on) $('r'+g.rid)?.classList.add('done'); t += FIGS[g.t].len; });
+  const g = n.closest('.grp'); if (g && [...g.querySelectorAll('.nt')].every(x=>x.classList.contains('done'))) g.classList.add('full');
 }
 function light(i, ms=220, raw=false){ const s=$(raw?i:'s'+i); if(!s) return; s.classList.add('on'); later(()=>s.classList.remove('on'),ms); }
 function say(t){ $('msg').textContent=heroize(t); }
@@ -933,6 +980,7 @@ function demo(tk, voice){
   stopDemo();
   on.forEach((t,i)=> figSound(i, t0 + t*BEAT));                 // tous les sons programmés d'un coup, réguliers
   if (voice) speakRhythm(tk, base);
+  startHead(rhythmAnchors(tk, performance.now() + t0*1000, BEAT*1000));
   on.forEach((t,i)=> later(()=>{ light(i, Math.min(dur[i]*BEAT*1000*.8,420)); sparkle(FAIRY_HOME[0]+24,FAIRY_HOME[1]-12,'#ffd34d',5,34); }, (t0+t*BEAT)*1000));
   let t = 0;
   groups(tk).forEach(g=>{ const F = FIGS[g.t]; if (g.rid !== undefined) { const at = t; later(()=>light('r'+g.rid, F.len*BEAT*900, true), (t0+at*BEAT)*1000); } t += F.len; });
@@ -954,7 +1002,8 @@ function tap(){
   taps.push(now);
   const i = taps.length-1;
   figSound(Math.min(i, cur().length-1));
-  light(i, 260); $('s'+i)?.classList.add('done');
+  light(i, 260); fillNote(i);
+  if (i === 0) startHead(rhythmAnchors(pat(), now*1000, BEAT*1000));
   $('tapwrap').classList.remove('turn');
   sparkle(316,128,i%2?'#ff7fc8':'#ffd34d',6,40);
   $('tap').classList.add('hit'); later(()=>$('tap').classList.remove('hit'),90);
@@ -988,6 +1037,7 @@ function judge(){
 }
 
 function success(helped){
+  if (slotType()==='r') { document.querySelectorAll('#stars .nt').forEach(x=>x.classList.add('done')); document.querySelectorAll('#stars .grp').forEach(x=>x.classList.add('full')); }
   misses = 0;
   const praise = helped ? "Avec l'aide de la fée, c'est gagné !" : pick(PRAISE);
   win(); say(praise); later(()=>speak(praise), 350);
@@ -1449,10 +1499,20 @@ function popts(){
   o.stops = Array.from({length:n}, (_,i)=> o.stop && i%6 >= 4 && i < n-2);
   return o;
 }
+// la danse écrite comme une partition : une noire par pas, un soupir quand la musique s'arrête,
+// une barre de mesure (toutes les 2, 3 ou 4 noires) et un accent sur le premier temps quand il y a une mesure
 function drawPulse(o){
-  const lab = o.stop ? 'marche… et statue !' : o.meter ? `${o.n} pas, à ${o.meter} temps` : `${o.n} pas`;
-  $('stars').innerHTML = `<div class="grp"><div class="dots">${Array.from({length:o.n},(_,i)=>
-    `<i id="pd${i}" class="${o.stops[i]?'stop':''} ${o.meter && i%o.meter===0 ? 'acc':''}"></i>`).join('')}</div><span>${lab}</span></div>`;
+  const per = o.meter || 4, W = 40, meas = [];
+  for (let i=0; i<o.n; i+=per) meas.push(Array.from({length:Math.min(per, o.n-i)}, (_,k)=>i+k));
+  const glyph = (i, x) => o.stops[i]
+    ? `<g class="pn" id="pd${i}"><path d="M${x-8} 30 L${x+8} 48 Q${x-2} 56 ${x} 64 L${x+10} 78 Q${x-4} 74 ${x-5} 84 Q${x-6} 94 ${x+4} 100 Q${x-14} 96 ${x-13} 82 Q${x-12} 70 ${x+1} 70 L${x-10} 54 Q${x-1} 46 ${x-3} 38Z" class="ink"/></g>`
+    : `<g class="pn" id="pd${i}"><rect x="${x+8}" y="16" width="4" height="70" class="ink"/><ellipse cx="${x-2}" cy="88" rx="13" ry="9" transform="rotate(-22 ${x-2} 88)" class="ink"/>
+       ${o.meter && i%o.meter===0 ? `<path d="M${x-10} 6 L${x+8} 11 L${x-10} 16" stroke="#111" stroke-width="3" fill="none" stroke-linejoin="round"/>` : ''}</g>`;
+  $('stars').innerHTML = meas.map((m,mi)=>{
+    const w = m.length*W + 14;
+    return `<div class="grp"><svg width="${Math.round(w*1.07)}" height="118" viewBox="0 0 ${w} 110">${m.map((i,k)=>glyph(i, 20 + k*W)).join('')}
+      ${mi < meas.length-1 ? `<rect x="${w-3}" y="14" width="3" height="86" class="ink"/>` : `<rect x="${w-9}" y="14" width="3" height="86" class="ink"/><rect x="${w-4}" y="14" width="4" height="86" class="ink"/>`}</svg><span></span></div>`;
+  }).join('');
   fitStars();
 }
 function plisten(){
@@ -1484,6 +1544,7 @@ function pplay(o){
   pSlots = times.slice(intro).map((tt,j) => ({t: p0 + (tt - a0 + lat)*1000, j, stop: o.stops[j]}));
   pBeats = pSlots.filter(s=>!s.stop).map(s=>s.t);
   pB = beat*1000; pEnd = p0 + (t - a0)*1000;
+  later(()=>startHead(pulseAnchors()), 30);
   phase = 'play'; setTap(true); say('Regarde l\'étoile…');
   const u = $('uni'); u.style.setProperty('--bd', (beat*2)+'s'); u.classList.remove('hop','twirl','wiggle'); u.classList.add('dance');
   later(pend, (t - a0 + .5)*1000);
@@ -1491,8 +1552,9 @@ function pplay(o){
 function beatFx(j, count, stop){
   const t = $('tap'), u = $('uni');
   if (count) { t.classList.remove('beat'); void t.offsetWidth; t.classList.add('beat'); say(count===1 ? 'À toi !' : 'Regarde l\'étoile… ' + (5-count)); return; }
-  document.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));
+  document.querySelectorAll('.pn.now').forEach(x=>x.classList.remove('now'));
   $('pd'+j)?.classList.add('now');
+  const pv = $('pd'+(j-1)); if (pv && pSlots[j-1]?.stop && !pv.classList.contains('oops')) pv.classList.add('hit');
   if (stop) { u.classList.remove('dance'); t.classList.remove('beat'); say('Chut… statue !'); return; }
   if (!u.classList.contains('dance') && phase==='play') { u.classList.add('dance'); say('Et ça repart !'); }
   else if (j === 0) say('Tape avec l\'étoile !');
@@ -1512,7 +1574,7 @@ function pulseTap(){
 function pend(){
   if (phase !== 'play') return;
   phase = 'judge'; setTap(false); stopPulse();
-  document.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));
+  document.querySelectorAll('.pn.now').forEach(x=>x.classList.remove('now'));
   const C = chap(), B = pB, n = pBeats.length;
   const k = Math.max(0, Math.min(1, state.step/(ROUNDS-1)));
   const L = ([x,y]) => x + (y-x)*k;

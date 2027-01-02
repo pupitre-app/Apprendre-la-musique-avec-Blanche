@@ -171,6 +171,8 @@ echo-conseil-nombre2.mp3;Il faut chanter deux notes, avec une petite pause entre
 echo-conseil-nombre3.mp3;Il faut chanter trois notes, avec une petite pause entre chaque note.
 echo-conseil-nombre4.mp3;Il faut chanter quatre notes, avec une petite pause entre chaque note.
 echo-conseil-nombre5.mp3;Il faut chanter cinq notes, avec une petite pause entre chaque note.
+echo-conseil-atoi.mp3;À toi ! Chante les mêmes notes que Blanche, dans le micro. Pas besoin de toucher l'écran.
+echo-conseil-encore.mp3;Écoute encore les notes de Blanche, puis chante-les à ton tour.
 bravo-1.mp3;Bravo !
 bravo-2.mp3;Super !
 bravo-3.mp3;Génial !
@@ -211,6 +213,8 @@ danse-trop--dragon.mp3;Tape seulement sur les pas de Braise, pas plus vite !
 echo-conseil-aigu--dragon.mp3;Ta note est un peu trop aiguë. Chante un peu plus grave, comme Braise.
 echo-conseil-grave--dragon.mp3;Ta note est un peu trop grave. Chante un peu plus aigu, comme Braise.
 echo-conseil-nombre2--dragon.mp3;Il faut chanter deux notes, avec une petite pause entre les deux, comme Braise.
+echo-conseil-atoi--dragon.mp3;À toi ! Chante les mêmes notes que Braise, dans le micro. Pas besoin de toucher l'écran.
+echo-conseil-encore--dragon.mp3;Écoute encore les notes de Braise, puis chante-les à ton tour.
 fin-chapitre--dragon.mp3;Bravo ! Tu as libéré toutes les fleurs de feu ! Touche le gros bouton jaune pour continuer l'aventure.
 fin-aventure--dragon.mp3;Bravo ! Tu as fini toute l'aventure de Braise ! Tu es un vrai musicien.
 bonjour--pegase.mp3;Bonjour ! Je suis Plume, le pégase musicien. Quel âge as-tu ? Touche le chiffre de ton âge.
@@ -243,4 +247,6 @@ danse-trop--pegase.mp3;Tape seulement sur les pas de Plume, pas plus vite !
 echo-conseil-aigu--pegase.mp3;Ta note est un peu trop aiguë. Chante un peu plus grave, comme Plume.
 echo-conseil-grave--pegase.mp3;Ta note est un peu trop grave. Chante un peu plus aigu, comme Plume.
 echo-conseil-nombre2--pegase.mp3;Il faut chanter deux notes, avec une petite pause entre les deux, comme Plume.
+echo-conseil-atoi--pegase.mp3;À toi ! Chante les mêmes notes que Plume, dans le micro. Pas besoin de toucher l'écran.
+echo-conseil-encore--pegase.mp3;Écoute encore les notes de Plume, puis chante-les à ton tour.
 fin-aventure--pegase.mp3;Bravo ! Tu as fini toute l'aventure de Plume ! Tu es un vrai musicien.

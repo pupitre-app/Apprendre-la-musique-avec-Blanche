@@ -1,5 +1,11 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.16.1 — 2 janvier 2027
+- Chant et écho : le bouton ne s'allume plus quand il faut chanter ; il devient un micro vert « Je t'écoute, chante ! » qui grossit avec la voix. La consigne dit de chanter les mêmes notes sans toucher l'écran.
+- Écho raté : Blanche redonne les notes à chaque essai (« Écoute encore, puis chante-les ») et les notes chantées par l'enfant s'affichent en rose sur la portée, à côté des siennes.
+- Jugement de l'écho plus juste jusqu'à 6 ans : on vérifie que la mélodie monte et descend au bon endroit, avec une marge d'écart plus large ; si l'enfant chante plus de notes, on garde le meilleur passage.
+- La voix de synthèse ne dit plus le rythme (« noire, deux-croches… ») : elle sonnait faux. Les noms restent écrits sous les notes. Le rythme dit en mesure revient seulement si un adulte enregistre les syllabes dans le studio voix.
+
 ## 0.16.0 — 2 janvier 2027
 - Les notes s'affichent en pâle et se remplissent de couleur (violet) à chaque frappe de l'enfant ; la barre des croches se colore quand la figure est complète ; un silence bien attendu se colore aussi.
 - Une barre dorée avance en tempo sur la ligne de notes : pendant l'exemple, pendant la danse, et pendant le tour de l'enfant (elle part à sa première frappe, à la bonne vitesse).

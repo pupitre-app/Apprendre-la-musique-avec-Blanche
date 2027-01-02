@@ -280,6 +280,10 @@ header small{display:block;font-size:13px;font-weight:500;opacity:.75}
 #tap{width:min(46vw,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffa6da,#ff5fb5 60%,#d93d93);box-shadow:0 10px 0 #a52a6f,0 14px 30px #0008;display:grid;place-items:center;transition:transform .08s,box-shadow .08s,opacity .3s}
 #tap:active,#tap.hit{transform:translateY(8px);box-shadow:0 2px 0 #a52a6f,0 6px 14px #0008}
 #tapwrap{position:relative}
+#tapwrap.singing #tap{background:radial-gradient(circle at 40% 35%,#aef5c8,#3fc27a 60%,#249257);box-shadow:0 0 0 calc(var(--lvl,0)*46px) #3fc27a55,0 10px 0 #1f7a47;pointer-events:none;animation:none}
+#tapwrap.singing #tap .mic{display:block!important}#tapwrap.singing #tap .star,#tapwrap.singing #tap .ear,#tapwrap.singing #hand{display:none!important}
+#tapwrap.singing #tap[aria-disabled=true]{opacity:1;filter:none}
+#tapwrap.singing #tap .mic{width:52%}
 #tap.beat{animation:beat .28s ease-out}
 @keyframes beat{0%{transform:scale(1.14);box-shadow:0 10px 0 #a52a6f,0 0 0 14px #ffd34daa}100%{transform:scale(1)}}
 #tap[aria-disabled=true]{opacity:.4;filter:grayscale(.7)}
@@ -408,7 +412,7 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.16.0 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.16.1 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
@@ -701,7 +705,8 @@ function sylOf(t){
 }
 function sylPlan(tk){ const out = []; let t = 0; tk.forEach(f=>{ sylOf(f).forEach(([o,x])=>out.push({t:t+o, x, rest:RESTS.has(f)})); t += FIGS[f].len; }); return out; }
 const sylId = x => 'syl-'+slug(x);
-const sylReady = tk => (chap().view||'notes') !== 'dots' && ac && ac.state==='running' && sylPlan(tk).every(s=>VBUF[sylId(s.x)]);
+// le rythme n'est dit en mesure que si l'adulte a enregistré lui-même les syllabes (la voix de synthèse sonnait faux)
+const sylReady = tk => (chap().view||'notes') !== 'dots' && ac && ac.state==='running' && sylPlan(tk).every(s=>VBUF[sylId(s.x)] && VMINE.has(sylId(s.x)));
 let demoSrcs = [];
 function stopDemo(){ demoSrcs.forEach(s=>{ try{ s.stop(); }catch(e){} }); demoSrcs = []; }
 function speakRhythm(tk, base){        // base : heure audio du premier temps
@@ -787,11 +792,12 @@ function idbClip(id){ return new Promise(ok=>{ try{ const r=indexedDB.open('blan
   r.onupgradeneeded=()=>r.result.createObjectStore('clips');
   r.onsuccess=()=>{ try{ const q=r.result.transaction('clips').objectStore('clips').get(id); q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null); }catch(e){ ok(null); } };
   r.onerror=()=>ok(null); }catch(e){ ok(null); } }); }
+const VMINE = new Set();   // phrases enregistrées par l'adulte dans le studio
 function loadVoix(){
   try{ const a = audio(true);
     const dec = b => new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko));
     const file = id => fetch('voix/'+id+'.mp3').then(r=>r.ok?r:fetch('voix/'+id+'.wav')).then(r=>r.ok?r.arrayBuffer():Promise.reject());
-    Object.keys(VOIX).forEach(id=>idbClip(id).then(c=>c ? c.arrayBuffer() : file(id)).then(dec).then(d=>{VBUF[id]=d;}).catch(()=>{}));
+    Object.keys(VOIX).forEach(id=>idbClip(id).then(c=>{ if (c) VMINE.add(id); return c ? c.arrayBuffer() : file(id); }).then(dec).then(d=>{VBUF[id]=d;}).catch(()=>{}));
   }catch(e){}
 }
 let voiceSrc = null, voiceToken = 0;
@@ -965,10 +971,10 @@ function listen(){
   let parts = [];
   if (v === 'notes') {          // une notion jamais vue : on la présente d'abord (une seule fois)
     const fresh = [...new Set(tk.map(label))].filter(l=>NEW[l] && !seen.has(l)); fresh.forEach(l=>seen.add(l)); saveSeen();
-    parts = [...fresh.map(l=>NEW[l]), ...(fresh.length ? ['Écoute :'] : []), ...(sylReady(tk) ? [] : tk.map(figSay))];
+    parts = [...fresh.map(l=>NEW[l]), ...(fresh.length ? ['Écoute :'] : [])];
   } else if (v === 'words') {   // 5 ans : les noms d'animaux, dits puis frappés
     const fresh = [...new Set(tk)].filter(t=>NEW_W[t] && !seen.has('w-'+t)); fresh.forEach(t=>seen.add('w-'+t)); saveSeen();
-    parts = [...fresh.map(t=>NEW_W[t]), ...(sylReady(tk) ? [] : tk.map(t=>cap1(word(t))))];
+    parts = [...fresh.map(t=>NEW_W[t])];
   }
   const sv = sylReady(tk);           // la voix dit le rythme en mesure, avec l'instrument
   if (!parts.length) return later(()=>{ if(phase==='listen') demo(tk, sv); }, 400);
@@ -1065,6 +1071,11 @@ function fail(hint){
   if (slotType()==='p') {          // la pulsation a besoin de sa musique : on relance la danse
     say('On redanse !');
     later(()=>speak(hint || DIAG.encore, ()=>later(plisten, 300)), 500);
+    return;
+  }
+  if (isEcho()) {                 // chanter des notes : on les redonne à chaque essai
+    say('On rechante !');
+    later(()=>speak([hint || DIAG.encore, EDIAG.encore], ()=>later(listen, 300)), 500);
     return;
   }
   if (isVoice()) {
@@ -1258,10 +1269,12 @@ function vlisten(){
 
 // ---- son tour : on écoute la voix et Blanche suit sa hauteur
 let raf = 0;
-function stopListening(){ cancelAnimationFrame(raf); raf = 0; }
+function stopListening(){ cancelAnimationFrame(raf); raf = 0; setSing(false); }
+function setSing(on){ const w = $('tapwrap'); w.classList.toggle('singing', on); w.style.setProperty('--lvl', 0); if (on) setTap(false); }
+const singLevel = rms => $('tapwrap').style.setProperty('--lvl', Math.min(1, rms*6).toFixed(2));
 function vturn(){
   if (isEcho()) return eturn();
-  phase='play'; say('À toi de chanter !'); setTap(true);
+  phase='play'; say('À toi de chanter !'); setSing(true);
   play('glockenspiel-G6',0,.4); play('glockenspiel-C7',.14,.4);
   // on n'écoute qu'une fois la voix du jeu terminée, pour ne pas l'entendre dans le micro
   later(()=>{ if(phase==='play') speak(VDIAG.chante, ()=>later(()=>{ if(phase==='play') listenVoice(); }, 250)); }, 450);
@@ -1275,7 +1288,7 @@ function listenVoice(){
     mic.an.getFloatTimeDomainData(mic.buf);
     const {f, rms} = pitchOf(mic.buf, audio().sampleRate);
     const voiced = f>0 && t>.25;                  // on ignore le tout début (fin du « à toi »)
-    fr.push({t, f: voiced?f:0, rms}); peak = Math.max(peak, rms);
+    fr.push({t, f: voiced?f:0, rms}); peak = Math.max(peak, rms); singLevel(rms);
     if (voiced) {
       if (!firstV) firstV = t; lastV = t;
       const vs = fr.filter(x=>x.f).slice(0,6).map(x=>x.f).sort((a,b)=>a-b);
@@ -1380,20 +1393,36 @@ const EDIAG = {
   nombre2:"Il faut chanter deux notes, avec une petite pause entre les deux, comme Blanche.",
   nombre3:"Il faut chanter trois notes, avec une petite pause entre chaque note.",
   nombre4:"Il faut chanter quatre notes, avec une petite pause entre chaque note.",
-  nombre5:"Il faut chanter cinq notes, avec une petite pause entre chaque note."
+  nombre5:"Il faut chanter cinq notes, avec une petite pause entre chaque note.",
+  atoi:"À toi ! Chante les mêmes notes que Blanche, dans le micro. Pas besoin de toucher l'écran.",
+  encore:"Écoute encore les notes de Blanche, puis chante-les à ton tour."
 };
 const isEcho = () => slotType()==='e';
 const eex = () => EEX[slotArg()] || EEX.sol;
 
 // la portée avec les notes à chanter (noms dessous)
-function drawStaff(){
-  const ns = eex().n, W = 40 + ns.length*48;
+let keepSung = null;
+const yOf = (hz, ref) => {             // hauteur chantée -> position sur la portée (à l'octave de la note de Blanche)
+  const DIA = [0,.5,1,1.5,2,3,3.5,4,4.5,5,5.5,6]; let st = 12*Math.log2(hz/NOTE_HZ.C4);
+  const stRef = 12*Math.log2(NOTE_HZ[ref]/NOTE_HZ.C4); while (st - stRef > 6) st -= 12; while (stRef - st > 6) st += 12;
+  const o = Math.floor(st/12), r = Math.round(st - o*12); const d = o*7 + DIA[((r%12)+12)%12] + (r>=12?7:0);
+  return 82 - d*6;
+};
+function showSung(m){
+  keepSung = m; const svg = $('stars').querySelector('svg'); if (!svg || !m.length) return;
+  const ns = eex().n, ref = ns[0];
+  const shift = 12*Math.log2(m[0]/NOTE_HZ[ref]); const k = Math.round(shift/12);        // même octave que Blanche
+  svg.insertAdjacentHTML('beforeend', m.slice(0, ns.length+2).map((hz,i)=>{ const x = 36 + i*48 + 16, y = Math.max(8, Math.min(100, yOf(hz/2**k, ref)));
+    return `<circle cx="${x}" cy="${y}" r="7" fill="#ff5fb5" stroke="#fff" stroke-width="2" class="sung"/>`; }).join(''));
+}
+function drawStaff(sung){
+  const ns = eex().n, W = 40 + ns.length*48 + 30;
   const lines = [70,58,46,34,22].map(y=>`<path d="M6 ${y} H${W-6}" stroke="#111" stroke-width="1.6"/>`).join('');
   const heads = ns.map((k,i)=>{ const x = 36 + i*48, y = NOTE_Y[k];
     return `<g class="nt" id="s${i}">${k==='C4'?`<path d="M${x-16} 82 H${x+16}" stroke="#111" stroke-width="1.6"/>`:''}<rect x="${x+8}" y="${y-36}" width="3.2" height="36" rx="1.5" fill="#111"/><ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" transform="rotate(-20 ${x} ${y})" fill="#111"/></g>`; }).join('');
   const names = ns.map((k,i)=>`<text x="${36+i*48}" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#5a4a99">${NOTE_FR[k]}</text>`).join('');
   $('stars').innerHTML = `<div class="grp"><svg width="${W*1.3}" height="${112*1.3}" viewBox="0 0 ${W} 112">${lines}${heads}${names}</svg></div>`;
-  fitStars();
+  fitStars(); if (sung) showSung(sung);
 }
 // Blanche chante (flûte), une note après l'autre ; chaque note s'allume
 function edemo(then){
@@ -1403,8 +1432,10 @@ function edemo(then){
 }
 function elisten(){
   clearTimeout(timer); stopListening();
-  phase='listen'; taps=[]; setTap(false); drawStaff(); flyTo(0,300); say('Écoute Blanche…');
-  speak(eex().say, ()=>{ if(phase==='listen') edemo(()=>{ if(phase==='listen') vturn(); }); });
+  phase='listen'; taps=[]; setTap(false); flyTo(0,300); say('Écoute Blanche…');
+  if (!misses) drawStaff();
+  const go = () => { if(phase==='listen') { drawStaff(keepSung); keepSung = null; edemo(()=>{ if(phase==='listen') vturn(); }); } };
+  if (misses) later(go, 200); else speak(eex().say, go);
 }
 // découpe un son tenu qui change de hauteur en plusieurs notes (si l'enfant enchaîne sans pause)
 function plateaus(seg){
@@ -1417,9 +1448,9 @@ function plateaus(seg){
   return out;
 }
 function eturn(){
-  phase='play'; say('À toi de chanter !'); setTap(true);
+  phase='play'; say('À toi : chante les notes !'); setSing(true);
   play('glockenspiel-G6',0,.4); play('glockenspiel-C7',.14,.4);
-  later(()=>{ if(phase==='play') speak(VDIAG.chante, ()=>later(()=>{ if(phase==='play') eListen(); }, 250)); }, 450);
+  later(()=>{ if(phase==='play') speak(EDIAG.atoi, ()=>later(()=>{ if(phase==='play') eListen(); }, 250)); }, 450);
 }
 function eListen(){
   const ns = eex().n, need = ns.length, fr = [], t0 = performance.now(); let firstV = 0, lastV = 0, peak = 0;
@@ -1428,7 +1459,7 @@ function eListen(){
     const t = (performance.now()-t0)/1000;
     mic.an.getFloatTimeDomainData(mic.buf);
     const {f, rms} = pitchOf(mic.buf, audio().sampleRate), voiced = f>0 && t>.25;
-    fr.push({t, f: voiced?f:0, rms}); peak = Math.max(peak, rms);
+    fr.push({t, f: voiced?f:0, rms}); peak = Math.max(peak, rms); singLevel(rms);
     const segs = segments(fr);
     if (voiced) {
       if (!firstV) firstV = t; lastV = t;
@@ -1453,18 +1484,28 @@ function ejudge(fr, peak){
   // un son tenu qui change de hauteur (notes enchaînées sans pause) compte pour plusieurs notes
   segs = segs.flatMap(sg => { const pl = plateaus(sg); return pl.length >= 2 ? pl : [sg]; });
   if (C.help && misses >= C.help && segs.length >= Math.min(need, 1)) return vsuccess(true, loud);
-  if (segs.length < need) return fail(EDIAG['nombre'+need] || VDIAG.rien);
+  const all = segs.map(s=>med(s.f));
+  if (segs.length < need) { later(()=>showSung(all), 50); return fail(EDIAG['nombre'+need] || VDIAG.rien); }
   const k = Math.max(0, Math.min(1, state.step/(ROUNDS-1)));
-  const m = segs.slice(0, need).map(s=>med(s.f));
+  const small = !String(state.chap).startsWith('N');
+  let m = all.slice(0, need);
+  if (need > 1 && all.length > need) {            // plusieurs départs possibles : on garde le passage le plus proche
+    let best = 1e9;
+    for (let w=0; w+need<=all.length; w++) { const c = all.slice(w, w+need); let e = 0;
+      for (let i=1;i<need;i++) e += Math.abs(12*Math.log2(c[i]/c[i-1]) - 12*Math.log2(NOTE_HZ[ns[i]]/NOTE_HZ[ns[i-1]]));
+      if (e < best) { best = e; m = c; } }
+  }
+  later(()=>showSung(m), 50);
   if (need === 1) {
-    const d = 12*Math.log2(m[0]/NOTE_HZ[ns[0]]), dm = ((d%12)+18)%12 - 6, tol = 2.5 - 1.2*k;
+    const d = 12*Math.log2(m[0]/NOTE_HZ[ns[0]]), dm = ((d%12)+18)%12 - 6, tol = (small ? 3 : 2.5) - 1.2*k;
     if (Math.abs(dm) <= tol) return vsuccess(false, loud);
     return fail(loud ? VDIAG.fort : dm > 0 ? EDIAG.aigu : EDIAG.grave);
   }
-  const tol = 2.2 - 0.8*k;
+  const tol = small ? 3 - 0.8*k : 2.2 - 0.8*k;
   for (let i=1;i<need;i++){
     const want = 12*Math.log2(NOTE_HZ[ns[i]]/NOTE_HZ[ns[i-1]]), got = 12*Math.log2(m[i]/m[i-1]);
-    if (want !== 0 && Math.sign(got) !== Math.sign(want) && Math.abs(got) > .8) return fail(EDIAG.sens);
+    if (want !== 0 && Math.sign(got) !== Math.sign(want) && Math.abs(got) > .5) return fail(EDIAG.sens);
+    if (want !== 0 && Math.abs(got) < .5 && small) return fail(EDIAG.sens);
     if (Math.abs(got - want) > tol) return fail(loud ? VDIAG.fort : EDIAG.ecart);
   }
   vsuccess(false, loud);

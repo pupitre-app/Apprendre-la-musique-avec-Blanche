@@ -412,11 +412,11 @@ const $ = id => document.getElementById(id);
 let epoch = 0;
 const later = (fn, ms) => { const e = epoch; return window.setTimeout(()=>{ if (e === epoch) fn(); }, ms); };
 const NS = 'http://www.w3.org/2000/svg';
-const APP_VERSION = '0.16.1 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
+const APP_VERSION = '0.16.2 · 2 janvier 2027';   // à changer à chaque mise à jour (voir CHANGELOG.md)
 
 // ================= LES CHAPITRES (alignés sur la méthode « Le Royaume du Silence ») =================
 // 4 ans = Éveil 1 : voix mobile, son et silence, marcher et s'arrêter, aigu et grave, son droit, lent et rapide,
-//                   rythmes imités sans nom (de simples ronds).
+//                   rythmes imités en vraies notes, sans leur nom.
 // 5 ans = Éveil 2 : les cinq étapes vocales, le petit train (pulsation marchée), motifs de 3 notes en écho,
 //                   noms d'animaux dits puis frappés (« chat », « sou-ris »).
 // 6 ans = Initiation : « noire » et « deux-croches » dites puis frappées, le silence d'un temps, motifs de 4 à 8 temps,
@@ -483,7 +483,7 @@ const CHAPS = {
     intro:"À l'école des licornes, on apprend le nom des rythmes : la noire, et les deux-croches. On le dit, puis on le frappe !",
     slots:[r('n n n n'),['p:16'],r('n n cc n','cc n n n'),['e:solmisol'],r('cc cc n n','n cc cc n'),['p:16'],['e:solmila'],r('n cc n cc','cc n cc n'),['v:arc2'],r('cc cc cc n'),['e:solmilasol'],['p:16R'],r('n cc cc n','cc n n cc'),['e:solmila','e:lasolmi'],r('n cc n n cc cc n n','cc n cc n n n cc n')]},
   '6b':{name:'6 ans · 2', title:'La grotte du dragon', view:'notes', labels:{s:'silence'}, beat:.57, lo:[.6,.78], hi:[1.8,1.3], help:0, tol:[.3,.23], ptol:[.22,.17], preq:[.7,.78], inst:'flute', notes:['G4','E4','D4'],
-    intro:"Dans la grotte du dragon, il y a un silence : chut ! Au silence, on ne frappe pas, on ouvre les mains.",
+    intro:"Dans la grotte du silence, il y a un silence : chut ! Au silence, on ne frappe pas, on ouvre les mains.",
     slots:[r('n n s n','n s n n'),['p:16'],r('cc s n n','n cc s n'),['e:solmi'],r('n n cc s'),['e:solmila'],['p:16s'],G(8,['n','cc'],['s']),['e:domisol'],G(8,['n','cc'],['s']),['v:arc2'],['p:20'],G(8,['n','cc'],['s']),['e:long5a'],G(8,['n','cc'],['s'])]},
   // ---------- Niveaux : l'année 1 du Royaume du Silence ----------
   'N1':{name:'Niveau 1', title:'Le Village', view:'notes', labels:{s:'silence'}, beat:.6, lo:[.72,.8], hi:[1.38,1.25], help:0, tol:[.26,.2], ptol:[.2,.16], preq:[.75,.82], inst:'marimba', notes:['G4','E4','D4'],
@@ -636,8 +636,8 @@ function finale(){
 // ---- étoiles du rythme
 // regroupe le rythme en figures : noire, blanche, deux croches
 // ---- les valeurs rythmiques à l'écran : trois façons de les montrer selon l'âge
-//   'dots'  (4 ans)  : de simples ronds, gros = un pas, deux petits = deux pas rapides, sans nom
-//   'words' (5 ans)  : les mêmes ronds avec un nom d'animal dit puis frappé (chat, sou-ris)
+//   'dots'  (4 ans)  : les vraies notes, sans leur nom (la voix dit juste « Écoute »)
+//   'words' (5 ans)  : les vraies notes avec un nom d'animal, dit par la voix puis frappé (chat, sou-ris)
 //   'notes' (6 ans+) : les vraies notes-personnages, avec leur nom
 const WORDS = {n:['chat','loup','ours'], cc:['sou-ris','la-pin','pou-let'], s:['chut']};
 const word = t => (WORDS[t]||['?'])[state.step % (WORDS[t]||['?']).length];
@@ -917,15 +917,15 @@ const DIAG = {
   'trop-lent':"Un peu trop lent ! Suis bien la musique de la fée.",
   'soupir':"Attention au silence ! Là, on ne tape pas : on attend, chut.",
   'blanche':"La blanche est longue ! Attends plus longtemps avant de taper la note d'après.",
-  'croches':"Les deux croches vont vite : ti-ti ! Tape-les plus vite, comme deux petites gouttes.",
+  'croches':"Les deux-croches vont vite, dans un seul temps. Tape-les plus vite, comme deux petites gouttes.",
   'noire':"La noire est plus longue que les croches. Prends ton temps sur la noire.",
   'regulier':"Tape bien régulièrement, comme les pas de Blanche : un, deux, trois, quatre.",
   'longue':"Cette note est longue ! Attends plus longtemps avant de taper la suivante.",
   'doubles':"Les quatre doubles vont très vite : qua-tre-dou-bles ! Tape-les plus vite.",
   'pointee':"Écoute bien la noire pointée : longue, puis toute petite. Noire pointée, croche.",
   'demisoupir':"Au demi-soupir, on attend un tout petit peu avant la croche : et-croche !",
-  'vite':"Les deux petits ronds vont vite, dans un seul pas. Tape-les plus vite !",
-  'lent':"Le gros rond est plus long que les petits. Prends ton temps.",
+  'vite':"Les deux notes attachées vont vite, dans un seul pas. Tape-les plus vite !",
+  'lent':"La note toute seule est plus longue que les deux notes attachées. Prends ton temps.",
   'attendu':"Tu as attendu un peu trop longtemps entre deux notes. Tape plus régulièrement.",
   'rapide':"C'était trop rapide entre deux notes. Tape plus régulièrement.",
   'encore':'Encore une fois !'
@@ -974,7 +974,7 @@ function listen(){
     parts = [...fresh.map(l=>NEW[l]), ...(fresh.length ? ['Écoute :'] : [])];
   } else if (v === 'words') {   // 5 ans : les noms d'animaux, dits puis frappés
     const fresh = [...new Set(tk)].filter(t=>NEW_W[t] && !seen.has('w-'+t)); fresh.forEach(t=>seen.add('w-'+t)); saveSeen();
-    parts = [...fresh.map(t=>NEW_W[t])];
+    parts = [...fresh.map(t=>NEW_W[t]), ...(sylReady(tk) ? [] : tk.map(t=>cap1(word(t))))];
   }
   const sv = sylReady(tk);           // la voix dit le rythme en mesure, avec l'instrument
   if (!parts.length) return later(()=>{ if(phase==='listen') demo(tk, sv); }, 400);

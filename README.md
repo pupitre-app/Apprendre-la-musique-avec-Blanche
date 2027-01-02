@@ -1,8 +1,8 @@
 # Apprendre la musique avec Blanche
 
 Jeu musical pour les enfants de 4 à 6 ans et plus : Blanche la licorne doit libérer une forêt gelée.
-L'enfant écoute un rythme, puis le refrappe sur l'étoile magique. Une voix présente chaque nouvelle note
-(noire, blanche, deux croches, soupir) et explique à l'enfant ce qui n'allait pas.
+L'enfant écoute un rythme écrit en vraies notes, puis le refrappe sur l'étoile magique ; il chante aussi, danse sur la pulsation
+et fait l'écho de petites mélodies au micro. Une voix présente chaque nouvelle note et explique à l'enfant ce qui n'allait pas.
 
 Créé par un professeur de formation musicale.
 
@@ -13,15 +13,20 @@ Ouvrir `index.html` dans un navigateur. Pour l'avoir en ligne, activer GitHub Pa
 
 ## Progression
 
-- 4 ans : 3 chapitres de 10 exercices (noires, puis la blanche, puis les deux croches), très permissifs
-- 5 ans : 10 exercices, tout mélangé, sans soupir
-- 6 ans et + : 10 exercices avec le soupir, plus exigeants
+Alignée sur la méthode de formation musicale « Le Royaume du Silence ». Chaque chapitre compte 15 exercices
+qui mélangent rythme, danse sur la pulsation, voix et écho chanté ; l'exigence monte doucement.
 
-L'enfant choisit son âge à la première visite, puis les chapitres s'enchaînent tout seuls.
+- 4 ans (Éveil 1, 3 chapitres) : voix mobile, son tenu, aigu et grave, marcher et s'arrêter, lent et rapide, rythmes imités (noires, deux-croches) en vraies notes sans leur nom
+- 5 ans (Éveil 2, 2 chapitres) : petit train, échos de 3 notes, noms d'animaux dits puis frappés (chat, sou-ris)
+- 6 ans (Initiation, 2 chapitres) : noire, deux-croches, le silence d'un temps, motifs de 4 puis 8 temps, échos sol-mi-la
+- Niveaux 1 à 5 (les lieux de l'année 1) : Village (blanche, quatre doubles, do-ré-mi-fa-sol), Montagne (ronde), Forêt (soupir, demi-pause, pause), Rivière (3 temps, blanche pointée, noire pointée), Château (demi-soupir) ; Niveaux 6 à 8 : défis
+- « Adulte » commence au Niveau 1
+
+Un profil par enfant (« Qui joue ? »), chacun avec sa progression et son ami : Blanche la licorne, Braise le dragon ou Plume le pégase.
 
 ## Voix
 
-`studio.html` (lien « Studio voix (adulte) » sur l'écran d'accueil) permet d'enregistrer chaque phrase du jeu avec sa propre voix : les enregistrements servent tout de suite sur l'appareil et s'exportent en zip pour être ajoutés au dossier `voix/`.
+`studio.html` (« Réglages parents » → « Studio voix ») permet d'enregistrer chaque phrase du jeu avec sa propre voix : les enregistrements servent tout de suite sur l'appareil et s'exportent en zip pour être ajoutés au dossier `voix/`.
 
 ## Crédits
 

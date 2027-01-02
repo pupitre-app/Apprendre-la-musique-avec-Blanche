@@ -1,5 +1,13 @@
 # Versions de « Apprendre la musique avec Blanche »
 
+## 0.16.2 — 2 janvier 2027
+Vérification de cohérence :
+- Correction : le fichier du mode hors ligne (sw.js) était vide depuis la 0.15.1 (erreur de script) : le jeu ne se gardait plus sur la tablette hors connexion. Restauré.
+- 5 ans : la voix redit les noms d'animaux avant l'exemple (chat, sou-ris), comme l'annonce le chapitre (l'enfant ne sait pas lire).
+- Conseils mis à jour : plus de « ronds » (les notes sont de vraies notes) ; « deux-croches » au lieu de « ti-ti », comme dans la méthode.
+- « La grotte du dragon » devient « la grotte du silence » (le dragon est maintenant un des amis possibles).
+- README et guide des voix mis à jour.
+
 ## 0.16.1 — 2 janvier 2027
 - Chant et écho : le bouton ne s'allume plus quand il faut chanter ; il devient un micro vert « Je t'écoute, chante ! » qui grossit avec la voix. La consigne dit de chanter les mêmes notes sans toucher l'écran.
 - Écho raté : Blanche redonne les notes à chaque essai (« Écoute encore, puis chante-les ») et les notes chantées par l'enfant s'affichent en rose sur la portée, à côté des siennes.
